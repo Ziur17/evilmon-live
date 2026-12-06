@@ -75,6 +75,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .bOk{background:rgba(83,252,24,.15)!important;border-color:rgba(83,252,24,.5)!important}
 .bDel{background:rgba(255,45,61,.12)!important;border-color:rgba(255,45,61,.45)!important}
 @media (max-width:760px){.admItem{grid-template-columns:1fr}.admItem .acc{flex-direction:row;flex-wrap:wrap}}
+.modal.conf{width:min(420px,100%)} .modal.conf p{padding:22px 20px 6px;font-size:16px;font-weight:700;text-align:center}
+.admItem .enl{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:5px 6px 5px 11px;min-width:0}
+.admItem .enl .u{flex:1;color:#cfc4e6;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admItem select{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 11px;color:#fff;font:inherit;outline:0}
+.admItem select option{background:#1a0f2e}
+.admItem .cred{display:flex;gap:8px}.admItem .cred input{flex:1;min-width:0}
+.mom .tx small .ired{display:inline-flex;vertical-align:-4px;margin-right:5px}.mom .tx small .ired img,.mom .tx small .ired svg{width:16px;height:16px;border-radius:50%}
 .filaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;text-align:left}
 .filaCab span{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.4px}
 .verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
@@ -281,6 +288,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab" data-p="participantes">Participantes<span class="n" id="nPart"></span></button>
     <button class="tab" data-p="vivo">🔴 En vivo<span class="n" id="nVivo"></span></button>
     <button class="tab" data-p="momentos">⭐ Mejores momentos</button>
+    <button class="tab" data-p="admin" id="tabAdmin" style="display:none">🔒 Admin<span class="n" id="nAdm"></span></button>
   </div>
   <a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
 </nav>
@@ -381,7 +389,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="tipoB"><label><input type="radio" name="tipo" value="momento" checked> 🎬 Mejor momento</label><label><input type="radio" name="tipo" value="sugerencia"> 💡 Sugerencia</label></div>
     <div class="soloM"><label>Enlace del clip *<input name="url" type="url" maxlength="300" placeholder="TikTok, YouTube, Shorts, Instagram, Twitter, Kick…"></label>
     <label>Título del clip<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
-    <label>Streamer del clip<input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe o elige el streamer"><datalist id="listaStreamers"></datalist></label>
+    <label>Streamer del clip<input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe para buscar en la lista"><datalist id="listaStreamers"></datalist></label>
     <label class="chk"><input type="checkbox" name="propio" id="chkPropio"> Yo hice este clip</label></div>
     <div class="datosAutor" id="datosAutor">
       <div class="dos"><label>Tu nombre *<input name="nombre" maxlength="60" placeholder="Para darte créditos"></label>
@@ -393,6 +401,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <p class="nota" id="notaB">El clip será revisado antes de ser público.</p>
     <div class="pi2"><span id="msgEnviar"></span><button class="btn prim" type="submit" id="okEnviar">Enviar</button></div>
   </form></div></div>
+<div class="capa" id="cConf" style="z-index:80"><div class="modal conf"><p id="confTxt"></p><div class="pi"><span style="flex:1"></span><button class="btn" id="confNo">Cancelar</button><button class="btn bDel" id="confSi">Sí, borrar</button></div></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
 <div class="act" id="act"></div>
 
@@ -432,7 +441,7 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
 $("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
 function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
-$$(".tab").forEach(t=>t.onclick=()=>ir(t.dataset.p)); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
+$$(".tab").forEach(t=>t.onclick=()=>{ ir(t.dataset.p); if(t.dataset.p==="admin") admCargar(); }); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
 
 const xUrl=h=>"https://x.com/"+h, kUrl=s=>"https://kick.com/"+s;
 const nombre=s=>(V.canales[s]&&V.canales[s].nombre)||s;
@@ -515,7 +524,7 @@ function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.
   VIVOS_ANTES=ahora; }
 
 const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
-function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":"");
+function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":"");
   const ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[tipo]||"";
   const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER",instagram:"INSTAGRAM"}[tipo]||"ENLACE";
   if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
@@ -524,7 +533,7 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini}){ const d=document.
     d.querySelector(".vid").onclick=function(){ if(this.querySelector("iframe")) return; this.style.background="#000";
       this.innerHTML= tipo==="youtube"? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : tipo==="tiktok"? `<iframe src="https://www.tiktok.com/embed/v2/${id}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>` : `<iframe src="https://www.instagram.com/p/${id}/embed/" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe>`; };
   } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span>${ico}</a><div class="tx"></div>`; d.querySelector("a").href=url; }
-  d.querySelector(".tx").textContent=titulo||""; if(sub){ const s=document.createElement("small"); s.textContent=sub; d.querySelector(".tx").appendChild(s); }
+  d.querySelector(".tx").textContent=titulo||""; if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
   return d; }
 const fechaCorta=t=>{ const d=new Date(t); return isNaN(d)? "" : d.toLocaleDateString("es",{day:"numeric",month:"long"}); };
 function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let tipo=(o.tipo||"").toLowerCase(), id=null, vertical=false, mini="";
@@ -535,7 +544,7 @@ function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let t
   else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(u)) tipo="x";
   const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=ti.mini||"";
   const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter"}[tipo]||"Ver clip";
-  return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,sub:o.enviadoPor? "Enviado por "+o.enviadoPor : (o.autor||ti.autor||o.streamer||o.fecha&&fechaCorta(o.fecha)||""),vertical,mini}); }
+  return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,sub:o.enviadoPor? "Enviado por "+o.enviadoPor : (o.autor||ti.autor||(o.streamer&&slugDe(o.streamer)?nombre(slugDe(o.streamer)):o.streamer)||o.fecha&&fechaCorta(o.fecha)||""),vertical,mini,subIco:o.enviadoPor? (ICO_RED[o.red]||"") : ""}); }
 const porFecha=(a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""));
 let CATS={};
 function partir(lista){ const h=[], v=[]; for(const o of lista){ const c=tarjetaDe(o); (c.classList.contains("vert")?v:h).push(o); } return [h,v]; }
@@ -568,19 +577,34 @@ $("#fEnviar").onchange=()=>{ const f=$("#fEnviar"), sug=f.tipo.value==="sugerenc
   f.nombre.placeholder= sug? "Opcional" : "Para darte créditos"; $("#notaB").textContent= sug? "Gracias por ayudarnos a mejorar la página." : "El clip será revisado antes de ser público."; };
 $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEnviar"), b=$("#okEnviar");
   const d=Object.fromEntries(new FormData(f)); d.propio=!!f.propio.checked;
+  if(d.tipo!=="sugerencia"&&d.streamer){ const sl=slugDe(d.streamer); if(sl===null){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer de la lista"; f.streamer.focus(); return; } d.streamer=sl; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); f.onchange(); }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; };
+// ---- confirmación propia (en vez del aviso del navegador) ----
+function confirmar(texto,siTxt){ return new Promise(ok=>{ const c=$("#cConf"); $("#confTxt").textContent=texto; $("#confSi").textContent=siTxt||"Sí, borrar";
+  const fin=v=>{ c.classList.remove("on"); $("#confSi").onclick=$("#confNo").onclick=c.onclick=null; ok(v); };
+  $("#confSi").onclick=()=>fin(true); $("#confNo").onclick=()=>fin(false); c.onclick=e=>{ if(e.target===c) fin(false); }; c.classList.add("on"); }); }
+// ---- streamers (lista cerrada) ----
+const listaStreamers=()=>[...P.participantes].map(p=>({slug:p.slug,n:nombre(p.slug)})).sort((a,b)=>a.n.localeCompare(b.n));
+const slugDe=txt=>{ const t=String(txt||"").trim().toLowerCase(); if(!t) return ""; const x=listaStreamers().find(o=>o.slug===t||o.n.toLowerCase()===t); return x? x.slug : null; };
+const ICO_RED={Twitter:'<img src="ico_x.png" alt="">',TikTok:'<img src="ico_tt.png" alt="">',Instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">',Kick:'<img src="ico_kick.png" alt="">',YouTube:YT};
 // ---- panel privado (#admin) ----
 let ADM={vista:"pend",datos:null};
-const admClave=()=>{ try{ return sessionStorage.getItem("evClave")||localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
+const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":admClave()},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
-async function admCargar(){ try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
-  catch(e){ $("#admLogin").style.display=""; $("#admZona").style.display="none"; $("#admMsg").textContent= e.message==="clave"? (admClave()?"Contraseña incorrecta":"") : e.message; } }
+function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos) $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length; }
+async function admCargar(silencio){ if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
+  catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
+    if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
+  admBoton(); }
 function admCampo(et,val,nom,ph){ return `<label>${et}<input data-k="${nom}" value="${esc(val||"")}" placeholder="${ph||""}"></label>`; }
+function admSelStreamer(val){ const opts=listaStreamers().map(o=>`<option value="${o.slug}"${o.slug===val?" selected":""}>${esc(o.n)}</option>`).join("");
+  return `<label>Streamer<select data-k="streamer"><option value="">— Sin streamer —</option>${opts}</select></label>`; }
+function admSelRed(val){ return `<select data-k="red" class="admRed">${["Twitter","TikTok","Kick","YouTube","Instagram","Otra"].map(r=>`<option${r===val?" selected":""}>${r}</option>`).join("")}</select>`; }
 function admPintar(){ const d=ADM.datos; $("#nPend").textContent=d.pend.length; $("#nPub").textContent=d.pub.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
   $$(".admT").forEach(b=>b.classList.toggle("on",b.dataset.v===ADM.vista)); const L=$("#admLista"); L.innerHTML="";
   const lista=d[ADM.vista]; if(!lista.length){ L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; return; }
@@ -589,20 +613,27 @@ function admPintar(){ const d=ADM.datos; $("#nPend").textContent=d.pend.length; 
       el.innerHTML=`<div class="campos"><div style="font-size:15px;color:#fff;white-space:pre-wrap"></div><div class="info"></div></div><div class="acc"><button class="btn sm bOk" data-a="hecha">${it.hecha?"↩ Pendiente":"✔ Hecha"}</button><button class="btn sm bDel" data-a="borrar">🗑 Borrar</button></div>`;
       el.querySelector(".campos div").textContent=it.comentario||""; el.querySelector(".info").textContent=`${it.nombre?("De "+it.nombre+(it.usuario?" · "+it.usuario:"")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
     else { el.className="admItem"; const pend=ADM.vista==="pend";
-      const credito= pend? (it.propio&&it.nombre? it.nombre+(it.usuario?` (${it.usuario})`:"") : "") : it.enviadoPor;
-      el.innerHTML=`<div class="prev"></div><div class="campos"><a target="_blank" rel="noopener"></a>${admCampo("Título",it.titulo,"titulo","Título del clip")}${admCampo("Streamer",it.streamer,"streamer","Streamer")}${admCampo("Enviado por",credito,"enviadoPor","Crédito (vacío = sin crédito)")}<div class="info"></div></div>
+      const credito= pend? (it.propio? (it.usuario||it.nombre||"") : "") : (it.enviadoPor||"");
+      el.innerHTML=`<div class="prev"></div><div class="campos">
+          <label>Enlace<span class="enl"><span class="u"></span><a class="btn sm" target="_blank" rel="noopener">Abrir ↗</a></span></label>
+          ${admCampo("Título",it.titulo,"titulo","Título del clip")}${admSelStreamer(slugDe(it.streamer)||"")}
+          <label>Enviado por<span class="cred"><input data-k="enviadoPor" value="${esc(credito)}" placeholder="@usuario (vacío = sin crédito)">${admSelRed(it.red||"Twitter")}</span></label>
+          <div class="info"></div></div>
         <div class="acc">${pend?'<button class="btn sm bOk" data-a="aprobar">✔ Publicar</button>':'<button class="btn sm" data-a="editar">✏ Guardar cambios</button>'}<button class="btn sm bDel" data-a="borrar">🗑 ${pend?"Borrar":"Quitar"}</button></div>`;
-      const a=el.querySelector(".campos a"); a.href=it.url; a.textContent=it.url;
-      el.querySelector(".info").textContent=`${pend&&it.propio?"✔ Dice que el clip es suyo · ":""}${pend&&it.comentario?"Comentario: "+it.comentario+" · ":""}${f}`;
+      el.querySelector(".enl .u").textContent=it.url; el.querySelector(".enl a").href=it.url;
+      const prop= pend? (it.propio? "✔ Es propietario del clip" : "✖ No es propietario del clip")+(it.nombre?` · ${it.nombre}`:"") : "";
+      el.querySelector(".info").textContent=[prop, pend&&it.comentario? "Comentario: "+it.comentario : "", f].filter(Boolean).join(" · ");
+      if(it.streamer&&!slugDe(it.streamer)) el.querySelector(".info").textContent+=` · ⚠ Streamer escrito: "${it.streamer}" (no está en la lista)`;
       el.querySelector(".prev").appendChild(tarjetaDe({url:it.url,titulo:it.titulo})); }
-    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const acc=b.dataset.a; if(acc==="borrar"&&!confirm("¿Borrar este elemento? No se puede deshacer.")) return;
-      const datos={}; el.querySelectorAll("input[data-k]").forEach(i=>datos[i.dataset.k]=i.value); b.disabled=true;
-      try{ await admPedir("POST",{accion:acc,id:it.id,datos}); await admCargar(); }catch(e){ alert(e.message==="clave"?"Sesión vencida, vuelve a entrar":e.message); b.disabled=false; } });
+    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const acc=b.dataset.a;
+      if(acc==="borrar"&&!(await confirmar(ADM.vista==="pub"?"¿Quitar este clip de la página? No se puede deshacer.":"¿Borrar este elemento? No se puede deshacer.", ADM.vista==="pub"?"Sí, quitar":"Sí, borrar"))) return;
+      const datos={}; el.querySelectorAll("[data-k]").forEach(i=>datos[i.dataset.k]=i.value); b.disabled=true;
+      try{ await admPedir("POST",{accion:acc,id:it.id,datos}); await admCargar(); }catch(e){ await confirmar(e.message==="clave"?"Sesión vencida, vuelve a entrar.":e.message,"Entendido"); b.disabled=false; } });
     L.appendChild(el); } }
 $("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
 $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
-$("#admSalir").onclick=()=>{ try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admCargar(); };
-$("#admRec").onclick=admCargar;
+$("#admSalir").onclick=()=>{ try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); ir("inicio"); };
+$("#admRec").onclick=()=>admCargar();
 $$(".admT").forEach(b=>b.onclick=()=>{ ADM.vista=b.dataset.v; admPintar(); });
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
@@ -621,7 +652,7 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e){}
   try{ const b=await fetch("/api/momentos").then(r=>r.json()); MOM.otros=[...(b.otros||[]),...(MOM.otros||[])]; }catch(e){}
-  const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h); if(h==="admin"){ ir("admin"); admCargar(); }
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h); if(h==="admin"){ ir("admin"); } admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
 </script>
 </body>

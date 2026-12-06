@@ -18,6 +18,16 @@ export async function onRequestPost({ request, env }) {
     if (!c.propio) { c.nombre = ""; c.usuario = ""; c.red = ""; c.comentario = ""; }
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
 
+  if (c.usuario && !c.usuario.startsWith("@") && c.red !== "YouTube" && c.red !== "Otra") c.usuario = "@" + c.usuario.replace(/^@+/, "");
+  if (c.streamer) {
+    try {
+      const cfg = await (await fetch(new URL("/participantes.json", request.url))).json();
+      const s = c.streamer.toLowerCase();
+      const ok = (cfg.participantes || []).some(p => p.slug === s);
+      if (!ok) return resp({ ok: false, error: "Elige el streamer de la lista" }, 400);
+      c.streamer = s;
+    } catch (e) {}
+  }
   const ip = request.headers.get("CF-Connecting-IP") || "x";
   const clave = new Request("https://buzon.local/limite/" + encodeURIComponent(ip));
   if (await caches.default.match(clave)) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);

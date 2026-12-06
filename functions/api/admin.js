@@ -21,7 +21,7 @@ async function listar(env, prefix) {
   } while (cursor);
   return out.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
 }
-const LIM = { url: 300, titulo: 120, streamer: 40, enviadoPor: 80 };
+const LIM = { url: 300, titulo: 120, streamer: 40, enviadoPor: 80, red: 20 };
 
 export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
@@ -43,8 +43,8 @@ export async function onRequest({ request, env }) {
     const n = { ...actual, hecha: !actual.hecha }; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); return resp({ ok: true });
   }
   if (accion === "aprobar" && id.startsWith("env:")) {
-    const credito = actual.propio && actual.nombre ? actual.nombre + (actual.usuario ? ` (${actual.usuario})` : "") : "";
-    const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, fecha: new Date().toISOString(), ...edit };
+    const credito = actual.propio ? (actual.usuario || actual.nombre || "") : "";
+    const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, red: actual.red || "", fecha: new Date().toISOString(), ...edit };
     const nid = "pub:" + id.slice(4);
     await env.BUZON.put(nid, JSON.stringify(pub), { metadata: pub });
     await env.BUZON.delete(id);
