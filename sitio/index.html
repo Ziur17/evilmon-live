@@ -515,7 +515,7 @@ function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtu
   const [eH,eV]=partir(euf), [oH,oV]=partir(otr);
   CATS={eufH:["Videos de Eufonia Studio",eH,"h"], eufV:["Shorts, TikToks y Reels de Eufonia Studio",eV,"v"], otrV:["Shorts, TikToks y Reels",oV,"v"], otrH:["Otros videos",oH,"h"]};
   const movil=innerWidth<=560;
-  poner("eufH",eH,4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
+  poner("eufH",eH,movil?2:4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
   poner("eufV",eV,cuantosV(),"Aquí irán los shorts, TikToks y reels de Eufonia Studio.");
   poner("otrV",oV,movil?4:8,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
   poner("otrH",oH,movil?2:(innerWidth<=1100?4:6),"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
