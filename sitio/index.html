@@ -134,14 +134,14 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .modal label:hover{background:rgba(255,255,255,.05)}
 .modal input{accent-color:var(--rojo);width:16px;height:16px}
 .modal .pi{display:flex;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
-.tira{width:min(1900px,100%);margin-top:clamp(22px,3.5vh,48px)}
+.tira{width:min(1900px,96vw);margin-top:clamp(22px,3.5vh,48px)}
 .tira .cab{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;padding:0 4px}
 .tira .cab b{font-family:Burbank,Impact,sans-serif;font-size:clamp(22px,1.7vw,36px);text-transform:uppercase;letter-spacing:.6px;text-shadow:var(--sombra)}
 .tira .cab b::before{content:"● ";color:var(--rojo);animation:parpa 1.2s infinite}
 @keyframes parpa{50%{opacity:.25}}
 .tira .cab a{font-weight:800;font-size:clamp(13px,.95vw,19px);color:var(--oro);cursor:pointer;text-shadow:var(--sombra)}
-.tiraG{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,1.2vw,26px)}
-.tv{width:clamp(280px,21vw,440px)}
+.tiraG{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(14px,1.2vw,26px)}
+.tv{flex:1 1 250px;max-width:460px;min-width:0}
 .tv{display:block;background:rgba(14,7,28,.9);border:1px solid rgba(255,45,61,.55);border-radius:14px;overflow:hidden;text-align:left;transition:.18s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .tv:hover{transform:translateY(-4px);border-color:var(--rojo);box-shadow:0 14px 36px rgba(255,45,61,.3)}
 .tv .mini .live,.tv .mini .vis{font-size:clamp(12px,.8vw,16px);padding:4px 10px}
@@ -151,7 +151,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .tv .pi div{min-width:0}
 .tv .pi b{display:block;font-family:Burbank,Impact,sans-serif;font-size:clamp(17px,1.25vw,26px);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .tv .pi span{display:block;font-size:clamp(12px,.8vw,16px);color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:560px){.tv{width:calc(50% - 7px)}}
+@media (max-width:1050px){.tiraG{flex-wrap:wrap}.tv{flex-basis:calc(50% - 14px)}}
+@media (max-width:560px){.tv{flex-basis:100%}}
 /* fondos en el héroe */
 .hero .lema,.fecha{background:rgba(10,5,22,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:999px;padding:6px 22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .fecha{border-color:rgba(255,200,58,.4)}
@@ -173,7 +174,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 <body class="inicio">
 <div id="fondos"></div><div id="velo"></div>
 <nav>
-  <div class="marca" data-ir="inicio"><img src="logo.webp" alt="EvilMon"><span class="liveDot no" id="liveDot"><i></i><span>…</span></span></div>
+  <div class="marca" data-ir="inicio"><img src="logo.webp" alt="EvilMon"></div>
   <div class="tabs">
     <button class="tab on" data-p="inicio">Inicio</button>
     <button class="tab" data-p="participantes">Participantes<span class="n" id="nPart"></span></button>
@@ -285,7 +286,7 @@ function pintarInicio(){ const c=$("#creadores"); c.innerHTML="";
   const rp=$("#redPag"); if(!rp.children.length){ rp.appendChild(enlace(xUrl(P.pagina.x),"",'<img src="ico_x.png" alt="X">',"@soaringcitos en X")); rp.appendChild(enlace(P.pagina.youtube,"",YT,"Soaringcitos en YouTube")); rp.appendChild(enlace(P.pagina.tiktok,"",'<img src="ico_tt.png" alt="TikTok">',"Soaringcitos en TikTok")); rp.appendChild(enlace(P.pagina.instagram,"",'<img src="ico_ig.png" alt="Instagram" style="border-radius:24%">',"Soaringcitos en Instagram")); } }
 
 function pintarTira(){ const g=$("#tiraG"), vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo).sort((a,b)=>V.canales[b.slug].espectadores-V.canales[a.slug].espectadores).slice(0,4);
-  for(const c of P.creadores) if(!vivos.some(p=>p.slug===c.slug)) vivos.push({slug:c.slug});
+  if(!vivos.length) for(const c of P.creadores) vivos.push({slug:c.slug});
   $("#tira").style.display=vivos.length?"":"none"; g.innerHTML="";
   for(const p of vivos){ const v=V.canales[p.slug]||{}; if(!v.vivo){ const a=enlace(kUrl(p.slug),"tv off2","");
       a.innerHTML=`<div class="mini"><span class="live">DESCONECTADO</span></div><div class="pi"><div><b></b><span>Ir a su canal de Kick</span></div></div>`;
@@ -348,7 +349,7 @@ function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
   $("#sVivo").textContent=vivos.length; $("#sPart").textContent=P.participantes.length; $("#sVis").textContent=num(vis);
   $("#nVivo").textContent=vivos.length; $("#nPart").textContent=P.participantes.length;
-  const ld=$("#liveDot"); ld.classList.toggle("no",!vivos.length); ld.lastChild.textContent= vivos.length? `${vivos.length} EN VIVO` : "NADIE EN VIVO";
+  
   pintarHora(); pintarInicio(); pintarTira(); pintarParticipantes(); pintarVivo(); pintarAvisos(); }
 
 async function cargarDatos(){ try{ const r=await fetch(DATOS_URL+"?b="+Math.floor(Date.now()/60000),{cache:"no-store"}); if(r.ok){ V=await r.json(); avisarNuevos(); } }catch(e){}
