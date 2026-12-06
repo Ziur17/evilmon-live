@@ -108,11 +108,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .marco iframe{width:100%;height:100%;border:0;display:block}
 .buscaBar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
 .buscaBar{align-items:center}
-.buscaBar>input{flex:1;min-width:260px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:14px 18px;color:#fff;font:inherit;font-size:17px;outline:0}
+.buscaBar>input{flex:1;min-width:260px;height:54px;box-sizing:border-box;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:14px 18px;color:#fff;font:inherit;font-size:17px;outline:0}
 .fechaF{display:flex;align-items:center;gap:6px;color:var(--gris);font-size:13px;font-weight:700}
-.fechaF input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 10px;color:#fff;font:inherit;color-scheme:dark}
+.fechaF{cursor:default!important;padding:0!important}.fechaF input{height:54px;box-sizing:border-box;width:auto;cursor:pointer;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:0 12px;font-size:15px;color:#fff;font:inherit;color-scheme:dark}
 .buscaBar input:focus{border-color:var(--oro)}
-.buscaBar select{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:14px 12px;font-size:15px;color:#fff;font:inherit}
+.buscaBar select{height:54px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:14px 12px;font-size:15px;color:#fff;font:inherit}
 .buscaBar select option{background:#1a0f2e}
 .botonesCab{display:flex;gap:8px}
 .momCab{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
@@ -298,12 +298,13 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .part .cartaL .sinC img,.part .cartaL .sinC .ini{width:46%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.15)}
 .part.vivo .cartaL{box-shadow:0 0 0 3px var(--rojo),0 8px 22px rgba(0,0,0,.45)}
 .part.cc .enVivo{top:8px;right:8px;z-index:2}
-.part.cc .nom{margin-top:9px}
+.part.cc .nom{margin-top:12px;font-size:clamp(20px,1.7vw,34px);line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.part.cc .redes{margin-top:10px}
 .part{background:rgba(22,12,40,.6);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px 10px 12px;text-align:center;position:relative}
 .part .av{display:block;width:76px;height:76px;margin:0 auto 8px}
 .part .av img,.part .av .ini{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #1a1030}
 .part.vivo .av img{border-color:var(--rojo)}
-.part .nom{font-family:Burbank,Impact,sans-serif;font-size:19px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.part .nom{font-family:Burbank,Impact,sans-serif;font-size:19px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .part .redes{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .enVivo{position:absolute;top:10px;left:10px;background:var(--rojo);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
 .ini{display:grid;place-items:center;border-radius:50%;background:#2a1d45;font-family:Burbank,Impact,sans-serif;color:var(--gris);font-size:28px}
@@ -340,7 +341,11 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .modal .lst{overflow:auto;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .modal label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
 .modal label:hover{background:rgba(255,255,255,.05)}
-.modal input{accent-color:var(--rojo);width:16px;height:16px}
+#cConf{z-index:10000}
+#cNuevoMom label{flex-direction:column;align-items:stretch;gap:5px;padding:0;font-size:13px;font-weight:700;color:var(--gris);cursor:default}#cNuevoMom label:hover{background:none}
+#cNuevoMom input:not([type=checkbox]),#cNuevoMom select{width:100%;box-sizing:border-box;height:44px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:0 12px;color:#fff;font:inherit;font-size:15px;color-scheme:dark}
+#cNuevoMom select option{background:#1a0f2e}#cNuevoMom input:focus,#cNuevoMom select:focus{border-color:var(--oro);outline:0}
+.modal input[type=checkbox],.modal input[type=radio]{accent-color:var(--rojo);width:16px;height:16px}
 .eAyuda{padding:8px 18px 0;color:var(--gris);font-size:13px}
 .modal .pi{display:flex;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
 .tira{width:min(1900px,96vw);margin-top:clamp(22px,3.5vh,48px)}
@@ -481,7 +486,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="gridO" id="gridO"></div>
   </section>
 </main>
-<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="buscaBar"><input id="qTodos" placeholder="🔍 Buscar por título, streamer, usuario que lo envió… (ej: día 6)" autocomplete="off"><select id="sTodos" title="Filtrar por streamer"><option value="">👤 Todos los streamers</option></select><select id="oTodos"><option value="nuevo">Más nuevos primero</option><option value="viejo">Más antiguos primero</option></select><label class="fechaF">Desde<input type="date" id="dDesde"></label><label class="fechaF">Hasta<input type="date" id="dHasta"></label><button class="btn sm" id="limpiarF">Limpiar</button></div><div class="todosC" id="gTodos"></div></div></div>
+<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="buscaBar"><input id="qTodos" placeholder="🔍 Buscar por título, streamer, usuario que lo envió, etc." autocomplete="off"><select id="sTodos" title="Filtrar por streamer"><option value="">👤 Todos los streamers</option></select><select id="oTodos"><option value="nuevo">Más nuevos primero</option><option value="viejo">Más antiguos primero</option></select><label class="fechaF">Desde<input type="date" id="dDesde"></label><label class="fechaF">Hasta<input type="date" id="dHasta"></label><button class="btn sm" id="limpiarF">Limpiar</button></div><div class="todosC" id="gTodos"></div></div></div>
 <div class="capa" id="cEnviar"><div class="modal"><div class="cab"><b>📬 Buzón de la comunidad</b><button class="btn sm" id="xEnviar">✕</button></div>
   <form class="buzon" id="fEnviar" autocomplete="off">
     <div class="tipoB"><label><input type="radio" name="tipo" value="momento" checked> 🎬 Mejor momento</label><label><input type="radio" name="tipo" value="sugerencia"> 💡 Sugerencia</label></div>
@@ -552,7 +557,23 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
   document.addEventListener("visibilitychange",()=>{ if(on&&v&&!document.hidden) v.play().catch(()=>{}); });
   aplicar(); })();
 $("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
-function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
+async function ir(p){ if(p!=="admin"&&!(await admSalirOk())) return; irYa(p); }
+function admSucio(){ return !!(ADM.sucio||ADM.parSucio); }
+// Si hay cambios sin guardar en el panel: Guardar / Descartar / Cancelar. Devuelve true si se puede seguir.
+function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
+  return new Promise(ok=>{ let c=$("#cSinGuardar"); if(!c){ c=document.createElement("div"); c.className="capa"; c.id="cSinGuardar"; document.body.appendChild(c); }
+    c.innerHTML=`<div class="modal" style="max-width:440px"><div style="padding:22px;text-align:center"><div style="font-size:34px">💾</div><b style="font-size:19px;display:block;margin:6px 0">Tienes cambios sin guardar</b><p style="color:var(--gris);margin:0 0 18px">${ADM.parSucio?"En 👥 Participantes":"En 🗂 Momentos"}. ¿Qué hago con ellos?</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-r="no">Cancelar</button><button class="btn sm bDel" data-r="desc">↩ Descartar</button><button class="btn sm bOk" data-r="ok">💾 Guardar</button></div><div data-msg style="color:var(--rojo);font-size:13px;margin-top:10px"></div></div></div>`;
+    const fin=v=>{ c.classList.remove("on"); ok(v); };
+    c.querySelector('[data-r="no"]').onclick=()=>fin(false); c.onclick=e=>{ if(e.target===c) fin(false); };
+    c.querySelector('[data-r="desc"]').onclick=()=>{ ADM.sucio=false; ADM.edit=null; ADM.parSucio=false; ADM.par=null; if(ADM.datos) admPintar(); fin(true); };
+    c.querySelector('[data-r="ok"]').onclick=async e=>{ e.target.disabled=true; e.target.textContent="Guardando…";
+      if(ADM.parSucio){ ADM.vista="par"; admPintar(); await $("#parGuardar").onclick(); }
+      if(ADM.sucio){ ADM.vista="mom"; admPintar(); const g=$("#admGuardar"); await g.onclick({target:g}); }
+      if(admSucio()){ e.target.disabled=false; e.target.textContent="💾 Guardar"; c.querySelector("[data-msg]").textContent="No se pudo guardar. Revisa el error e inténtalo otra vez."; return; } fin(true); };
+    c.classList.add("on"); }); }
+addEventListener("beforeunload",e=>{ if(admSucio()){ e.preventDefault(); e.returnValue=""; } });
+function irYa(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
 $$(".tab").forEach(t=>t.onclick=()=>{ ir(t.dataset.p); if(t.dataset.p==="admin") admCargar(); }); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
 
@@ -955,9 +976,9 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
     L.appendChild(el); } }
 $("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
 $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
-$("#admSalir").onclick=()=>{ try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); ir("inicio"); };
+$("#admSalir").onclick=async()=>{ if(!(await admSalirOk())) return; try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); ir("inicio"); };
 $("#admRec").onclick=()=>admCargar();
-$$(".admT").forEach(b=>b.onclick=()=>{ ADM.vista=b.dataset.v; admPintar(); });
+$$(".admT").forEach(b=>b.onclick=async()=>{ if(b.dataset.v===ADM.vista) return; if(!(await admSalirOk())) return; ADM.vista=b.dataset.v; admPintar(); });
 // ---- horario y anuncios ----
 $("#bHorario").onclick=()=>$("#cHorario").classList.add("on");
 $("#xHorario").onclick=()=>$("#cHorario").classList.remove("on");
