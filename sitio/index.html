@@ -15,7 +15,7 @@
 <meta name="twitter:description" content="Quién está en vivo ahora en EvilMon, la serie de Minecraft Cobblemon en Kick.">
 <meta name="twitter:image" content="https://evilmonlive.com/trailer.jpg">
 <link rel="canonical" href="https://evilmonlive.com/">
-<link rel="icon" href="logo_peq.png">
+<link rel="icon" href="evilmon_icono2.png">
 <style>
 @font-face{font-family:Burbank;src:url(burbank.otf);font-display:swap}
 :root{--rojo:#ff2d3d;--naranja:#ff7a1a;--oro:#ffc83a;--fondo:#0c0618;--txt:#f6f1ff;--gris:#c2b8da;--kick:#53fc18;--sombra:0 2px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
@@ -348,7 +348,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 <main>
   <section class="pag on" id="inicio">
     <div class="hero">
-      <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="logo.webp" alt="EvilMon"></a>
+      <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="evilmon_logo2.webp" alt="EvilMon"></a>
       <div class="lema">La serie de <b>Minecraft Cobblemon</b> en <b style="color:var(--kick)">Kick</b></div>
       <div class="fecha">📅 Inicio: 7 de diciembre</div>
       <div class="stats">
@@ -579,7 +579,7 @@ $("#bAvisos").onclick=()=>abrirLista("avisos");
 function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.canales[s].vivo));
   if(VIVOS_ANTES && AVISOS && "Notification" in window && Notification.permission==="granted")
     for(const s of ahora) if(!VIVOS_ANTES.has(s) && AV_CANALES.has(s) && P.participantes.some(p=>p.slug===s)){
-      const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"logo_peq.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
+      const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"evilmon_icono2.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
   VIVOS_ANTES=ahora; }
 
 const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
