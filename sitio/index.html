@@ -582,7 +582,7 @@ function poner(id,lista,max,vacio){ const g=$("#"+id); g.innerHTML=""; lista.sli
   document.querySelectorAll(`.verTodos[data-cat="${id}"]`).forEach(b=>b.style.visibility= lista.length? "" : "hidden"); }
 function anchoUtil(){ return Math.min(innerWidth*0.94,2400)-90; }
 function cuantosV(){ return innerWidth<=560? 4 : Math.max(3,Math.min(14,Math.floor((anchoUtil()+14)/(180+14)))); }
-function colsCuadV(){ if(innerWidth<=560) return 2; const w= innerWidth<=1100? anchoUtil() : (anchoUtil()-28)/2; return Math.max(3,Math.min(7,Math.floor((w+12)/(170+12)))); }
+function colsCuadV(){ if(innerWidth<=560) return 2; const w= innerWidth<=1100? anchoUtil() : (anchoUtil()-28)/2; return Math.max(3,Math.min(7,Math.floor((w+12)/(150+12)))); }
 function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
   const man=MOM.eufonia||[], ids=man.map(o=>ytId(o.url)).filter(Boolean);
   const ocultos=MOM.ocultos||[], nuevos=vs.filter(v=>!ids.includes(v.id)&&!ocultos.includes(v.id)).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha,auto:true})).sort(porFecha);
