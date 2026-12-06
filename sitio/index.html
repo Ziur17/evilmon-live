@@ -447,6 +447,41 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   #bAvisoAn{font-size:11.5px;padding:6px 9px}
   .verBox{max-width:100vw}.verCab{width:100%;padding:0 8px;box-sizing:border-box}.irVer span{display:none}
 }
+/* visor de imágenes */
+.visor{position:fixed;inset:0;z-index:200;background:rgba(5,2,12,.94);display:none;flex-direction:column}
+.visor.on{display:flex}
+.visorBar{display:flex;align-items:center;gap:8px;padding:10px 14px;color:var(--gris);font-size:13px}
+.visorBar span{flex:1}
+.visorZona{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.visorZona.mov{cursor:grabbing}
+.visorZona img{max-width:96vw;max-height:calc(100vh - 70px);object-fit:contain;transform-origin:center;user-select:none;-webkit-user-drag:none;transition:transform .06s linear;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.anImg,.horImg{cursor:zoom-in}
+.bEnviarM{display:none}
+@media (max-width:760px){
+  .visorBar span{font-size:11px}
+  /* anuncios */
+  #cAnuncios .modal .cab{flex-wrap:wrap;padding:12px 14px}
+  #cAnuncios .modal .cab b{font-size:20px}
+  #cAnuncios .modal .cab span{display:none}
+  #bAvisoAn{order:3;width:100%;margin:0!important;font-size:13px!important;padding:9px!important}
+  #xAnuncios{order:2}
+  .anuncio{grid-template-columns:1fr;gap:10px;padding:10px}
+  .anuncio h3{font-size:24px}
+  .modal.hor{max-height:92vh;width:96vw}
+  /* participantes: redes compactas */
+  .part.cc .redes{gap:4px;flex-wrap:wrap;justify-content:center}
+  .part.cc .redes>*{width:28px!important;height:28px!important;min-width:0!important;padding:0!important;justify-content:center}
+  .part.cc .redes .red.sm img,.part.cc .redes .red.sm svg{width:16px;height:16px}
+  /* momentos */
+  .bEnviarM{display:flex;justify-content:center;width:100%;margin:6px 0 4px!important;font-size:16px!important;padding:13px 10px!important}
+  #bEnviar{display:none}
+  .subM{font-size:20px;margin:-4px 0 10px}.subM img{width:34px;height:34px}
+  .filaCab{flex-wrap:nowrap;gap:8px;margin:16px 0 8px}
+  .filaCab>span:first-child{font-size:18px;white-space:nowrap}
+  .botonesCab{gap:5px;flex-shrink:0}
+  .verTodos{white-space:nowrap;font-size:12px;padding:6px 8px;font-family:inherit}
+  .dosCol{gap:6px}
+}
 </style>
 </head>
 <body class="inicio">
@@ -514,9 +549,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   </section>
 
   <section class="pag" id="momentos">
+    <button class="btn prim bEnviar bEnviarM" onclick="$('#bEnviar').click()">📬 Envía tus mejores momentos</button>
     <div class="bloque">
       <h2>Mejores momentos</h2>
-      <div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div>
+      <div class="subM"><img src="eufonia.jpg" alt=""><b>Eufonia Studio</b></div>
       <div class="filaCab"><span>🎬 Videos</span><span class="botonesCab"><button class="verTodos buscar" data-cat="eufH" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="eufH">Ver todos →</button></span></div>
       <div class="fila4" id="eufH"></div>
     </div>
@@ -524,7 +560,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2 class="h2s">Otros mejores momentos</h2>
       <button class="btn prim bEnviar" id="bEnviar">📬 Envía tus mejores momentos</button>
       <div class="dosCol">
-        <div><div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><span class="botonesCab"><button class="verTodos buscar" data-cat="otrV" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="otrV">Ver todos →</button></span></div><div class="cuadV" id="otrV"></div></div>
+        <div><div class="filaCab"><span>📱 Shorts</span><span class="botonesCab"><button class="verTodos buscar" data-cat="otrV" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="otrV">Ver todos →</button></span></div><div class="cuadV" id="otrV"></div></div>
         <div><div class="filaCab"><span>🎬 Videos</span><span class="botonesCab"><button class="verTodos buscar" data-cat="otrH" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="otrH">Ver todos →</button></span></div><div class="cuadH" id="otrH"></div></div>
       </div>
     </div>
@@ -577,9 +613,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <p class="nota">Solo se cambia lo que elijas. Se aplica al guardar.</p>
   </div>
   <div class="pi"><span style="flex:1"></span><button class="btn" id="mvNo">Cancelar</button><button class="btn prim" id="mvSi">Aplicar a los seleccionados</button></div></div></div>
+<div id="visor" class="visor"><div class="visorBar"><span><i class="lgD" style="font-style:normal">🔍 Rueda o doble clic para zoom · arrastra para mover</i><i class="lgM" style="font-style:normal">🔍 Pellizca o toca dos veces para zoom</i></span><a id="visorAbrir" target="_blank" rel="noopener" class="btn sm">Abrir original ↗</a><button class="btn sm" id="visorX">✕</button></div><div class="visorZona" id="visorZona"><img id="visorImg" alt=""></div></div>
 <div class="capa" id="cHorario" style="z-index:72"><div class="modal hor"><div class="cab"><b>📅 Horario oficial del servidor</b><button class="btn sm" id="xHorario">✕</button></div>
   <p class="eAyuda">Apertura y cierre del servidor de EvilMon <b>todos los días</b>. Busca la hora de tu país.</p>
-  <a href="horario_v1.jpg" target="_blank" rel="noopener" class="horImg"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
+  <a href="horario_v1.jpg" class="horImg" onclick="event.preventDefault();verImagen(this.href)"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
 <div class="capa" id="cAnuncios" style="z-index:72"><div class="modal hor"><div class="cab"><b>📣 Anuncios</b><span style="flex:1"></span><button class="btn sm" id="bAvisoAn" style="margin-right:8px">🔔 Avisarme de nuevos anuncios</button><button class="btn sm" id="xAnuncios">✕</button></div><div class="anLista" id="anLista"></div></div></div>
 <div class="capa" id="cConf" style="z-index:80"><div class="modal conf"><p id="confTxt"></p><div class="pi"><span style="flex:1"></span><button class="btn" id="confNo">Cancelar</button><button class="btn bDel" id="confSi">Sí, borrar</button></div></div></div>
 <div class="capa" id="cVer" style="z-index:70"><div class="verBox"><div class="verCab"><b id="tVer"></b><a class="irVer" id="irVer" target="_blank" rel="noopener"></a><button class="btn sm" id="xVer">✕</button></div><div id="marcoVer" class="marco"></div></div></div>
@@ -798,7 +835,7 @@ function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtu
   const euf=[...nuevos, ...man];
   const otr=[...(MOM.otros||[])];
   const [eH,eV]=partir(euf.filter(o=>!o.auto||!/shorts\//.test(o.url))), [oH,oV0]=partir(otr), oV=[...eV,...oV0];
-  CATS={eufH:["Videos de Eufonia Studio",eH,"h"], otrV:["Shorts, TikToks y Reels",oV,"v"], otrH:["Otros videos",oH,"h"]};
+  CATS={eufH:["Videos de Eufonia Studio",eH,"h"], otrV:["Shorts",oV,"v"], otrH:["Otros videos",oH,"h"]};
   const movil=innerWidth<=560;
   poner("eufH",eH,movil?2:4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
   poner("otrV",oV,movil?4:8,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
@@ -920,7 +957,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
     try{ const limpio=a=>a.map(({auto,...o})=>o); await admPedir("POST",{accion:"guardarMomentos",datos:{eufonia:limpio(ADM.edit.eufonia),otros:limpio(ADM.edit.otros),ocultos:ADM.edit.ocultos}}); ADM.sucio=false; await admCargar(); MOM=await fetch("/api/momentos",{cache:"no-store"}).then(r=>r.json()).catch(()=>MOM); pintarMomentos(); }
     catch(err){ await confirmar(err.message,"Entendido"); e.target.disabled=false; e.target.textContent="💾 Guardar cambios"; } };
   // separar en videos y verticales (el orden guardado = videos y luego verticales)
-  const grupos=[["🎬 Videos",lista.filter(o=>!esVert(o)),"h"],["📱 Shorts, TikToks y Reels",lista.filter(esVert),"v"]];
+  const grupos=[["🎬 Videos",lista.filter(o=>!esVert(o)),"h"],["📱 Shorts",lista.filter(esVert),"v"]];
   const rearmar=()=>{ ADM.edit[sec]=[...grupos[0][1],...grupos[1][1]]; };
   for(const g of grupos){ const [titulo,arr,tipo]=g;
     const h=document.createElement("div"); h.className="filaCab"; h.innerHTML=`<span>${titulo} (${arr.length})</span>`; L.appendChild(h);
@@ -1099,10 +1136,12 @@ function enlaceRed(l){ const t=(l.tipo||"").toLowerCase(); if(t==="twitter"||t==
 function pintarAnuncios(){ const L=$("#anLista"); L.innerHTML="";
   if(!ANUNCIOS.length){ L.innerHTML='<div class="vacioM">No hay anuncios por ahora.</div>'; return; }
   for(const a of ANUNCIOS){ const d=document.createElement("div"); d.className="anuncio";
-    d.innerHTML=`${a.imagen?`<a href="${esc(a.imagen)}" target="_blank" rel="noopener"><img src="${esc(a.imagen)}" alt="" loading="lazy"></a>`:"<div></div>"}<div><h3></h3><div class="fechaA"></div><p></p><div class="redes"></div></div>`;
+    d.innerHTML=`${a.imagen?`<a href="${esc(a.imagen)}" class="anImg"><img src="${esc(a.imagen)}" alt="" loading="lazy"></a>`:"<div></div>"}<div><h3></h3><div class="fechaA"></div><p></p><div class="redes"></div></div>`;
     d.querySelector("h3").textContent=a.titulo||""; d.querySelector("p").textContent=a.texto||"";
     d.querySelector(".fechaA").textContent= a.fecha? new Date(a.fecha).toLocaleString("es",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}) : "";
-    (a.enlaces||[]).forEach(l=>d.querySelector(".redes").appendChild(enlaceRed(l))); L.appendChild(d); } }
+    (a.enlaces||[]).forEach(l=>d.querySelector(".redes").appendChild(enlaceRed(l)));
+    const ai=d.querySelector(".anImg"); if(ai) ai.onclick=e=>{ e.preventDefault(); verImagen(a.imagen); };
+    L.appendChild(d); } }
 $("#bAnuncios").onclick=()=>{ pintarAnuncios(); $("#cAnuncios").classList.add("on"); if(ANUNCIOS[0]){ guardar("evAnuncioVisto",ANUNCIOS[0].id||ANUNCIOS[0].fecha); $("#dotAn").style.display="none"; } };
 $("#xAnuncios").onclick=()=>$("#cAnuncios").classList.remove("on");
 $("#cAnuncios").onclick=e=>{ if(e.target.id==="cAnuncios") $("#cAnuncios").classList.remove("on"); };
@@ -1140,6 +1179,30 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ const r=await fetch("/api/participantes",{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.participantes&&j.participantes.length) P.participantes=j.participantes; } }catch(e){} try{ const b=await fetch("/api/momentos",{cache:"no-store"}); if(!b.ok) throw 0; MOM=await b.json(); }catch(e){ try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e2){} }
   const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h); if(h==="admin"){ ir("admin"); } admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
+
+// ===== Visor de imágenes (zoom con rueda, doble clic/toque, pellizco y arrastre) =====
+const VZ={e:1,x:0,y:0};
+function vzAplicar(){ $("#visorImg").style.transform=`translate(${VZ.x}px,${VZ.y}px) scale(${VZ.e})`; }
+function verImagen(src){ VZ.e=1; VZ.x=VZ.y=0; const i=$("#visorImg"); i.src=src; vzAplicar(); $("#visorAbrir").href=src; $("#visor").classList.add("on"); }
+function cerrarVisor(){ $("#visor").classList.remove("on"); }
+$("#visorX").onclick=cerrarVisor;
+(function(){ const z=$("#visorZona"), im=$("#visorImg"); let arr=null, pinch=null, tapT=0;
+  const zoomEn=(nuevo,cx,cy)=>{ nuevo=Math.min(6,Math.max(1,nuevo)); const r=z.getBoundingClientRect(), px=cx-r.left-r.width/2, py=cy-r.top-r.height/2, k=nuevo/VZ.e;
+    VZ.x=px-(px-VZ.x)*k; VZ.y=py-(py-VZ.y)*k; VZ.e=nuevo; if(VZ.e===1){ VZ.x=VZ.y=0; } vzAplicar(); };
+  z.addEventListener("wheel",e=>{ e.preventDefault(); zoomEn(VZ.e*(e.deltaY<0?1.2:1/1.2),e.clientX,e.clientY); },{passive:false});
+  z.addEventListener("dblclick",e=>zoomEn(VZ.e>1?1:2.5,e.clientX,e.clientY));
+  z.addEventListener("click",e=>{ if(e.target===z&&VZ.e===1) cerrarVisor(); });
+  z.addEventListener("pointerdown",e=>{ if(e.pointerType==="touch") return; arr={x:e.clientX-VZ.x,y:e.clientY-VZ.y}; z.classList.add("mov"); });
+  addEventListener("pointermove",e=>{ if(!arr) return; VZ.x=e.clientX-arr.x; VZ.y=e.clientY-arr.y; vzAplicar(); });
+  addEventListener("pointerup",()=>{ arr=null; z.classList.remove("mov"); });
+  const d2=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  z.addEventListener("touchstart",e=>{ if(e.touches.length===2){ pinch={d:d2(e.touches),e:VZ.e}; arr=null; }
+    else if(e.touches.length===1){ const t=e.touches[0], ahora=Date.now(); if(ahora-tapT<300){ zoomEn(VZ.e>1?1:2.5,t.clientX,t.clientY); tapT=0; return; } tapT=ahora; arr={x:t.clientX-VZ.x,y:t.clientY-VZ.y,t:1}; } },{passive:false});
+  z.addEventListener("touchmove",e=>{ e.preventDefault(); if(pinch&&e.touches.length===2){ const cx=(e.touches[0].clientX+e.touches[1].clientX)/2, cy=(e.touches[0].clientY+e.touches[1].clientY)/2; zoomEn(pinch.e*d2(e.touches)/pinch.d,cx,cy); }
+    else if(arr&&e.touches.length===1&&VZ.e>1){ VZ.x=e.touches[0].clientX-arr.x; VZ.y=e.touches[0].clientY-arr.y; vzAplicar(); } },{passive:false});
+  z.addEventListener("touchend",e=>{ if(e.touches.length<2) pinch=null; if(!e.touches.length) arr=null; });
+})();
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#visor").classList.contains("on")){ e.stopImmediatePropagation(); cerrarVisor(); } },true);
 </script>
 </body>
 </html>
