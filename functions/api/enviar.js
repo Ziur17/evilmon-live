@@ -1,3 +1,4 @@
+import { cargarParticipantes } from "../../lib/participantes.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
 const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -14,6 +15,7 @@ export async function onRequestPost({ request, env }) {
   c.propio = !!d.propio;
   if (tipo === "momento") {
     if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "Pega un enlace válido (https://...)" }, 400);
+    if (!c.streamer) return resp({ ok: false, error: "Elige el streamer del clip" }, 400);
     if (c.propio && !c.nombre) return resp({ ok: false, error: "Pon tu nombre o usuario para darte créditos" }, 400);
     if (!c.propio) { c.nombre = ""; c.usuario = ""; c.red = ""; c.comentario = ""; }
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
@@ -21,9 +23,9 @@ export async function onRequestPost({ request, env }) {
   if (c.usuario && !c.usuario.startsWith("@") && c.red !== "YouTube" && c.red !== "Otra") c.usuario = "@" + c.usuario.replace(/^@+/, "");
   if (c.streamer) {
     try {
-      const cfg = await (await fetch(new URL("/participantes.json", request.url))).json();
+      const lista = await cargarParticipantes(env, request.url);
       const s = c.streamer.toLowerCase();
-      const ok = (cfg.participantes || []).some(p => p.slug === s);
+      const ok = lista.some(p => p.slug === s);
       if (!ok) return resp({ ok: false, error: "Elige el streamer de la lista" }, 400);
       c.streamer = s;
     } catch (e) {}

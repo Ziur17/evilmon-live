@@ -1,4 +1,5 @@
 import { cargarMomentos } from "../../lib/momentos.js";
+import { cargarParticipantes } from "../../lib/participantes.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
 // GET  -> lista pendientes, publicados y sugerencias
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
@@ -28,11 +29,31 @@ export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, momentos] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url)]);
-    return resp({ ok: true, pend, sug, momentos });
+    const [pend, sug, momentos, participantes] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url)]);
+    return resp({ ok: true, pend, sug, momentos, participantes });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
+  if (accion === "guardarParticipantes") {
+    const CP = ["slug", "nombre", "x", "youtube", "tiktok", "instagram", "carta", "num"];
+    const vistos = new Set();
+    const lista = (Array.isArray(datos.participantes) ? datos.participantes : []).slice(0, 300).map(o => {
+      const n = {}; for (const k of CP) if (o && o[k] !== undefined && o[k] !== "") n[k] = k === "num" ? Number(o[k]) || 0 : String(o[k]).trim().slice(0, 200);
+      n.slug = String(n.slug || "").toLowerCase().replace(/^https?:\/\/(www\.)?kick\.com\//, "").replace(/[^a-z0-9_-]/g, ""); return n;
+    }).filter(o => o.slug && !vistos.has(o.slug) && vistos.add(o.slug));
+    if (!lista.length) return resp({ ok: false, error: "La lista no puede quedar vacía" }, 400);
+    await env.BUZON.put("participantes", JSON.stringify(lista));
+    return resp({ ok: true });
+  }
+  if (accion === "subirCarta") {
+    const slug = String(datos.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
+    if (!slug || !m) return resp({ ok: false, error: "Imagen inválida" }, 400);
+    const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+    if (bin.length > 1500000) return resp({ ok: false, error: "Imagen muy pesada" }, 400);
+    await env.BUZON.put("carta:" + slug, bin, { metadata: { tipo: m[1] } });
+    return resp({ ok: true, url: "/api/carta/" + slug + "?v=" + Date.now() });
+  }
   if (accion === "guardarMomentos") {
     const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre"];
     const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {

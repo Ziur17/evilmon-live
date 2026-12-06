@@ -45,12 +45,16 @@ def titulos_manuales(previos):
     """Títulos y autor de los videos de YouTube puestos a mano en sitio/momentos.json (vía oEmbed público)."""
     import re
     out = dict(previos)
-    try:
-        req = urllib.request.Request("https://raw.githubusercontent.com/Ziur17/evilmon-live/main/sitio/momentos.json?t=%d" % time.time(), headers={"User-Agent": "EvilMonLive"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            mom = json.load(r)
-    except Exception as e:
-        print("momentos.json no leído:", e)
+    mom = None
+    for fuente in ("https://evilmonlive.com/api/momentos?t=%d", "https://raw.githubusercontent.com/Ziur17/evilmon-live/main/sitio/momentos.json?t=%d"):
+        try:
+            req = urllib.request.Request(fuente % time.time(), headers={"User-Agent": "EvilMonLive"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                mom = json.load(r)
+            break
+        except Exception as e:
+            print("momentos no leídos de", fuente, e)
+    if not mom:
         return out
     for lista in ("eufonia", "otros"):
         for it in mom.get(lista) or []:
@@ -131,6 +135,14 @@ def main():
     with open(os.path.join(base, "..", "sitio", "participantes.json"), encoding="utf-8") as fh:
         cfg = json.load(fh)
     slugs = [p["slug"] for p in cfg["participantes"]]
+    try:
+        req = urllib.request.Request("https://evilmonlive.com/api/participantes?t=%d" % time.time(), headers={"User-Agent": "EvilMonLive"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            web = [p["slug"] for p in json.load(r).get("participantes", []) if p.get("slug")]
+        if web:
+            slugs = web
+    except Exception as e:
+        print("lista de la página no leída, uso el archivo:", e)
     tok = pedir("https://id.kick.com/oauth/token", {"grant_type": "client_credentials",
                                                     "client_id": os.environ["KICK_CLIENT_ID"],
                                                     "client_secret": os.environ["KICK_CLIENT_SECRET"]})["access_token"]
