@@ -411,7 +411,7 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical}){ const d=document.creat
   d.querySelector(".tx").textContent=titulo||""; if(sub){ const s=document.createElement("small"); s.textContent=sub; d.querySelector(".tx").appendChild(s); }
   return d; }
 const fechaCorta=t=>{ const d=new Date(t); return isNaN(d)? "" : d.toLocaleDateString("es",{day:"numeric",month:"long"}); };
-function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const vs=((V.youtube||{}).videos)||[];
+function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
   for(const v of vs) ge.appendChild(tarjetaVideo({tipo:"youtube",id:v.id,titulo:v.titulo,sub:fechaCorta(v.fecha),vertical:v.short}));
   if(!vs.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
   const go=$("#gridOtros"); go.innerHTML="";
