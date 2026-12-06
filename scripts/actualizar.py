@@ -55,6 +55,17 @@ def titulos_manuales(previos):
     for lista in ("eufonia", "otros"):
         for it in mom.get(lista) or []:
             url = it.get("url", "")
+            tt = re.search(r"tiktok\.com/.*/video/(\d+)", url)
+            if tt:
+                k = "tt:" + tt.group(1)
+                if k in out and time.time() - out[k].get("t", 0) < 6 * 3600:
+                    continue
+                try:
+                    d = json.loads(texto("https://www.tiktok.com/oembed?url=" + urllib.parse.quote(url, safe="")))
+                    out[k] = {"titulo": d.get("title", ""), "autor": d.get("author_name", ""), "mini": d.get("thumbnail_url", ""), "t": time.time()}
+                except Exception as e:
+                    print("sin datos de TikTok", tt.group(1), e)
+                continue
             m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([\w-]{11})", url)
             if not m or m.group(1) in out:
                 continue
