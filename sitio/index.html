@@ -307,7 +307,8 @@ async function cargarDatos(){ try{ const r=await fetch(DATOS_URL+"?b="+Math.floo
   pintarTodo(); }
 function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-timeline" data-theme="dark" data-height="520" data-chrome="noheader nofooter transparent" href="https://twitter.com/${P.serie.x}">Publicaciones de @${P.serie.x}</a>`;
   const s=document.createElement("script"); s.async=true; s.src="https://platform.twitter.com/widgets.js"; document.body.appendChild(s);
-  setTimeout(()=>{ if(!box.querySelector("iframe")) box.innerHTML=""; },9000); }
+  box.style.visibility="hidden";
+  setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json());
   const h=location.hash.slice(1); if(["participantes","vivo"].includes(h)) ir(h);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
