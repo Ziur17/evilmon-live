@@ -1,5 +1,5 @@
 """Lee de la API OFICIAL de Kick quién está en vivo (espectadores, título, miniatura, desde cuándo) y la foto de cada
-participante, y escribe vivo.json. Lo corre GitHub Actions cada ~5 minutos (no hace falta ninguna PC prendida)."""
+participante, y escribe vivo.json. Lo corre GitHub Actions cada minuto (bucle que se relanza solo) (no hace falta ninguna PC prendida)."""
 import json
 import os
 import sys

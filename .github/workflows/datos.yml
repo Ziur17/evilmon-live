@@ -1,29 +1,42 @@
 name: Datos de Kick
+# Un "bucle" que lee Kick cada minuto durante ~5 h 45 min y al final se relanza solo.
+# El cron queda solo de respaldo (GitHub no lo garantiza en repos nuevos).
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: datos
   cancel-in-progress: false
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
-      - name: Leer Kick (API oficial)
-        run: python3 scripts/actualizar.py -v
+      - name: Leer Kick cada minuto y guardar en la rama "datos"
         env:
           KICK_CLIENT_ID: ${{ secrets.KICK_CLIENT_ID }}
           KICK_CLIENT_SECRET: ${{ secrets.KICK_CLIENT_SECRET }}
-      - name: Guardar en la rama "datos" (un solo commit, sin historial)
+          REPO: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
-          mkdir -p /tmp/d && cp vivo.json /tmp/d/ && cd /tmp/d
-          git init -q -b datos
-          git config user.name "evilmon-bot"
-          git config user.email "evilmon-bot@users.noreply.github.com"
-          git add vivo.json && git commit -qm "datos"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" datos
+          fin=$(( $(date +%s) + 345*60 ))
+          G="git -c user.name=evilmon-bot -c user.email=evilmon-bot@users.noreply.github.com"
+          mkdir -p /tmp/d && cd /tmp/d
+          while [ $(date +%s) -lt $fin ]; do
+            t0=$(date +%s)
+            if python3 "$GITHUB_WORKSPACE/scripts/actualizar.py"; then
+              rm -rf .git && git init -q -b datos && git add vivo.json && $G commit -qm datos && git push -qf "$REPO" datos || echo "push falló"
+            else
+              echo "lectura falló, sigo"
+            fi
+            s=$(( 60 - ($(date +%s) - t0) )); [ $s -gt 0 ] && sleep $s
+          done
+      - name: Relanzarse
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/datos.yml/dispatches -f ref=main
