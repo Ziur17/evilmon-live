@@ -70,13 +70,27 @@ def titulos_manuales(previos):
                     print("sin datos de TikTok", tt.group(1), e)
                 continue
             m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([\w-]{11})", url)
-            if not m or m.group(1) in out:
+            if not m or (m.group(1) in out and "autorUrl" in out[m.group(1)]):
                 continue
             try:
                 d = json.loads(texto("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote("https://www.youtube.com/watch?v=" + m.group(1), safe="")))
-                out[m.group(1)] = {"titulo": d.get("title", ""), "autor": d.get("author_name", "")}
+                out[m.group(1)] = {"titulo": d.get("title", ""), "autor": d.get("author_name", ""), "autorUrl": d.get("author_url", "")}
             except Exception as e:
                 print("sin título para", m.group(1), e)
+    for k, v in list(out.items()):
+        u = isinstance(v, dict) and v.get("autorUrl")
+        if not u or v.get("autorFoto"):
+            continue
+        ck = "av:" + u
+        if ck not in out:
+            try:
+                html = texto(u)
+                mm = re.search(r'<meta property="og:image" content="([^"]+)"', html)
+                out[ck] = {"foto": mm.group(1) if mm else ""}
+            except Exception as e:
+                print("sin foto de canal", u, e)
+                continue
+        v["autorFoto"] = out[ck].get("foto", "")
     return out
 
 

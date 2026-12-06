@@ -34,9 +34,9 @@ export async function onRequest({ request, env }) {
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
   if (accion === "guardarMomentos") {
-    const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba"];
+    const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre"];
     const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {
-      const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = k === "prueba" ? !!o[k] : String(o[k]).slice(0, 300); return n; });
+      const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = (k === "prueba" || k === "propietario") ? !!o[k] : String(o[k]).slice(0, 300); return n; });
     const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000) };
     await env.BUZON.put("momentos", JSON.stringify(m));
     return resp({ ok: true });
