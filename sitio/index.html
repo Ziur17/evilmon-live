@@ -600,7 +600,7 @@ let anchoAntes=innerWidth; addEventListener("resize",()=>{ if(Math.abs(innerWidt
 let catAbierta="";
 const sinTildes=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function pintarTodos(){ const [t,lista,tipo]=CATS[catAbierta]||["",[],"h"]; const q=sinTildes($("#qTodos").value.trim()), o=$("#oTodos").value;
-  let L=lista.map((x,i)=>({x,i})); if(q) L=L.filter(({x})=>sinTildes([x.titulo,x.enviadoPor,x.autor,x.streamer&&slugDe(x.streamer)?nombre(slugDe(x.streamer)):x.streamer].join(" ")).includes(q));
+  let L=lista.map((x,i)=>({x,i})); const TITq=((V.youtube||{}).titulos)||{}; if(q) L=L.filter(({x})=>sinTildes([x.titulo||(TITq[ytId(x.url)]||{}).titulo||(TITq["tt:"+((String(x.url).match(/video\/(\d+)/)||[])[1])]||{}).titulo,x.enviadoPor,x.autor,x.streamer&&slugDe(x.streamer)?nombre(slugDe(x.streamer)):x.streamer].join(" ")).includes(q));
   if(o!=="pag") L.sort((a,b)=>{ const c=String(b.x.fecha||"").localeCompare(String(a.x.fecha||"")); return o==="nuevo"? c : -c; });
   $("#tTodos").textContent=`${t} (${q?L.length+" de ":""}${lista.length})`; const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML="";
   L.forEach(({x})=>g.appendChild(tarjetaDe(x))); if(!L.length) g.innerHTML='<div class="vacioM" style="grid-column:1/-1">No hay resultados.</div>'; }
@@ -665,7 +665,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
     catch(err){ await confirmar(err.message,"Entendido"); e.target.disabled=false; e.target.textContent="💾 Guardar cambios"; } };
   if(!lista.length){ L.insertAdjacentHTML("beforeend",'<div class="vacioM">Nada en esta lista.</div>'); return; }
   const marcar=()=>{ ADM.sucio=true; cab.querySelector("#admGuardar").disabled=false; cab.querySelector("#admDesc").disabled=false; };
-  lista.forEach((o,i)=>{ const f=document.createElement("div"); f.className="momFila"; f.dataset.t=o.titulo||"";
+  lista.forEach((o,i)=>{ const f=document.createElement("div"); f.className="momFila"; f.dataset.t=o.titulo||(((V.youtube||{}).titulos||{})[ytId(o.url)]||{}).titulo||"";
     f.innerHTML=`<span class="pos">${i+1}</span><div class="mini">${miniDe(o)}</div><div class="campos">
       <label>Título<input data-k="titulo" value="${esc(o.titulo||"")}" placeholder="Título del clip"></label>
       ${sec==="otros"? admSelStreamer(slugDe(o.streamer)||"")+`<label>Enviado por<span class="cred"><input data-k="enviadoPor" value="${esc(o.enviadoPor||"")}" placeholder="@usuario (vacío = sin crédito)">${admSelRed(o.red||"Twitter")}</span></label>` : ""}
