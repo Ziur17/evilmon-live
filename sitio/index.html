@@ -179,7 +179,7 @@ body.conVideo .bFondo{display:inline-flex}
 body.lista #velo{background:linear-gradient(180deg,rgba(12,6,24,.86),rgba(12,6,24,.93))}
 nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:9px 22px;background:linear-gradient(180deg,rgba(8,4,16,.9),rgba(8,4,16,.6));backdrop-filter:blur(10px)}
 nav .marca{display:flex;align-items:center;gap:10px;cursor:pointer}
-nav .marca img{height:40px}
+nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))} nav .marca:hover img{transform:rotate(-12deg) scale(1.08)}
 .liveDot{display:inline-flex;align-items:center;gap:7px;background:rgba(83,252,24,.12);border:1px solid rgba(83,252,24,.45);color:var(--kick);font-weight:800;font-size:12px;letter-spacing:.6px;padding:4px 10px;border-radius:999px;white-space:nowrap}
 .liveDot i{width:9px;height:9px;border-radius:50%;background:var(--kick);box-shadow:0 0 0 0 rgba(83,252,24,.7);animation:pulso 1.6s infinite}
 .liveDot.no{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15);color:var(--gris)} .liveDot.no i{background:#777;animation:none}
@@ -333,7 +333,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 <body class="inicio">
 <div id="fondos"></div><div id="velo"></div>
 <nav>
-  <div class="marca" data-ir="inicio"><img src="logo.webp" alt="EvilMon"></div>
+  <div class="marca" data-ir="inicio" title="Inicio"><img src="cob_ico.webp" alt="Inicio"></div>
   <div class="tabs">
     <button class="tab on" data-p="inicio">Inicio</button>
     <button class="tab" data-p="participantes">Participantes<span class="n" id="nPart"></span></button>
