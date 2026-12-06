@@ -518,7 +518,7 @@ function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtu
   poner("eufH",eH,4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
   poner("eufV",eV,cuantosV(),"Aquí irán los shorts, TikToks y reels de Eufonia Studio.");
   poner("otrV",oV,movil?4:8,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
-  poner("otrH",oH,movil?2:4,"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
+  poner("otrH",oH,movil?2:(innerWidth<=1100?4:6),"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
 let anchoAntes=innerWidth; addEventListener("resize",()=>{ if(Math.abs(innerWidth-anchoAntes)>120){ anchoAntes=innerWidth; if(P) pintarMomentos(); } });
 document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ const [t,lista,tipo]=CATS[b.dataset.cat]||["",[], "h"]; $("#tTodos").textContent=`${t} (${lista.length})`;
   const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML=""; lista.forEach(o=>g.appendChild(tarjetaDe(o))); $("#cTodos").classList.add("on"); });
