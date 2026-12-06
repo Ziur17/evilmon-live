@@ -40,8 +40,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .subM img{width:40px;height:40px;border-radius:50%}
 .h2s{font-size:clamp(26px,3vw,38px)!important}
 .momWrap{display:flex;flex-direction:column;gap:22px;text-align:left}
-.gridH{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:18px}
-.gridS{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,46%),1fr));gap:16px}
+.gridH{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.gridH .mom{width:min(100%,clamp(420px,34vw,820px))}
+.gridS{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.gridS .mom{width:clamp(200px,13.5vw,300px)}
+@media (max-width:560px){.gridS .mom{width:calc(50% - 8px)}}
 .mom{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;transition:.18s}
 .mom:hover{border-color:rgba(255,200,58,.5);transform:translateY(-3px)}
 .mom .vid{position:relative;display:block;aspect-ratio:16/9;background:#000 center/cover;cursor:pointer}
