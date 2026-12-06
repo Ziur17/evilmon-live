@@ -1,79 +1,180 @@
 {
- "_ayuda": "Pega solo el enlace (el título se pone solo en ~10 min; si quieres otro, agrega \"titulo\"). eufonia = va en Videos de Eufonia Studio. otros = Otros mejores momentos. Sirve YouTube, TikTok, Instagram, Twitter o cualquier enlace. \"prueba\": true = de prueba, para borrar.",
+ "_ayuda": "Pega el enlace arriba de la lista (lo más nuevo primero) con su \"fecha\" (AAAA-MM-DDTHH:MM). El título de YouTube se pone solo. eufonia = Videos de Eufonia Studio; otros = Otros mejores momentos. \"enviadoPor\" = crédito de quien lo mandó por el buzón. \"prueba\": true = de prueba, para borrar.",
  "eufonia": [
   {
-   "url": "https://www.youtube.com/watch?v=Evz5ZlqlwK8"
+   "url": "https://www.youtube.com/watch?v=Evz5ZlqlwK8",
+   "fecha": "2026-12-06T15:00"
   },
   {
    "url": "https://www.tiktok.com/@eufoniastudio/video/7711941845575552263",
-   "titulo": "Anuncio de EvilMon en TikTok"
+   "titulo": "Anuncio de EvilMon en TikTok",
+   "fecha": "2026-12-06T14:50"
   },
   {
    "url": "https://www.instagram.com/p/DgJipRaBXyd/",
    "titulo": "Anuncio de EvilMon en Instagram",
-   "autor": "Eufonia Studio"
+   "autor": "Eufonia Studio",
+   "fecha": "2026-12-06T14:40"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=sqwvyTx3PVc",
+   "prueba": true,
+   "fecha": "2026-12-06T14:30"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=HMu2VGPYg0k",
+   "prueba": true,
+   "fecha": "2026-12-06T14:20"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=PPFcmxO2gDo",
+   "prueba": true,
+   "fecha": "2026-12-06T14:10"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=9ATmKygK8VI",
+   "prueba": true,
+   "fecha": "2026-12-06T14:00"
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=CkqZAPxTt5g",
+   "prueba": true,
+   "fecha": "2026-12-06T13:50"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/CqfVmWaITww",
+   "prueba": true,
+   "fecha": "2026-12-06T13:40"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/WI3xTmrgnk4",
+   "prueba": true,
+   "fecha": "2026-12-06T13:30"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/iv_avbJMpX8",
+   "prueba": true,
+   "fecha": "2026-12-06T13:20"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/OnV71_sotaY",
+   "prueba": true,
+   "fecha": "2026-12-06T13:10"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/qMxmFqIo5OY",
+   "prueba": true,
+   "fecha": "2026-12-06T13:00"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/AwWQ2MBoW-U",
+   "prueba": true,
+   "fecha": "2026-12-06T12:50"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/cpMjUTUBY4c",
+   "prueba": true,
+   "fecha": "2026-12-06T12:40"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/CqfVmWaITww",
+   "prueba": true,
+   "fecha": "2026-12-06T12:30"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/WI3xTmrgnk4",
+   "prueba": true,
+   "fecha": "2026-12-06T12:20"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/iv_avbJMpX8",
+   "prueba": true,
+   "fecha": "2026-12-06T12:10"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/OnV71_sotaY",
+   "prueba": true,
+   "fecha": "2026-12-06T12:00"
   }
  ],
  "otros": [
   {
    "url": "https://www.tiktok.com/@soarinngtwitch/video/7712216048870624532",
-   "titulo": "Anuncio de EvilMon en TikTok"
+   "titulo": "Anuncio de EvilMon en TikTok",
+   "fecha": "2026-12-06T15:00"
   },
   {
-   "url": "https://www.youtube.com/watch?v=lzGE0EuknVg"
+   "url": "https://www.youtube.com/watch?v=lzGE0EuknVg",
+   "fecha": "2026-12-06T14:50"
   },
   {
-   "url": "https://www.youtube.com/shorts/CqfVmWaITww"
+   "url": "https://www.youtube.com/shorts/CqfVmWaITww",
+   "fecha": "2026-12-06T14:40"
   },
   {
-   "url": "https://www.youtube.com/shorts/WI3xTmrgnk4"
+   "url": "https://www.youtube.com/shorts/WI3xTmrgnk4",
+   "fecha": "2026-12-06T14:30"
   },
   {
-   "url": "https://www.youtube.com/shorts/iv_avbJMpX8"
+   "url": "https://www.youtube.com/shorts/iv_avbJMpX8",
+   "fecha": "2026-12-06T14:20"
   },
   {
-   "url": "https://www.youtube.com/shorts/OnV71_sotaY"
+   "url": "https://www.youtube.com/shorts/OnV71_sotaY",
+   "fecha": "2026-12-06T14:10"
   },
   {
-   "url": "https://www.youtube.com/shorts/qMxmFqIo5OY"
+   "url": "https://www.youtube.com/shorts/qMxmFqIo5OY",
+   "fecha": "2026-12-06T14:00"
   },
   {
-   "url": "https://www.youtube.com/shorts/AwWQ2MBoW-U"
+   "url": "https://www.youtube.com/shorts/AwWQ2MBoW-U",
+   "fecha": "2026-12-06T13:50"
   },
   {
-   "url": "https://www.youtube.com/shorts/cpMjUTUBY4c"
+   "url": "https://www.youtube.com/shorts/cpMjUTUBY4c",
+   "fecha": "2026-12-06T13:40"
   },
   {
    "url": "https://www.youtube.com/watch?v=sqwvyTx3PVc",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T13:30",
+   "enviadoPor": "@usuario_de_prueba"
   },
   {
    "url": "https://www.youtube.com/watch?v=HMu2VGPYg0k",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T13:20"
   },
   {
    "url": "https://www.youtube.com/watch?v=PPFcmxO2gDo",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T13:10"
   },
   {
    "url": "https://www.youtube.com/watch?v=9ATmKygK8VI",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T13:00"
   },
   {
    "url": "https://www.youtube.com/watch?v=CkqZAPxTt5g",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T12:50"
   },
   {
    "url": "https://www.youtube.com/watch?v=Luu6FQgvPy8",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T12:40"
   },
   {
    "url": "https://www.youtube.com/watch?v=6GlVTx2dxf4",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T12:30"
   },
   {
    "url": "https://www.youtube.com/watch?v=nfsLPsRomog",
-   "prueba": true
+   "prueba": true,
+   "fecha": "2026-12-06T12:20"
   }
  ]
 }

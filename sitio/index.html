@@ -39,7 +39,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .subM{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 20px;font-family:Burbank,Impact,sans-serif;font-size:22px;text-transform:uppercase}
 .subM img{width:40px;height:40px;border-radius:50%}
 .h2s{font-size:clamp(26px,3vw,38px)!important}
-.momWrap{display:flex;flex-direction:column;gap:22px;text-align:left}
+.filaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;text-align:left}
+.filaCab span{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.4px}
+.verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
+.verTodos:hover{background:rgba(255,200,58,.18)}
+.fila4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:left}
+.filaV{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;text-align:left}
+.dosCol{display:grid;grid-template-columns:1fr 1fr;gap:28px;text-align:left}
+.cuadV{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cuadH{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.bEnviar{margin:-6px auto 4px;font-size:15px;padding:10px 18px}
+.mom .tx{font-size:13px!important;padding:8px 10px 10px!important}
+.mom .tx small{font-size:11.5px!important}
+.mom .vid .pl i{width:48px!important;height:48px!important}
+.modal.ancho{width:min(1500px,96vw);max-height:92vh}
+.todosC{overflow:auto;padding:16px;display:grid;gap:16px;text-align:left}
+.todosC.h{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.todosC.v{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+@media (max-width:1100px){.dosCol{grid-template-columns:1fr}.fila4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.fila4,.cuadH{grid-template-columns:1fr}.cuadV{grid-template-columns:repeat(2,1fr)}.filaV{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
 .gridH{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
 .gridH .mom{width:min(100%,clamp(420px,34vw,820px))}
 .gridS{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
@@ -281,8 +299,22 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   </section>
 
   <section class="pag" id="momentos">
-    <div class="bloque"><h2>Mejores momentos</h2><div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div><div class="momWrap" id="gridEuf"></div></div>
-    <div class="bloque"><h2 class="h2s">Otros mejores momentos</h2><div class="momWrap" id="gridOtros"></div></div>
+    <div class="bloque">
+      <h2>Mejores momentos</h2>
+      <div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div>
+      <div class="filaCab"><span>🎬 Videos</span><button class="verTodos" data-cat="eufH">Ver todos →</button></div>
+      <div class="fila4" id="eufH"></div>
+      <div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><button class="verTodos" data-cat="eufV">Ver todos →</button></div>
+      <div class="filaV" id="eufV"></div>
+    </div>
+    <div class="bloque">
+      <h2 class="h2s">Otros mejores momentos</h2>
+      <button class="btn prim bEnviar" id="bEnviar">📬 Envía tus mejores momentos</button>
+      <div class="dosCol">
+        <div><div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><button class="verTodos" data-cat="otrV">Ver todos →</button></div><div class="cuadV" id="otrV"></div></div>
+        <div><div class="filaCab"><span>🎬 Videos</span><button class="verTodos" data-cat="otrH">Ver todos →</button></div><div class="cuadH" id="otrH"></div></div>
+      </div>
+    </div>
   </section>
 
   <section class="pag" id="vivo">
@@ -296,6 +328,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="gridO" id="gridO"></div>
   </section>
 </main>
+<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="todosC" id="gTodos"></div></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
 <div class="act" id="act"></div>
 
@@ -438,18 +471,30 @@ function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let t
   else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(u)) tipo="x";
   const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=ti.mini||"";
   const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter"}[tipo]||"Ver clip";
-  return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,sub:o.autor||ti.autor||o.fecha&&fechaCorta(o.fecha)||"",vertical,mini}); }
-function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
+  return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,sub:o.enviadoPor? "Enviado por "+o.enviadoPor : (o.autor||ti.autor||o.fecha&&fechaCorta(o.fecha)||""),vertical,mini}); }
+const porFecha=(a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""));
+let CATS={};
+function partir(lista){ const h=[], v=[]; for(const o of lista){ const c=tarjetaDe(o); (c.classList.contains("vert")?v:h).push(o); } return [h,v]; }
+function poner(id,lista,max,vacio){ const g=$("#"+id); g.innerHTML=""; lista.slice(0,max).forEach(o=>g.appendChild(tarjetaDe(o)));
+  if(!lista.length) g.innerHTML=`<div class="vacioM" style="grid-column:1/-1">${vacio}</div>`;
+  const b=document.querySelector(`.verTodos[data-cat="${id}"]`); if(b) b.style.visibility= lista.length>max? "" : "hidden"; }
+function cuantosV(){ const w=$("#eufV").clientWidth||1000; return innerWidth<=560? 4 : Math.max(3,Math.min(10,Math.floor((w+14)/(190+14)))); }
+function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
   const man=MOM.eufonia||[], ids=man.map(o=>ytId(o.url)).filter(Boolean);
-  const todos=[...man, ...vs.filter(v=>!ids.includes(v.id)).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha}))];
-  for(const o of todos) ge.appendChild(tarjetaDe(o));
-  ordenar(ge); if(!todos.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
-  const go=$("#gridOtros"); go.innerHTML="";
-  for(const o of (MOM.otros||[])) go.appendChild(tarjetaDe(o));
-  ordenar(go); if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, Twitter, YouTube, Instagram y cualquier otra red.</div>'; }
-function ordenar(cont){ const cards=[...cont.children].filter(c=>c.classList.contains("mom")); if(!cards.length) return;
-  const h=document.createElement("div"), v=document.createElement("div"); h.className="gridH"; v.className="gridS";
-  cards.forEach(c=>(c.classList.contains("vert")?v:h).appendChild(c)); cont.innerHTML=""; if(h.children.length) cont.appendChild(h); if(v.children.length) cont.appendChild(v); }
+  const euf=[...man, ...vs.filter(v=>!ids.includes(v.id)).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha}))].sort(porFecha);
+  const otr=[...(MOM.otros||[])].sort(porFecha);
+  const [eH,eV]=partir(euf), [oH,oV]=partir(otr);
+  CATS={eufH:["Videos de Eufonia Studio",eH,"h"], eufV:["Shorts, TikToks y Reels de Eufonia Studio",eV,"v"], otrV:["Shorts, TikToks y Reels",oV,"v"], otrH:["Otros videos",oH,"h"]};
+  const movil=innerWidth<=560;
+  poner("eufH",eH,4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
+  poner("eufV",eV,cuantosV(),"Aquí irán los shorts, TikToks y reels de Eufonia Studio.");
+  poner("otrV",oV,movil?4:8,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
+  poner("otrH",oH,movil?2:4,"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
+let anchoAntes=innerWidth; addEventListener("resize",()=>{ if(Math.abs(innerWidth-anchoAntes)>120){ anchoAntes=innerWidth; if(P) pintarMomentos(); } });
+document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ const [t,lista,tipo]=CATS[b.dataset.cat]||["",[], "h"]; $("#tTodos").textContent=`${t} (${lista.length})`;
+  const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML=""; lista.forEach(o=>g.appendChild(tarjetaDe(o))); $("#cTodos").classList.add("on"); });
+$("#xTodos").onclick=()=>{ $("#cTodos").classList.remove("on"); $("#gTodos").innerHTML=""; };
+$("#cTodos").onclick=e=>{ if(e.target.id==="cTodos") $("#xTodos").onclick(); };
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
