@@ -138,6 +138,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .momFila .info{color:var(--gris);font-size:12px}.momFila .info a{color:#cfc4e6}
 .momFila .acc{display:flex;gap:4px}
 @media (max-width:760px){.momFila{grid-template-columns:1fr}.momFila .pos{display:none}}
+.modal.hor{width:min(1100px,96vw);max-height:94vh}
+.horImg{display:block;padding:12px 16px 16px;overflow:auto}.horImg img{width:100%;border-radius:12px;display:block}
+.anLista{overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:16px}
+.anuncio{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:18px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;text-align:left}
+.anuncio img{width:100%;border-radius:12px;display:block}
+.anuncio h3{font-family:Burbank,Impact,sans-serif;font-size:clamp(24px,2.4vw,34px);text-transform:uppercase;line-height:1.05;color:var(--oro);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.anuncio .fechaA{color:var(--gris);font-size:12px;margin:4px 0 10px}
+.anuncio p{font-size:15.5px;line-height:1.55;color:#eee6ff}
+.anuncio .redes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:700px){.anuncio{grid-template-columns:1fr}}
 .filaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;text-align:left}
 .filaCab span{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.4px}
 .verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
@@ -196,7 +206,11 @@ nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,
 .tab{padding:8px 16px;border-radius:9px;font-weight:700;color:var(--gris);white-space:nowrap}
 .tab.on{background:linear-gradient(135deg,var(--rojo),var(--naranja));color:#fff}
 .tab .n{background:rgba(0,0,0,.35);border-radius:6px;padding:0 6px;margin-left:6px;font-size:12px}
-.irKick{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--kick);color:#0b0b0b;font-weight:900;font-size:14px;padding:7px 16px 7px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 0 rgba(83,252,24,.5);transition:.15s}
+.bIco{margin-left:6px;position:relative;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);font-size:19px;display:grid;place-items:center;transition:.15s}
+.bIco:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+#bAnuncios{margin-left:auto}
+.bIco .nuevo{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--rojo);border:2px solid #0c0618;animation:parpa 1.2s infinite}
+.irKick{margin-left:6px;display:inline-flex;align-items:center;gap:8px;background:var(--kick);color:#0b0b0b;font-weight:900;font-size:14px;padding:7px 16px 7px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 0 rgba(83,252,24,.5);transition:.15s}
 .irKick:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(83,252,24,.45)}
 .irKick img{width:24px;height:24px;border-radius:50%;background:#0b0b0b}
 .act{max-width:1200px;margin:0 auto;padding:4px 22px 14px;font-size:11.5px;color:rgba(194,184,218,.55);text-align:left}
@@ -349,7 +363,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab" data-p="momentos">⭐ Mejores momentos</button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none">🔒 Admin<span class="n" id="nAdm"></span></button>
   </div>
-  <a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
+  <button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
 </nav>
 <main>
   <section class="pag on" id="inicio">
@@ -467,6 +481,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <p class="nota">Solo se cambia lo que elijas. Se aplica al guardar.</p>
   </div>
   <div class="pi"><span style="flex:1"></span><button class="btn" id="mvNo">Cancelar</button><button class="btn prim" id="mvSi">Aplicar a los seleccionados</button></div></div></div>
+<div class="capa" id="cHorario" style="z-index:72"><div class="modal hor"><div class="cab"><b>📅 Horario oficial del servidor</b><button class="btn sm" id="xHorario">✕</button></div>
+  <p class="eAyuda">Apertura y cierre del servidor de EvilMon <b>todos los días</b>. Busca la hora de tu país.</p>
+  <a href="horario_v1.jpg" target="_blank" rel="noopener" class="horImg"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
+<div class="capa" id="cAnuncios" style="z-index:72"><div class="modal hor"><div class="cab"><b>📣 Anuncios</b><button class="btn sm" id="xAnuncios">✕</button></div><div class="anLista" id="anLista"></div></div></div>
 <div class="capa" id="cConf" style="z-index:80"><div class="modal conf"><p id="confTxt"></p><div class="pi"><span style="flex:1"></span><button class="btn" id="confNo">Cancelar</button><button class="btn bDel" id="confSi">Sí, borrar</button></div></div></div>
 <div class="capa" id="cVer" style="z-index:70"><div class="verBox"><div class="verCab"><b id="tVer"></b><button class="btn sm" id="xVer">✕</button></div><div id="marcoVer" class="marco"></div></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
@@ -669,7 +687,7 @@ function pintarTodos(){ const [t,lista,tipo]=CATS[catAbierta]||["",[],"h"]; cons
 document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ catAbierta=b.dataset.cat; $("#qTodos").value=""; $("#oTodos").value="nuevo"; $("#dDesde").value=$("#dHasta").value=""; pintarTodos(); $("#cTodos").classList.add("on"); if(b.dataset.buscar) setTimeout(()=>$("#qTodos").focus(),50); });
 $("#qTodos").oninput=pintarTodos; $("#oTodos").onchange=$("#dDesde").onchange=$("#dHasta").onchange=pintarTodos; $("#limpiarF").onclick=()=>{ $("#qTodos").value=""; $("#dDesde").value=$("#dHasta").value=""; pintarTodos(); };
 $("#xVer").onclick=cerrarReproductor; $("#cVer").onclick=e=>{ if(e.target.id==="cVer") cerrarReproductor(); };
-addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#cVer").classList.contains("on")) cerrarReproductor(); else if($("#cTodos").classList.contains("on")) $("#xTodos").onclick(); } });
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("#cHorario").classList.remove("on"); $("#cAnuncios").classList.remove("on"); if($("#cVer").classList.contains("on")) cerrarReproductor(); else if($("#cTodos").classList.contains("on")) $("#xTodos").onclick(); } });
 $("#xTodos").onclick=()=>{ $("#cTodos").classList.remove("on"); $("#gTodos").innerHTML=""; };
 $("#cTodos").onclick=e=>{ if(e.target.id==="cTodos") $("#xTodos").onclick(); };
 $("#bEnviar").onclick=()=>{ const dl=$("#listaStreamers"); if(!dl.options.length) [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug))).forEach(p=>{ const o=document.createElement("option"); o.value=nombre(p.slug); dl.appendChild(o); }); $("#fEnviar").onchange();
@@ -841,6 +859,26 @@ $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
 $("#admSalir").onclick=()=>{ try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); ir("inicio"); };
 $("#admRec").onclick=()=>admCargar();
 $$(".admT").forEach(b=>b.onclick=()=>{ ADM.vista=b.dataset.v; admPintar(); });
+// ---- horario y anuncios ----
+$("#bHorario").onclick=()=>$("#cHorario").classList.add("on");
+$("#xHorario").onclick=()=>$("#cHorario").classList.remove("on");
+$("#cHorario").onclick=e=>{ if(e.target.id==="cHorario") $("#cHorario").classList.remove("on"); };
+let ANUNCIOS=[];
+function enlaceRed(l){ const t=(l.tipo||"").toLowerCase(); if(t==="twitter"||t==="x") return enlace(l.url,"red",'<img src="ico_x.png" alt="">'+esc(l.texto||"Twitter"));
+  if(t==="kick") return enlace(l.url,"red kick",'<img src="ico_kick.png" alt="">'+esc(l.texto||"Kick"));
+  if(t==="youtube") return enlace(l.url,"red",YT+esc(l.texto||"YouTube")); if(t==="tiktok") return enlace(l.url,"red",'<img src="ico_tt.png" alt="">'+esc(l.texto||"TikTok"));
+  if(t==="instagram") return enlace(l.url,"red",'<img src="ico_ig.png" alt="" style="border-radius:24%">'+esc(l.texto||"Instagram")); return enlace(l.url,"btn sm","🔗 "+esc(l.texto||"Abrir")); }
+function pintarAnuncios(){ const L=$("#anLista"); L.innerHTML="";
+  if(!ANUNCIOS.length){ L.innerHTML='<div class="vacioM">No hay anuncios por ahora.</div>'; return; }
+  for(const a of ANUNCIOS){ const d=document.createElement("div"); d.className="anuncio";
+    d.innerHTML=`${a.imagen?`<a href="${esc(a.imagen)}" target="_blank" rel="noopener"><img src="${esc(a.imagen)}" alt="" loading="lazy"></a>`:"<div></div>"}<div><h3></h3><div class="fechaA"></div><p></p><div class="redes"></div></div>`;
+    d.querySelector("h3").textContent=a.titulo||""; d.querySelector("p").textContent=a.texto||"";
+    d.querySelector(".fechaA").textContent= a.fecha? new Date(a.fecha).toLocaleString("es",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}) : "";
+    (a.enlaces||[]).forEach(l=>d.querySelector(".redes").appendChild(enlaceRed(l))); L.appendChild(d); } }
+$("#bAnuncios").onclick=()=>{ pintarAnuncios(); $("#cAnuncios").classList.add("on"); if(ANUNCIOS[0]){ guardar("evAnuncioVisto",ANUNCIOS[0].id||ANUNCIOS[0].fecha); $("#dotAn").style.display="none"; } };
+$("#xAnuncios").onclick=()=>$("#cAnuncios").classList.remove("on");
+$("#cAnuncios").onclick=e=>{ if(e.target.id==="cAnuncios") $("#cAnuncios").classList.remove("on"); };
+fetch("anuncios.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{ ANUNCIOS=j.anuncios||[]; const ult=ANUNCIOS[0]; if(ult&&guardado("evAnuncioVisto","")!==(ult.id||ult.fecha)) $("#dotAn").style.display=""; }).catch(()=>{});
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
