@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
 #fondos video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s}
 #fondos video.on{opacity:1}
-.trailer{position:relative;display:block;max-width:860px;margin:0 auto;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000 center/cover;box-shadow:0 18px 50px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12);cursor:pointer}
+.trailer{position:relative;display:block;max-width:860px;margin:0 auto;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000 center/104% auto no-repeat;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 3px rgba(255,90,40,.55);cursor:pointer;isolation:isolate}
 .trailer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .trailer .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35));transition:.2s}
 .trailer .play i{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--naranja));display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 8px rgba(255,255,255,.15);transition:.2s}
@@ -315,7 +315,7 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
   b.onclick=()=>{ on=!on; guardar("evFondo",on); aplicar(); };
   document.addEventListener("visibilitychange",()=>{ if(on&&v&&!document.hidden) v.play().catch(()=>{}); });
   aplicar(); })();
-$("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.style.border="0"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
+$("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
 function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
 $$(".tab").forEach(t=>t.onclick=()=>ir(t.dataset.p)); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
