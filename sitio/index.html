@@ -87,9 +87,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
 .verTodos:hover{background:rgba(255,200,58,.18)}
 .fila4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:left}
-.filaV{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:14px;text-align:left}
+.filaV{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(140px,190px);justify-content:center;gap:14px;text-align:left}
 .dosCol{display:grid;grid-template-columns:1fr 1fr;gap:28px;text-align:left}
-.cuadV{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cuadV{display:grid;grid-template-columns:repeat(var(--cv,4),minmax(0,190px));justify-content:center;gap:12px}
 .cuadH{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .bEnviar{margin:-6px auto 4px;font-size:15px;padding:10px 18px}
 .mom .tx{font-size:13px!important;padding:8px 10px 10px!important}
@@ -100,7 +100,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .todosC.h{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 .todosC.v{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 @media (max-width:1100px){.dosCol{grid-template-columns:1fr}.fila4{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:560px){.fila4,.cuadH{grid-template-columns:1fr}.cuadV{grid-template-columns:repeat(2,1fr)}.filaV{grid-auto-flow:row;grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.fila4,.cuadH{grid-template-columns:1fr}.cuadV{grid-template-columns:repeat(2,1fr)}.filaV{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);grid-auto-columns:auto}}
 .gridH{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
 .gridH .mom{width:min(100%,clamp(420px,34vw,820px))}
 .gridS{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
@@ -551,7 +551,9 @@ function partir(lista){ const h=[], v=[]; for(const o of lista){ const c=tarjeta
 function poner(id,lista,max,vacio){ const g=$("#"+id); g.innerHTML=""; lista.slice(0,max).forEach(o=>g.appendChild(tarjetaDe(o)));
   if(!lista.length) g.innerHTML=`<div class="vacioM" style="grid-column:1/-1">${vacio}</div>`;
   const b=document.querySelector(`.verTodos[data-cat="${id}"]`); if(b) b.style.visibility= lista.length>max? "" : "hidden"; }
-function cuantosV(){ const w=$("#eufV").clientWidth||1000; return innerWidth<=560? 4 : Math.max(3,Math.min(10,Math.floor((w+14)/(190+14)))); }
+function anchoUtil(){ return Math.min(innerWidth*0.94,2400)-90; }
+function cuantosV(){ return innerWidth<=560? 4 : Math.max(3,Math.min(14,Math.floor((anchoUtil()+14)/(180+14)))); }
+function colsCuadV(){ if(innerWidth<=560) return 2; const w= innerWidth<=1100? anchoUtil() : (anchoUtil()-28)/2; return Math.max(3,Math.min(7,Math.floor((w+12)/(170+12)))); }
 function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
   const man=MOM.eufonia||[], ids=man.map(o=>ytId(o.url)).filter(Boolean);
   const euf=[...man, ...vs.filter(v=>!ids.includes(v.id)).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha}))].sort(porFecha);
@@ -561,7 +563,8 @@ function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtu
   const movil=innerWidth<=560;
   poner("eufH",eH,movil?2:4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
   poner("eufV",eV,cuantosV(),"Aquí irán los shorts, TikToks y reels de Eufonia Studio.");
-  poner("otrV",oV,movil?4:8,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
+  const cv=colsCuadV(); $("#otrV").style.setProperty("--cv",cv);
+  poner("otrV",oV,cv*2,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
   poner("otrH",oH,movil?2:(innerWidth<=1100?4:6),"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
 let anchoAntes=innerWidth; addEventListener("resize",()=>{ if(Math.abs(innerWidth-anchoAntes)>120){ anchoAntes=innerWidth; if(P) pintarMomentos(); } });
 document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ const [t,lista,tipo]=CATS[b.dataset.cat]||["",[], "h"]; $("#tTodos").textContent=`${t} (${lista.length})`;
