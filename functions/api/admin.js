@@ -1,5 +1,6 @@
 import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
+import { cargarAnuncios } from "../../lib/anuncios.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
 // GET  -> lista pendientes, publicados y sugerencias
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
@@ -29,8 +30,8 @@ export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, momentos, participantes] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url)]);
-    return resp({ ok: true, pend, sug, momentos, participantes });
+    const [pend, sug, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
+    return resp({ ok: true, pend, sug, momentos, participantes, anuncios });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
@@ -44,6 +45,21 @@ export async function onRequest({ request, env }) {
     if (!lista.length) return resp({ ok: false, error: "La lista no puede quedar vacía" }, 400);
     await env.BUZON.put("participantes", JSON.stringify(lista));
     return resp({ ok: true });
+  }
+  if (accion === "guardarAnuncios") {
+    const lista = (Array.isArray(datos.anuncios) ? datos.anuncios : []).slice(0, 200).map(o => ({
+      id: String(o.id || Date.now()).replace(/[^a-z0-9_-]/gi, "").slice(0, 60) || String(Date.now()),
+      fecha: String(o.fecha || "").slice(0, 30),
+      titulo: String(o.titulo || "").trim().slice(0, 150),
+      texto: String(o.texto || "").trim().slice(0, 3000),
+      imagen: String(o.imagen || "").trim().slice(0, 300),
+      enlaces: (Array.isArray(o.enlaces) ? o.enlaces : []).slice(0, 10)
+        .map(l => ({ tipo: String(l.tipo || "web").slice(0, 20), texto: String(l.texto || "").trim().slice(0, 60), url: String(l.url || "").trim().slice(0, 500) }))
+        .filter(l => /^https?:\/\//i.test(l.url)),
+    })).filter(o => o.titulo || o.texto);
+    lista.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    await env.BUZON.put("anuncios", JSON.stringify(lista));
+    return resp({ ok: true, anuncios: lista });
   }
   if (accion === "subirCarta") {
     const slug = String(datos.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
