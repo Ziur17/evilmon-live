@@ -149,11 +149,24 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .tv .pi b{display:block;font-family:Burbank,Impact,sans-serif;font-size:clamp(17px,1.25vw,26px);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .tv .pi span{display:block;font-size:clamp(12px,.8vw,16px);color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.tv{width:calc(50% - 7px)}}
-.poke{position:absolute;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));animation:pflota 4.5s ease-in-out infinite;z-index:2}
-.poke.b{animation-delay:-2.2s}
-@keyframes pflota{50%{transform:translateY(-8px)}}
-.cobLogo{display:block;height:84px;margin:0 auto 18px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
-@media (max-width:1100px){.poke{display:none}}
+/* Pokémon que se asoman desde las esquinas de la pantalla */
+.esq{position:fixed;bottom:-14px;z-index:15;pointer-events:none;width:clamp(170px,14vw,300px);height:clamp(170px,14vw,300px);display:none}
+body.inicio .esq{display:block}
+.esq.izq{left:-1.5vw} .esq.der{right:-1.5vw}
+.esq img{position:absolute;bottom:0;max-width:100%;max-height:100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.7));transition:transform .6s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.esq.izq img{left:0;transform-origin:bottom left;transform:perspective(600px) rotateY(18deg) rotate(4deg)}
+.esq.der img{right:0;transform-origin:bottom right;transform:perspective(600px) rotateY(-18deg) rotate(-4deg)}
+.esq img.fuera{opacity:0}
+.esq.izq img.fuera{transform:perspective(600px) rotateY(18deg) translate(-60%,40%) rotate(-12deg)}
+.esq.der img.fuera{transform:perspective(600px) rotateY(-18deg) translate(60%,40%) rotate(12deg)}
+@media (max-width:1500px){.esq{display:none!important}}
+/* fondos en el héroe */
+.hero .lema,.fecha{background:rgba(10,5,22,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);border-radius:999px;padding:6px 22px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fecha{border-color:rgba(255,200,58,.4)}
+.stat{background:linear-gradient(160deg,rgba(28,14,50,.82),rgba(12,6,26,.86));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:clamp(12px,1.2vw,22px) clamp(18px,2vw,40px);min-width:clamp(150px,11vw,240px);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:.18s}
+.stat:hover{transform:translateY(-3px);border-color:rgba(255,200,58,.5)}
+.stat.vivo{border-color:rgba(255,45,61,.55)}
+.stats{gap:clamp(14px,1.6vw,30px)!important}
 @media (min-width:1700px){.bloque,.pie{zoom:1.25}}
 @media (min-width:2200px){.bloque,.pie{zoom:1.45}}
 @media (max-width:760px){
@@ -165,8 +178,9 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 }
 </style>
 </head>
-<body>
+<body class="inicio">
 <div id="fondos"></div><div id="velo"></div>
+<div class="esq izq"><img id="pkIzq" alt=""></div><div class="esq der"><img id="pkDer" alt=""></div>
 <nav>
   <div class="marca" data-ir="inicio"><img src="logo.webp" alt="EvilMon"><span class="liveDot no" id="liveDot"><i></i><span>…</span></span></div>
   <div class="tabs">
@@ -178,7 +192,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 </nav>
 <main>
   <section class="pag on" id="inicio">
-    <div class="hero">
+    <div class="hero" data-pk="p_lapras,p_umbreon">
       <img class="logo" src="logo.webp" alt="EvilMon">
       <div class="lema">La serie de <b>Minecraft Cobblemon</b> en <b style="color:var(--kick)">Kick</b></div>
       <div class="fecha">📅 Inicio: 7 de diciembre</div>
@@ -190,24 +204,25 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <div class="tira" id="tira" style="display:none"><div class="cab"><b>En vivo ahora</b><a data-ir="vivo">Ver todos →</a></div><div class="tiraG" id="tiraG"></div></div>
       <div class="bajar">⌄</div>
     </div>
-    <div class="bloque">
-      <img class="poke" src="p_grupo.webp" alt="" style="height:150px;right:-70px;bottom:-40px"><h2>¿Qué es EvilMon?</h2><img class="cobLogo" src="cob_logo.webp" alt="Cobblemon">
-      <p class="texto">EvilMon es una serie de <b>Cobblemon</b> creada por <b>Soarinng</b> y <b>Conterstine</b>. Más de <b>60 streamers de Kick</b> juntos en el mismo servidor durante 2 semanas, con mucho contenido para disfrutar.</p>
+    <div class="bloque" data-pk="p_bulbasaur,p_grupo">
+      <h2>¿Qué es EvilMon?</h2>
+      <p class="texto">EvilMon es una serie de <b>Cobblemon</b> creada por <b>Soarinng</b> y <b>Conterstine</b>.</p>
+      <p class="texto" style="margin-top:12px">Más de <b>60 streamers</b> de <b style="color:var(--kick)">Kick</b> juntos en el mismo servidor durante <b>2 semanas</b>, con mucho contenido para disfrutar.</p>
     </div>
-    <div class="bloque">
-      <img class="poke" src="p_bulbasaur.webp" alt="" style="height:110px;left:-60px;bottom:-30px"><img class="poke b" src="p_charmander.webp" alt="" style="height:130px;right:-50px;top:40px"><h2>Creadores de la serie</h2>
+    <div class="bloque" data-pk="p_umbreon,p_charmander">
+      <h2>Creadores de la serie</h2>
       <div class="creadores" id="creadores"></div>
     </div>
-    <div class="bloque">
-      <img class="poke" src="p_magikarp.webp" alt="" style="height:120px;right:-80px;top:-30px"><h2>Noticias oficiales</h2>
+    <div class="bloque" data-pk="p_lapras,p_magikarp">
+      <h2>Noticias oficiales</h2>
       <div class="cuenta">
         <img src="evilmon_sc.jpg" alt="EvilMon">
         <div class="tx"><b>EvilMon</b><p>Anuncios, novedades y todo lo de la serie en la cuenta oficial.</p><div class="redes" id="redSerie"></div></div>
       </div>
       <div id="tuits"></div>
     </div>
-    <div class="bloque">
-      <img class="poke" src="p_lapras.webp" alt="" style="height:130px;left:-70px;bottom:-20px"><img class="poke b" src="p_umbreon.webp" alt="" style="height:130px;right:-55px;bottom:-20px"><h2>Creadores del servidor</h2>
+    <div class="bloque" data-pk="p_charmander,p_bulbasaur">
+      <h2>Creadores del servidor</h2>
       <div class="cuenta">
         <img src="eufonia.jpg" alt="Eufonia Studio">
         <div class="tx"><b>Eufonia Studio</b><p>El estudio detrás del servidor de EvilMon.</p><div class="redes" id="redServ"></div></div>
@@ -253,8 +268,13 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
 (()=>{ const F=["f6","f1","f4","f2","f5","f3","f7"], box=$("#fondos"); const ds=F.map(f=>{ const d=document.createElement("div"); d.style.backgroundImage=`url(${f}.jpg)`; box.appendChild(d); return d; });
   let i=0; ds[0].classList.add("on"); setInterval(()=>{ const a=ds[i]; i=(i+1)%ds.length; ds[i].classList.add("on"); setTimeout(()=>a.classList.remove("on"),2300); },7000); })();
 
+// Pokémon de las esquinas: cambian según la sección que se ve
+(()=>{ const L=$("#pkIzq"), D=$("#pkDer"); let actual="";
+  function poner(img,src){ if(img.dataset.s===src) return; img.classList.add("fuera"); setTimeout(()=>{ img.src=src+".webp"; img.dataset.s=src; img.onload=()=>img.classList.remove("fuera"); },380); }
+  const io=new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ const pk=e.target.dataset.pk; if(pk!==actual){ actual=pk; const [a,b]=pk.split(","); poner(L,a); poner(D,b); } } },{rootMargin:"-45% 0px -45% 0px"});
+  document.querySelectorAll("[data-pk]").forEach(x=>io.observe(x)); })();
 function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
-  document.body.classList.toggle("lista",p!=="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
+  document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
 $$(".tab").forEach(t=>t.onclick=()=>ir(t.dataset.p)); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
 
 const xUrl=h=>"https://x.com/"+h, kUrl=s=>"https://kick.com/"+s;
