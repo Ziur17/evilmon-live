@@ -39,6 +39,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .subM{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 20px;font-family:Burbank,Impact,sans-serif;font-size:22px;text-transform:uppercase}
 .subM img{width:40px;height:40px;border-radius:50%}
 .h2s{font-size:clamp(26px,3vw,38px)!important}
+.buzon{padding:14px 18px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px;text-align:left}
+.buzon label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:#e6dcf7}
+.buzon input,.buzon select,.buzon textarea{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:9px 11px;color:#fff;font:inherit;font-weight:500;outline:0}
+.buzon input:focus,.buzon select:focus,.buzon textarea:focus{border-color:var(--oro)}
+.buzon select option{background:#1a0f2e}
+.buzon .chk{flex-direction:row;align-items:center;gap:8px}.buzon .chk input{width:16px;height:16px;accent-color:var(--rojo)}
+.buzon .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.buzon .soloM{display:flex;flex-direction:column;gap:10px}
+.tipoB{display:flex;gap:8px}.tipoB label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.15);cursor:pointer}
+.tipoB label:has(input:checked){border-color:var(--rojo);background:rgba(255,45,61,.15)}
+.tipoB input{accent-color:var(--rojo)}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.nota{font-size:12px;color:var(--gris)}
+.pi2{display:flex;align-items:center;gap:10px;justify-content:flex-end}.pi2 span{flex:1;font-size:13px;font-weight:700}
 .filaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;text-align:left}
 .filaCab span{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.4px}
 .verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
@@ -329,6 +343,21 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   </section>
 </main>
 <div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="todosC" id="gTodos"></div></div></div>
+<div class="capa" id="cEnviar"><div class="modal"><div class="cab"><b>📬 Buzón de la comunidad</b><button class="btn sm" id="xEnviar">✕</button></div>
+  <form class="buzon" id="fEnviar" autocomplete="off">
+    <div class="tipoB"><label><input type="radio" name="tipo" value="momento" checked> 🎬 Mejor momento</label><label><input type="radio" name="tipo" value="sugerencia"> 💡 Sugerencia</label></div>
+    <div class="soloM"><label>Enlace del clip *<input name="url" type="url" maxlength="300" placeholder="TikTok, YouTube, Shorts, Instagram, Twitter, Kick…"></label>
+    <label>¿Qué pasa en el clip?<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
+    <label>Streamer que sale<select name="streamer" id="selStreamer"><option value="">— Elegir (opcional) —</option></select></label>
+    <label class="chk"><input type="checkbox" name="propio"> Yo hice este clip</label></div>
+    <div class="dos"><label>Tu nombre *<input name="nombre" maxlength="60" required placeholder="Para darte créditos"></label>
+    <label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario"></label></div>
+    <label>Red de tu usuario<select name="red"><option>Twitter</option><option>TikTok</option><option>Kick</option><option>YouTube</option><option>Instagram</option><option>Otra</option></select></label>
+    <label><span id="lblCom">Comentario (opcional)</span><textarea name="comentario" maxlength="800" rows="3" placeholder="Algo que debamos saber"></textarea></label>
+    <input name="web" class="trampa" tabindex="-1" autocomplete="off">
+    <p class="nota">Lo revisamos antes de publicarlo. Si lo subimos, saldrá "Enviado por" con tu nombre.</p>
+    <div class="pi2"><span id="msgEnviar"></span><button class="btn prim" type="submit" id="okEnviar">Enviar</button></div>
+  </form></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
 <div class="act" id="act"></div>
 
@@ -495,6 +524,19 @@ document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ const [t,lista
   const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML=""; lista.forEach(o=>g.appendChild(tarjetaDe(o))); $("#cTodos").classList.add("on"); });
 $("#xTodos").onclick=()=>{ $("#cTodos").classList.remove("on"); $("#gTodos").innerHTML=""; };
 $("#cTodos").onclick=e=>{ if(e.target.id==="cTodos") $("#xTodos").onclick(); };
+$("#bEnviar").onclick=()=>{ const sel=$("#selStreamer"); if(sel.options.length<2) [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug))).forEach(p=>{ const o=document.createElement("option"); o.value=o.textContent=nombre(p.slug); sel.appendChild(o); });
+  $("#msgEnviar").textContent=""; $("#cEnviar").classList.add("on"); };
+$("#xEnviar").onclick=()=>$("#cEnviar").classList.remove("on");
+$("#cEnviar").onclick=e=>{ if(e.target.id==="cEnviar") $("#cEnviar").classList.remove("on"); };
+$("#fEnviar").onchange=()=>{ const sug=$("#fEnviar").tipo.value==="sugerencia"; $("#fEnviar .soloM").style.display=sug?"none":""; $("#lblCom").textContent= sug? "Tu sugerencia *" : "Comentario (opcional)"; };
+$("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEnviar"), b=$("#okEnviar");
+  const d=Object.fromEntries(new FormData(f)); d.propio=!!f.propio.checked;
+  b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
+  try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); f.onchange(); }
+    else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
+  catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
+  b.disabled=false; };
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
