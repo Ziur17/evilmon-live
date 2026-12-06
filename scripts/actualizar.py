@@ -35,6 +35,39 @@ def pedir(url, datos=None, token=None, intentos=3):
             raise
 
 
+def texto(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124 Safari/537.36", "Accept-Language": "es"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def videos_youtube(handle, desde, previo):
+    """Últimos videos del canal de YouTube (RSS público). Se refresca cada 10 min; si falla, se deja lo anterior."""
+    import re
+    import xml.etree.ElementTree as ET
+    if previo and time.time() - previo.get("t", 0) < 600:
+        return previo
+    try:
+        cid = (previo or {}).get("canal")
+        if not cid:
+            html = texto(f"https://www.youtube.com/@{handle}")
+            m = re.search(r'"(?:channelId|externalId)":"(UC[\w-]{22})"', html) or re.search(r'channel/(UC[\w-]{22})', html)
+            cid = m.group(1)
+        xml = texto(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}")
+        ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+        vids = []
+        for e in ET.fromstring(xml).findall("a:entry", ns):
+            pub = e.findtext("a:published", "", ns)
+            if pub[:10] < desde:
+                continue
+            link = e.find("a:link", ns).get("href", "")
+            vids.append({"id": e.findtext("yt:videoId", "", ns), "titulo": e.findtext("a:title", "", ns), "fecha": pub, "short": "/shorts/" in link})
+        return {"t": time.time(), "canal": cid, "videos": vids}
+    except Exception as e:
+        print("YouTube sin datos:", e)
+        return previo or {"t": time.time(), "videos": []}
+
+
 def lotes(xs, n):
     for i in range(0, len(xs), n):
         yield xs[i:i + n]
@@ -43,7 +76,8 @@ def lotes(xs, n):
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(base, "..", "sitio", "participantes.json"), encoding="utf-8") as fh:
-        slugs = [p["slug"] for p in json.load(fh)["participantes"]]
+        cfg = json.load(fh)
+    slugs = [p["slug"] for p in cfg["participantes"]]
     tok = pedir("https://id.kick.com/oauth/token", {"grant_type": "client_credentials",
                                                     "client_id": os.environ["KICK_CLIENT_ID"],
                                                     "client_secret": os.environ["KICK_CLIENT_SECRET"]})["access_token"]
@@ -98,7 +132,14 @@ def main():
         except Exception as e:
             print("sin miniaturas:", e)
     faltan = [s for s in slugs if s not in canales]
-    out = {"actualizado": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "canales": canales, "noExisten": faltan}
+    previo = None
+    try:
+        with open("vivo.json", encoding="utf-8") as fh:
+            previo = json.load(fh).get("youtube")
+    except Exception:
+        pass
+    yt = videos_youtube(cfg.get("momentos", {}).get("youtube", "EufoniaStudio"), cfg.get("momentos", {}).get("desde", "2026-12-01"), previo)
+    out = {"actualizado": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "canales": canales, "noExisten": faltan, "youtube": yt}
     with open("vivo.json", "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(canales)} canales · {sum(c['vivo'] for c in canales.values())} en vivo · no existen: {faltan}")

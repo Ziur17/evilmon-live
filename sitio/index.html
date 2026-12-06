@@ -29,6 +29,28 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .trailer .play i{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--naranja));display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 8px rgba(255,255,255,.15);transition:.2s}
 .trailer .play i::after{content:"";margin-left:8px;border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent}
 .trailer:hover .play i{transform:scale(1.1)}
+.subM{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 20px;font-family:Burbank,Impact,sans-serif;font-size:22px;text-transform:uppercase}
+.subM img{width:40px;height:40px;border-radius:50%}
+.h2s{font-size:clamp(26px,3vw,38px)!important}
+.gridM{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;text-align:left}
+.mom{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;transition:.18s}
+.mom:hover{border-color:rgba(255,200,58,.5);transform:translateY(-3px)}
+.mom .vid{position:relative;display:block;aspect-ratio:16/9;background:#000 center/cover;cursor:pointer}
+.mom.vert .vid{aspect-ratio:9/16;max-height:560px;margin:0 auto}
+.mom .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mom .vid .pl{position:absolute;inset:0;display:grid;place-items:center}
+.mom .vid .pl i{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--naranja));display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.mom .vid .pl i::after{content:"";margin-left:5px;border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.mom .et{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.75);font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;display:flex;gap:6px;align-items:center}
+.mom .et img{width:16px;height:16px;border-radius:50%}
+.mom .tx{padding:10px 12px 12px;font-weight:700;font-size:14px;line-height:1.35}
+.mom .tx small{display:block;color:var(--gris);font-weight:500;font-size:12px;margin-top:3px}
+.mom.enl .vid{display:grid;place-items:center;background:linear-gradient(160deg,#1d1035,#0d0718)}
+.mom.enl .vid img{width:64px;height:64px;border-radius:50%}
+.vacioM{grid-column:1/-1;text-align:center;color:var(--gris);padding:30px 10px;font-size:15px}
+.bFondo{position:fixed;right:16px;bottom:16px;z-index:30;display:none;align-items:center;gap:8px;background:rgba(10,5,22,.8);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.bFondo:hover{border-color:rgba(255,255,255,.5)}
+body.conVideo .bFondo{display:inline-flex}
 #velo{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at center,rgba(12,6,24,.35) 0%,rgba(12,6,24,.72) 70%),linear-gradient(180deg,rgba(12,6,24,.55),rgba(12,6,24,.35) 30%,rgba(12,6,24,.8))}
 body.lista #velo{background:linear-gradient(180deg,rgba(12,6,24,.86),rgba(12,6,24,.93))}
 nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:9px 22px;background:linear-gradient(180deg,rgba(8,4,16,.9),rgba(8,4,16,.6));backdrop-filter:blur(10px)}
@@ -187,6 +209,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab on" data-p="inicio">Inicio</button>
     <button class="tab" data-p="participantes">Participantes<span class="n" id="nPart"></span></button>
     <button class="tab" data-p="vivo">🔴 En vivo<span class="n" id="nVivo"></span></button>
+    <button class="tab" data-p="momentos">⭐ Mejores momentos</button>
   </div>
   <a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
 </nav>
@@ -232,12 +255,17 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
         <div class="tx"><b>Eufonia Studio</b><p>El estudio detrás del servidor de EvilMon.</p><div class="redes" id="redServ"></div></div>
       </div>
     </div>
-    <div class="pie"><span>Página creada por <a class="n" href="https://linktr.ee/soaringcitos" target="_blank" rel="noopener">Soaringcitos</a></span><span class="redesPie" id="redPag"></span></div>
+    <div class="pie"><span>Página creada por <a class="n" href="https://x.com/soaringcitos" target="_blank" rel="noopener">Soaringcitos</a></span><span class="redesPie" id="redPag"></span></div>
   </section>
 
   <section class="pag" id="participantes">
     <div class="barra"><input id="buscar" placeholder="🔍 Buscar participante…" autocomplete="off"></div>
     <div class="gridP" id="gridP"></div>
+  </section>
+
+  <section class="pag" id="momentos">
+    <div class="bloque"><h2>Mejores momentos</h2><div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div><div class="gridM" id="gridEuf"></div></div>
+    <div class="bloque"><h2 class="h2s">Otros mejores momentos</h2><div class="gridM" id="gridOtros"></div></div>
   </section>
 
   <section class="pag" id="vivo">
@@ -251,6 +279,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="gridO" id="gridO"></div>
   </section>
 </main>
+<button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
 <div class="act" id="act"></div>
 
 <div class="capa" id="cElegir"><div class="modal">
@@ -275,9 +304,17 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
 
 (()=>{ const ahorro=navigator.connection&&navigator.connection.saveData;
   if(innerWidth<900||ahorro) return;
-  const v=document.createElement("video"); v.src="fondo.mp4"; v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true; v.setAttribute("muted","");
-  v.oncanplay=()=>{ v.classList.add("on"); }; $("#fondos").appendChild(v); v.play().catch(()=>{}); })();
-$("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
+  document.body.classList.add("conVideo");
+  const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let on=guardado("evFondo",!quieto), v=null; const b=$("#bFondo");
+  function pintar(){ b.textContent= on? "🎬 Fondo animado: sí" : "🖼 Fondo animado: no"; }
+  function aplicar(){ if(on){ if(!v){ v=document.createElement("video"); v.src="fondo.mp4"; v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute("muted",""); v.oncanplay=()=>{ if(on) v.classList.add("on"); }; $("#fondos").appendChild(v); }
+      v.play().catch(()=>{}); if(v.readyState>2) v.classList.add("on"); }
+    else if(v){ v.classList.remove("on"); setTimeout(()=>{ if(!on) v.pause(); },1500); }
+    pintar(); }
+  b.onclick=()=>{ on=!on; guardar("evFondo",on); aplicar(); };
+  aplicar(); })();
+$("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.style.border="0"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
 function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
 $$(".tab").forEach(t=>t.onclick=()=>ir(t.dataset.p)); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
@@ -362,12 +399,35 @@ function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.
       const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"logo_peq.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
   VIVOS_ANTES=ahora; }
 
+const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
+function tarjetaVideo({tipo,id,url,titulo,sub,vertical}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":"");
+  const ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">'}[tipo]||"";
+  const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"X"}[tipo]||"ENLACE";
+  if(tipo==="youtube"||tipo==="tiktok"){ const fondo= tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : "background:linear-gradient(160deg,#1d1035,#0d0718)";
+    d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span><div class="pl"><i></i></div></div><div class="tx"></div>`;
+    d.querySelector(".vid").onclick=function(){ if(this.querySelector("iframe")) return; this.style.background="#000";
+      this.innerHTML= tipo==="youtube"? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : `<iframe src="https://www.tiktok.com/embed/v2/${id}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`; };
+  } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span>${ico}</a><div class="tx"></div>`; d.querySelector("a").href=url; }
+  d.querySelector(".tx").textContent=titulo||""; if(sub){ const s=document.createElement("small"); s.textContent=sub; d.querySelector(".tx").appendChild(s); }
+  return d; }
+const fechaCorta=t=>{ const d=new Date(t); return isNaN(d)? "" : d.toLocaleDateString("es",{day:"numeric",month:"long"}); };
+function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const vs=((V.youtube||{}).videos)||[];
+  for(const v of vs) ge.appendChild(tarjetaVideo({tipo:"youtube",id:v.id,titulo:v.titulo,sub:fechaCorta(v.fecha),vertical:v.short}));
+  if(!vs.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
+  const go=$("#gridOtros"); go.innerHTML="";
+  for(const o of (MOM.otros||[])){ let tipo=(o.tipo||"").toLowerCase(), id=null, vertical=false;
+    if(tipo==="youtube"||/youtu/.test(o.url)){ tipo="youtube"; id=ytId(o.url); vertical=/shorts\//.test(o.url); }
+    else if(tipo==="tiktok"||/tiktok\.com/.test(o.url)){ tipo="tiktok"; const m=String(o.url).match(/video\/(\d+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
+    else if(tipo==="x"||/(x|twitter)\.com/.test(o.url)) tipo="x";
+    go.appendChild(tarjetaVideo({tipo,id,url:o.url,titulo:o.titulo,sub:o.autor,vertical})); }
+  if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, X y YouTube.</div>'; }
+let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
   $("#sVivo").textContent=vivos.length; $("#sPart").textContent=P.participantes.length; $("#sVis").textContent=num(vis);
   $("#nVivo").textContent=vivos.length; $("#nPart").textContent=P.participantes.length;
   
-  pintarHora(); pintarInicio(); pintarTira(); pintarParticipantes(); pintarVivo(); pintarAvisos(); }
+  pintarHora(); pintarInicio(); pintarTira(); pintarMomentos(); pintarParticipantes(); pintarVivo(); pintarAvisos(); }
 
 async function cargarDatos(){ try{ const r=await fetch(DATOS_URL+"?b="+Math.floor(Date.now()/60000),{cache:"no-store"}); if(r.ok){ V=await r.json(); avisarNuevos(); } }catch(e){}
   pintarTodo(); }
@@ -375,8 +435,8 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   const s=document.createElement("script"); s.async=true; s.src="https://platform.twitter.com/widgets.js"; document.body.appendChild(s);
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
-(async()=>{ P=await fetch("participantes.json").then(r=>r.json());
-  const h=location.hash.slice(1); if(["participantes","vivo"].includes(h)) ir(h);
+(async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e){}
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
 </script>
 </body>
