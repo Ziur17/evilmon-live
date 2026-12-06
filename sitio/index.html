@@ -39,11 +39,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .subM{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 20px;font-family:Burbank,Impact,sans-serif;font-size:22px;text-transform:uppercase}
 .subM img{width:40px;height:40px;border-radius:50%}
 .h2s{font-size:clamp(26px,3vw,38px)!important}
-.gridM{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;text-align:left}
+.gridM{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;text-align:left;align-items:start}
+.gridM .mom:not(.vert){grid-column:span 2}
+@media (max-width:520px){.gridM .mom:not(.vert){grid-column:auto}}
 .mom{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;transition:.18s}
 .mom:hover{border-color:rgba(255,200,58,.5);transform:translateY(-3px)}
 .mom .vid{position:relative;display:block;aspect-ratio:16/9;background:#000 center/cover;cursor:pointer}
-.mom.vert .vid{aspect-ratio:9/16;max-height:560px;margin:0 auto}
+.mom.vert .vid{aspect-ratio:9/16}
 .mom .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .mom .vid .pl{position:absolute;inset:0;display:grid;place-items:center}
 .mom .vid .pl i{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--rojo),var(--naranja));display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.6)}
@@ -411,7 +413,7 @@ const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w
 function tarjetaVideo({tipo,id,url,titulo,sub,vertical}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":"");
   const ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">'}[tipo]||"";
   const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER"}[tipo]||"ENLACE";
-  if(tipo==="youtube"||tipo==="tiktok"){ const fondo= tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : "background:linear-gradient(160deg,#1d1035,#0d0718)";
+  if(tipo==="youtube"||tipo==="tiktok"){ const fondo= tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : "background:linear-gradient(160deg,#1d1035,#0d0718)";
     d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span><div class="pl"><i></i></div></div><div class="tx"></div>`;
     d.querySelector(".vid").onclick=function(){ if(this.querySelector("iframe")) return; this.style.background="#000";
       this.innerHTML= tipo==="youtube"? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : `<iframe src="https://www.tiktok.com/embed/v2/${id}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`; };
@@ -420,14 +422,17 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical}){ const d=document.creat
   return d; }
 const fechaCorta=t=>{ const d=new Date(t); return isNaN(d)? "" : d.toLocaleDateString("es",{day:"numeric",month:"long"}); };
 function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
-  for(const v of vs) ge.appendChild(tarjetaVideo({tipo:"youtube",id:v.id,titulo:v.titulo,sub:fechaCorta(v.fecha),vertical:v.short}));
-  if(!vs.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
+  const TIT=((V.youtube||{}).titulos)||{}, man=(MOM.eufonia||[]).map(o=>({id:ytId(o.url),url:o.url,titulo:o.titulo})).filter(o=>o.id);
+  const todos=[...man.map(o=>({id:o.id,titulo:o.titulo||(TIT[o.id]||{}).titulo||"Video de Eufonia Studio",short:/shorts\//.test(o.url)})), ...vs.filter(v=>!man.some(o=>o.id===v.id))];
+  for(const v of todos) ge.appendChild(tarjetaVideo({tipo:"youtube",id:v.id,titulo:v.titulo,sub:v.fecha?fechaCorta(v.fecha):"",vertical:v.short}));
+  if(!todos.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
   const go=$("#gridOtros"); go.innerHTML="";
   for(const o of (MOM.otros||[])){ let tipo=(o.tipo||"").toLowerCase(), id=null, vertical=false;
     if(tipo==="youtube"||/youtu/.test(o.url)){ tipo="youtube"; id=ytId(o.url); vertical=/shorts\//.test(o.url); }
     else if(tipo==="tiktok"||/tiktok\.com/.test(o.url)){ tipo="tiktok"; const m=String(o.url).match(/video\/(\d+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
     else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(o.url)) tipo="x";
-    go.appendChild(tarjetaVideo({tipo,id,url:o.url,titulo:o.titulo,sub:o.autor,vertical})); }
+    const ti=((V.youtube||{}).titulos||{})[id]||{};
+    go.appendChild(tarjetaVideo({tipo,id,url:o.url,titulo:o.titulo||ti.titulo||(tipo==="youtube"?(vertical?"Short de YouTube":"Video de YouTube"):tipo==="tiktok"?"Clip de TikTok":tipo==="x"?"Publicación de Twitter":"Ver clip"),sub:o.autor||ti.autor,vertical})); }
   if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, Twitter, YouTube, Instagram y cualquier otra red.</div>'; }
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }

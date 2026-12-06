@@ -41,6 +41,31 @@ def texto(url):
         return r.read().decode("utf-8", "replace")
 
 
+def titulos_manuales(previos):
+    """Títulos y autor de los videos de YouTube puestos a mano en sitio/momentos.json (vía oEmbed público)."""
+    import re
+    out = dict(previos)
+    try:
+        req = urllib.request.Request("https://raw.githubusercontent.com/Ziur17/evilmon-live/main/sitio/momentos.json?t=%d" % time.time(), headers={"User-Agent": "EvilMonLive"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            mom = json.load(r)
+    except Exception as e:
+        print("momentos.json no leído:", e)
+        return out
+    for lista in ("eufonia", "otros"):
+        for it in mom.get(lista) or []:
+            url = it.get("url", "")
+            m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([\w-]{11})", url)
+            if not m or m.group(1) in out:
+                continue
+            try:
+                d = json.loads(texto("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote("https://www.youtube.com/watch?v=" + m.group(1), safe="")))
+                out[m.group(1)] = {"titulo": d.get("title", ""), "autor": d.get("author_name", "")}
+            except Exception as e:
+                print("sin título para", m.group(1), e)
+    return out
+
+
 def videos_youtube(handle, desde, previo):
     """Últimos videos del canal de YouTube (RSS público). Se refresca cada 10 min; si falla, se deja lo anterior."""
     import re
@@ -62,7 +87,7 @@ def videos_youtube(handle, desde, previo):
                 continue
             link = e.find("a:link", ns).get("href", "")
             vids.append({"id": e.findtext("yt:videoId", "", ns), "titulo": e.findtext("a:title", "", ns), "fecha": pub, "short": "/shorts/" in link})
-        return {"t": time.time(), "canal": cid, "videos": vids}
+        return {"t": time.time(), "canal": cid, "videos": vids, "titulos": titulos_manuales((previo or {}).get("titulos") or {})}
     except Exception as e:
         print("YouTube sin datos:", e)
         return previo or {"t": time.time(), "videos": []}

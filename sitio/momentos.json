@@ -1,4 +1,34 @@
 {
- "_ayuda": "Agrega aquí otros mejores momentos. tipo: youtube | tiktok | twitter | otro. Copia una línea de ejemplo, pega el enlace y un título. Los más nuevos van arriba.",
- "otros": []
+ "_ayuda": "Pega solo el enlace (el título se pone solo en ~10 min; si quieres otro, agrega \"titulo\"). eufonia = se suma a los videos de Eufonia Studio. otros = Otros mejores momentos (TikTok, Twitter, YouTube, Instagram...). Los de arriba salen primero.",
+ "eufonia": [
+  {
+   "url": "https://www.youtube.com/watch?v=Evz5ZlqlwK8"
+  }
+ ],
+ "otros": [
+  {
+   "url": "https://www.youtube.com/watch?v=lzGE0EuknVg"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/CqfVmWaITww"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/WI3xTmrgnk4"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/iv_avbJMpX8"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/OnV71_sotaY"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/qMxmFqIo5OY"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/AwWQ2MBoW-U"
+  },
+  {
+   "url": "https://www.youtube.com/shorts/cpMjUTUBY4c"
+  }
+ ]
 }
