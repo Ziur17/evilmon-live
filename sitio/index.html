@@ -285,7 +285,7 @@ function pintarInicio(){ const c=$("#creadores"); c.innerHTML="";
   const rp=$("#redPag"); if(!rp.children.length){ rp.appendChild(enlace(xUrl(P.pagina.x),"",'<img src="ico_x.png" alt="X">',"@soaringcitos en X")); rp.appendChild(enlace(P.pagina.youtube,"",YT,"Soaringcitos en YouTube")); rp.appendChild(enlace(P.pagina.tiktok,"",'<img src="ico_tt.png" alt="TikTok">',"Soaringcitos en TikTok")); rp.appendChild(enlace(P.pagina.instagram,"",'<img src="ico_ig.png" alt="Instagram" style="border-radius:24%">',"Soaringcitos en Instagram")); } }
 
 function pintarTira(){ const g=$("#tiraG"), vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo).sort((a,b)=>V.canales[b.slug].espectadores-V.canales[a.slug].espectadores).slice(0,4);
-  for(const c of P.creadores) if(vivos.length<2 && !vivos.some(p=>p.slug===c.slug)) vivos.push({slug:c.slug});
+  for(const c of P.creadores) if(!vivos.some(p=>p.slug===c.slug)) vivos.push({slug:c.slug});
   $("#tira").style.display=vivos.length?"":"none"; g.innerHTML="";
   for(const p of vivos){ const v=V.canales[p.slug]||{}; if(!v.vivo){ const a=enlace(kUrl(p.slug),"tv off2","");
       a.innerHTML=`<div class="mini"><span class="live">DESCONECTADO</span></div><div class="pi"><div><b></b><span>Ir a su canal de Kick</span></div></div>`;
