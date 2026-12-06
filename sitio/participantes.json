@@ -18,11 +18,14 @@
  ],
  "servidor": {
   "nombre": "Eufonia Studio",
-  "x": "EufoniaStudio"
+  "x": "EufoniaStudio",
+  "youtube": "https://www.youtube.com/@EufoniaStudio"
  },
  "pagina": {
   "nombre": "Soaringcitos",
-  "x": "soaringcitos"
+  "x": "soaringcitos",
+  "youtube": "https://www.youtube.com/@Soaringcitos",
+  "linktree": "https://linktr.ee/soaringcitos"
  },
  "participantes": [
   {
