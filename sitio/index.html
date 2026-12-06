@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvilMon Live · La serie de Cobblemon en Kick</title>
+<meta name="description" content="EvilMon: quién está en vivo, todos los participantes y sus redes. La serie de Cobblemon de Soarinng y Conterstine en Kick.">
+<meta property="og:title" content="EvilMon Live">
+<meta property="og:description" content="Quién está en vivo ahora en EvilMon, la serie de Cobblemon en Kick.">
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Burbank;src:url(burbank.otf);font-display:swap}
+:root{--rojo:#ff2d3d;--naranja:#ff7a1a;--oro:#ffc83a;--fondo:#0c0618;--panel:rgba(22,12,40,.82);--borde:rgba(255,255,255,.1);--txt:#f3eefc;--gris:#a89cc2;--kick:#53fc18}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--txt);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.bf{font-family:Burbank,"Segoe UI Black",Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+#fondo{position:fixed;inset:0;z-index:-2;background:url(fondo.jpg) center/cover;filter:blur(7px) saturate(1.3);transform:scale(1.08)}
+#fondo2{position:fixed;inset:0;z-index:-1;background:radial-gradient(1100px 500px at 15% -10%,rgba(255,45,61,.3),transparent 60%),radial-gradient(900px 600px at 100% 110%,rgba(45,140,255,.22),transparent 60%),linear-gradient(180deg,rgba(12,6,24,.78),rgba(12,6,24,.95))}
+/* barra de arriba */
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 22px;background:rgba(12,6,24,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--borde)}
+nav img{height:42px}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.35);padding:4px;border-radius:12px}
+.tab{padding:8px 16px;border-radius:9px;font-weight:700;color:var(--gris);white-space:nowrap}
+.tab.on{background:linear-gradient(135deg,var(--rojo),var(--naranja));color:#fff}
+.tab .n{background:rgba(0,0,0,.35);border-radius:6px;padding:0 6px;margin-left:6px;font-size:12px}
+.act{margin-left:auto;font-size:12px;color:var(--gris);white-space:nowrap}
+main{max-width:1280px;margin:0 auto;padding:22px}
+section.pag{display:none;animation:entra .25s}
+section.pag.on{display:block}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--borde);border-radius:11px;padding:8px 13px;font-weight:600;font-size:14px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+.btn.prim{background:linear-gradient(135deg,var(--rojo),var(--naranja));border-color:transparent}
+.btn.kick{background:#0b1f0b;border-color:rgba(83,252,24,.4);color:var(--kick)}
+.btn.x{background:#000;border-color:rgba(255,255,255,.25)}
+.btn.sm{padding:5px 10px;font-size:12.5px;border-radius:9px}
+.caja{background:var(--panel);border:1px solid var(--borde);border-radius:18px;padding:20px;backdrop-filter:blur(8px)}
+h2{font-family:Burbank,Impact,sans-serif;font-size:28px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+/* INICIO */
+.hero{text-align:center;padding:26px 10px 30px}
+.hero img{width:min(560px,90%);filter:drop-shadow(0 8px 30px rgba(255,45,61,.45))}
+.hero p{font-size:19px;color:#e6dcf7;margin-top:6px}
+.hero .fecha{display:inline-block;margin-top:14px;background:rgba(0,0,0,.4);border:1px solid var(--borde);border-radius:999px;padding:6px 16px;font-weight:700;color:var(--oro)}
+.stats{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:10px 20px;min-width:150px;cursor:pointer}
+.stat b{display:block;font-family:Burbank,Impact,sans-serif;font-size:34px;line-height:1.05}
+.stat span{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.7px}
+.stat.vivo b{color:var(--rojo)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.creador{display:flex;gap:16px;align-items:center}
+.ini{display:grid;place-items:center;border-radius:50%;background:#2a1d45;font-family:Burbank,Impact,sans-serif;color:var(--gris);flex:0 0 auto}
+.creador .ini{width:86px;height:86px;font-size:38px;border:3px solid var(--rojo)}
+.vivoC .cu .ini{width:46px;height:46px;font-size:20px;border:2px solid var(--rojo)}
+.creador img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid var(--rojo);background:#2a1d45;flex:0 0 auto}
+.creador .nom{font-family:Burbank,Impact,sans-serif;font-size:30px;text-transform:uppercase;line-height:1}
+.creador .rol{color:var(--oro);font-weight:700;font-size:12px;letter-spacing:.6px;text-transform:uppercase;margin:4px 0 10px}
+.redes{display:flex;gap:8px;flex-wrap:wrap}
+.banda{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.banda .tx{flex:1;min-width:220px}
+.banda .tx b{font-size:17px}
+.banda .tx p{color:var(--gris);font-size:14px}
+.pie{text-align:center;color:var(--gris);font-size:13px;margin:30px 0 10px}
+.pie a{color:var(--txt);font-weight:700}
+/* PARTICIPANTES */
+.barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.barra input{flex:1;min-width:200px;background:rgba(0,0,0,.4);border:1px solid var(--borde);border-radius:11px;padding:10px 14px;color:#fff;font:inherit;outline:0}
+.barra input:focus{border-color:var(--oro)}
+.gridP{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.part{background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:16px 12px;text-align:center;position:relative}
+.part img,.part .ini{width:74px;height:74px;border-radius:50%;object-fit:cover;background:#2a1d45;border:3px solid #1a1030;margin:0 auto 8px;display:block}
+.part .ini{display:grid;place-items:center;font-family:Burbank,Impact;font-size:30px;color:var(--gris)}
+.part.vivo img{border-color:var(--rojo)}
+.part .nom{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.part .redes{justify-content:center;margin-top:10px}
+.enVivo{position:absolute;top:10px;left:10px;background:var(--rojo);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
+/* EN VIVO */
+.gridV{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.vivoC{background:var(--panel);border:1px solid rgba(255,45,61,.5);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(255,45,61,.12)}
+.mini{display:block;position:relative;aspect-ratio:16/9;background:#22163a center/cover}
+.mini .live{position:absolute;top:10px;left:10px;background:var(--rojo);color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:7px}
+.mini .vis{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);font-weight:700;font-size:12px;padding:3px 9px;border-radius:7px}
+.mini .dur{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.7);font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px}
+.vivoC .cu{padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.vivoC .cu img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--rojo);background:#2a1d45;flex:0 0 auto}
+.vivoC .nom{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;line-height:1.05}
+.vivoC .tt{font-size:13.5px;color:#e6dcf7;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vivoC .cat{font-size:12px;color:var(--gris);margin-top:3px}
+.vivoC .redes{padding:0 14px 14px}
+.offT{margin:26px 0 12px;color:var(--gris);font-weight:700;text-transform:uppercase;letter-spacing:.7px;font-size:13px}
+.gridO{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.off{background:rgba(22,12,40,.6);border:1px solid var(--borde);border-radius:14px;padding:12px;text-align:center}
+.off img,.off .ini{width:56px;height:56px;border-radius:50%;object-fit:cover;filter:grayscale(1) brightness(.6);margin:0 auto 6px;display:block;background:#2a1d45}
+.off .ini{display:grid;place-items:center;font-family:Burbank,Impact;font-size:24px;color:var(--gris);filter:none}
+.off .nom{font-weight:700;font-size:14px;color:#cfc4e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.off .redes{justify-content:center;margin-top:8px;gap:5px}
+.vacio{padding:40px;text-align:center;color:var(--gris)}
+/* panel elegir canales */
+.capa{position:fixed;inset:0;background:rgba(6,3,14,.75);backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.capa.on{display:flex}
+.modal{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(30,16,54,.98),rgba(14,8,28,.99));border:1px solid var(--borde);border-radius:20px;overflow:hidden}
+.modal .cab{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--borde)}
+.modal .cab b{font-family:Burbank,Impact;font-size:22px;text-transform:uppercase;flex:1}
+.modal .lst{overflow:auto;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.modal label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.modal label:hover{background:rgba(255,255,255,.05)}
+.modal input{accent-color:var(--rojo);width:16px;height:16px}
+.modal .pi{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--borde);flex-wrap:wrap}
+@media (max-width:760px){
+  nav{flex-wrap:wrap;padding:8px 12px;gap:8px} nav img{height:34px} .tabs{order:3;width:100%;overflow-x:auto} .tab{padding:7px 12px;flex:1;text-align:center}
+  .act{font-size:11px} main{padding:14px} .grid2{grid-template-columns:1fr} .hero p{font-size:16px}
+  .modal .lst{grid-template-columns:1fr} .barra h2{flex-basis:100%;font-size:22px} .gridP{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+</style>
+</head>
+<body>
+<div id="fondo"></div><div id="fondo2"></div>
+<nav>
+  <img src="logo.png" alt="EvilMon">
+  <div class="tabs">
+    <button class="tab on" data-p="inicio">Inicio</button>
+    <button class="tab" data-p="participantes">Participantes<span class="n" id="nPart"></span></button>
+    <button class="tab" data-p="vivo">🔴 En vivo<span class="n" id="nVivo"></span></button>
+  </div>
+  <span class="act" id="act"></span>
+</nav>
+<main>
+  <!-- INICIO -->
+  <section class="pag on" id="inicio">
+    <div class="hero">
+      <img src="logo.png" alt="EvilMon">
+      <p>La serie de <b>Cobblemon</b> en <b style="color:var(--kick)">Kick</b></p>
+      <span class="fecha">📅 Desde el 7 de diciembre · 2 semanas</span>
+      <div class="stats">
+        <div class="stat vivo" data-ir="vivo"><b id="sVivo">–</b><span>En vivo ahora</span></div>
+        <div class="stat" data-ir="participantes"><b id="sPart">–</b><span>Participantes</span></div>
+        <div class="stat" data-ir="vivo"><b id="sVis">–</b><span>Espectadores</span></div>
+      </div>
+    </div>
+    <div class="caja">
+      <h2>¿Qué es EvilMon?</h2>
+      <p>EvilMon es una serie de <b>Cobblemon</b> (Pokémon dentro de Minecraft) creada por <b>Soarinng</b> y <b>Conterstine</b>: más de 60 creadores de Kick juntos en un mismo servidor durante dos semanas. Es una serie chill, para pasarla bien, explorar y capturar.</p>
+    </div>
+    <div class="grid2" id="creadores"></div>
+    <div class="caja banda" style="margin-top:16px">
+      <div class="tx"><b>📰 Noticias oficiales</b><p>Anuncios, novedades y todo lo de la serie en la cuenta oficial de EvilMon.</p></div>
+      <a class="btn x" id="xSerie" target="_blank" rel="noopener">𝕏 @EvilMon_SC</a>
+    </div>
+    <div class="caja banda" style="margin-top:16px">
+      <div class="tx"><b>🛠️ El servidor</b><p>El servidor de EvilMon lo desarrolla <b>Eufonia Studio</b>.</p></div>
+      <a class="btn x" id="xServ" target="_blank" rel="noopener">𝕏 @EufoniaStudio</a>
+    </div>
+    <div class="caja banda" style="margin-top:16px">
+      <div class="tx"><b>💜 Esta página</b><p>Hecha por <b>Soaringcitos</b>, la comunidad de fans de Soarinng. Los datos de quién está en vivo vienen de Kick y se actualizan cada 5 minutos.</p></div>
+      <a class="btn x" id="xPag" target="_blank" rel="noopener">𝕏 @soaringcitos</a>
+    </div>
+    <div class="pie">Hecho con 💜 por <a id="xPag2" target="_blank" rel="noopener">Soaringcitos</a> · EvilMon Live</div>
+  </section>
+
+  <!-- PARTICIPANTES -->
+  <section class="pag" id="participantes">
+    <div class="barra"><input id="buscar" placeholder="🔍 Buscar participante…" autocomplete="off"></div>
+    <div class="gridP" id="gridP"></div>
+  </section>
+
+  <!-- EN VIVO -->
+  <section class="pag" id="vivo">
+    <div class="barra">
+      <h2 style="margin:0;flex:1">🔴 En vivo ahora</h2>
+      <button class="btn" id="bElegir">⚙ Elegir canales</button>
+      <button class="btn" id="bAvisos">🔔 Avisarme</button>
+    </div>
+    <div class="gridV" id="gridV"></div>
+    <div class="offT" id="offT">Desconectados</div>
+    <div class="gridO" id="gridO"></div>
+  </section>
+</main>
+
+<div class="capa" id="cElegir"><div class="modal">
+  <div class="cab"><b>⚙ Elegir canales</b><button class="btn sm" id="eCerrar">✕</button></div>
+  <div class="lst" id="eLista"></div>
+  <div class="pi"><button class="btn sm" id="eTodos">Todos</button><button class="btn sm" id="eNinguno">Ninguno</button><span style="flex:1"></span><button class="btn prim" id="eOk">Guardar</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const DATOS_URL="https://raw.githubusercontent.com/Ziur17/evilmon-live/datos/vivo.json";
+const num=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+"M":n>=1e3?(n/1e3).toFixed(1).replace(".0","")+"K":String(n||0);
+const fechaKick=t=>{ if(!t) return 0; const x=/[zZ]|[+-]\d\d:?\d\d$/.test(t)? t : String(t).replace(" ","T")+"Z"; return new Date(x).getTime()||0; };
+const dur=ms=>{ const s=Math.max(0,Math.round(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? `${h} h ${m} min` : `${m} min`; };
+const guardado=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null? d : JSON.parse(v); }catch(e){ return d; } };
+const guardar=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=guardado("evAvisos",false), VIVOS_ANTES=null;
+
+// pestañas (se recuerda la última; también #participantes / #vivo en el enlace)
+function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
+  history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
+$$(".tab").forEach(t=>t.onclick=()=>ir(t.dataset.p)); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
+
+const xUrl=h=>"https://x.com/"+h, kUrl=s=>"https://kick.com/"+s;
+const nombre=s=>(V.canales[s]&&V.canales[s].nombre)||s;
+const foto=s=>V.canales[s]&&V.canales[s].foto;
+function avatar(s,cls){ const f=foto(s); if(f){ const i=document.createElement("img"); i.src=f; i.alt=""; i.loading="lazy"; if(cls) i.className=cls; i.onerror=()=>i.replaceWith(inicial(s)); return i; } return inicial(s); }
+function inicial(s){ const d=document.createElement("div"); d.className="ini"; d.textContent=(nombre(s)[0]||"?").toUpperCase(); return d; }
+function boton(txt,url,cls){ const a=document.createElement("a"); a.className="btn sm "+(cls||""); a.textContent=txt; a.href=url; a.target="_blank"; a.rel="noopener"; return a; }
+
+function pintarInicio(){
+  const c=$("#creadores"); c.innerHTML="";
+  for(const cr of P.creadores){ const d=document.createElement("div"); d.className="caja creador";
+    d.appendChild(avatar(cr.slug)); const tx=document.createElement("div"); tx.innerHTML=`<div class="nom"></div><div class="rol"></div><div class="redes"></div>`;
+    tx.querySelector(".nom").textContent=cr.nombre; tx.querySelector(".rol").textContent=cr.principal? "⭐ Creador principal" : "Creador";
+    const r=tx.querySelector(".redes"); r.appendChild(boton("𝕏 @"+cr.x,xUrl(cr.x),"x")); r.appendChild(boton("Kick",kUrl(cr.slug),"kick"));
+    const vv=V.canales[cr.slug]; if(vv&&vv.vivo){ const b=boton("🔴 En vivo ahora",kUrl(cr.slug),"prim"); r.prepend(b); }
+    d.appendChild(tx); c.appendChild(d); }
+  for(const [id,h] of [["#xSerie",P.serie.x],["#xServ",P.servidor.x],["#xPag",P.pagina.x],["#xPag2",P.pagina.x]]) $(id).href=xUrl(h);
+}
+function pintarParticipantes(){ const g=$("#gridP"), q=$("#buscar").value.trim().toLowerCase(); g.innerHTML="";
+  const L=P.participantes.filter(p=>!q || p.slug.includes(q) || nombre(p.slug).toLowerCase().includes(q))
+    .sort((a,b)=>((V.canales[b.slug]||{}).vivo?1:0)-((V.canales[a.slug]||{}).vivo?1:0) || nombre(a.slug).localeCompare(nombre(b.slug)));
+  for(const p of L){ const v=V.canales[p.slug]||{}, d=document.createElement("div"); d.className="part"+(v.vivo?" vivo":"");
+    if(v.vivo){ const b=document.createElement("span"); b.className="enVivo"; b.textContent="EN VIVO"; d.appendChild(b); }
+    d.appendChild(avatar(p.slug)); const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n);
+    const r=document.createElement("div"); r.className="redes"; r.appendChild(boton("Kick",kUrl(p.slug),"kick")); if(p.x) r.appendChild(boton("𝕏",xUrl(p.x),"x"));
+    d.appendChild(r); g.appendChild(d); }
+  if(!L.length) g.innerHTML='<div class="vacio">Nadie con ese nombre</div>'; }
+$("#buscar").oninput=pintarParticipantes;
+
+function pintarVivo(){ const gv=$("#gridV"), go=$("#gridO"); gv.innerHTML=""; go.innerHTML="";
+  const vis=P.participantes.filter(p=>!OCULTOS.has(p.slug)), vivos=vis.filter(p=>(V.canales[p.slug]||{}).vivo).sort((a,b)=>V.canales[b.slug].espectadores-V.canales[a.slug].espectadores);
+  for(const p of vivos){ const v=V.canales[p.slug], d=document.createElement("div"); d.className="vivoC";
+    d.innerHTML=`<a class="mini" target="_blank" rel="noopener"><span class="live">● EN VIVO</span><span class="vis"></span><span class="dur"></span></a><div class="cu"><div style="min-width:0"><div class="nom"></div><div class="tt"></div><div class="cat"></div></div></div><div class="redes"></div>`;
+    const m=d.querySelector(".mini"); m.href=kUrl(p.slug); if(v.miniatura) m.style.backgroundImage=`url("${v.miniatura}")`;
+    d.querySelector(".vis").textContent="👁 "+num(v.espectadores); const t0=fechaKick(v.inicio); d.querySelector(".dur").textContent= t0? "⏱ "+dur(Date.now()-t0) : "";
+    d.querySelector(".cu").prepend(avatar(p.slug)); d.querySelector(".nom").textContent=nombre(p.slug); d.querySelector(".tt").textContent=v.titulo||""; d.querySelector(".cat").textContent=v.categoria||"";
+    const r=d.querySelector(".redes"); r.appendChild(boton("▶ Ver en Kick",kUrl(p.slug),"prim")); r.appendChild(boton("✂ Clips",kUrl(p.slug)+"/clips")); r.appendChild(boton("📼 VODs",kUrl(p.slug)+"/videos"));
+    gv.appendChild(d); }
+  if(!vivos.length) gv.innerHTML='<div class="vacio" style="grid-column:1/-1">Nadie de tu lista está en vivo ahora mismo.</div>';
+  const off=vis.filter(p=>!(V.canales[p.slug]||{}).vivo).sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug)));
+  $("#offT").textContent=`Desconectados (${off.length})`; $("#offT").style.display=off.length?"":"none";
+  for(const p of off){ const d=document.createElement("div"); d.className="off"; d.appendChild(avatar(p.slug));
+    const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n);
+    const r=document.createElement("div"); r.className="redes"; r.appendChild(boton("Kick",kUrl(p.slug),"kick")); r.appendChild(boton("Clips",kUrl(p.slug)+"/clips")); r.appendChild(boton("VODs",kUrl(p.slug)+"/videos"));
+    d.appendChild(r); go.appendChild(d); }
+  $("#bElegir").textContent= OCULTOS.size? `⚙ Elegir canales (${P.participantes.length-OCULTOS.size})` : "⚙ Elegir canales"; }
+
+// elegir canales (se guarda en este navegador)
+$("#bElegir").onclick=()=>{ const L=$("#eLista"); L.innerHTML="";
+  for(const p of [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug)))){ const l=document.createElement("label");
+    l.innerHTML='<input type="checkbox"><span></span>'; l.querySelector("input").checked=!OCULTOS.has(p.slug); l.querySelector("input").value=p.slug; l.querySelector("span").textContent=nombre(p.slug); L.appendChild(l); }
+  $("#cElegir").classList.add("on"); };
+$("#eCerrar").onclick=()=>$("#cElegir").classList.remove("on");
+$("#cElegir").onclick=e=>{ if(e.target.id==="cElegir") $("#cElegir").classList.remove("on"); };
+$("#eTodos").onclick=()=>$$("#eLista input").forEach(i=>i.checked=true);
+$("#eNinguno").onclick=()=>$$("#eLista input").forEach(i=>i.checked=false);
+$("#eOk").onclick=()=>{ OCULTOS=new Set($$("#eLista input").filter(i=>!i.checked).map(i=>i.value)); guardar("evOcultos",[...OCULTOS]); $("#cElegir").classList.remove("on"); pintarVivo(); };
+
+// avisos: cuando alguien de tu lista se prende (con la página abierta, aunque estés en otra pestaña)
+function pintarAvisos(){ const ok=AVISOS && "Notification" in window && Notification.permission==="granted"; $("#bAvisos").textContent= ok? "🔔 Avisos activados" : "🔕 Avisarme"; $("#bAvisos").classList.toggle("prim",ok); }
+$("#bAvisos").onclick=async()=>{ if(!("Notification" in window)){ alert("Tu navegador no permite avisos."); return; }
+  if(AVISOS && Notification.permission==="granted"){ AVISOS=false; guardar("evAvisos",false); pintarAvisos(); return; }
+  const r=await Notification.requestPermission(); AVISOS= r==="granted"; guardar("evAvisos",AVISOS); pintarAvisos(); };
+function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.canales[s].vivo));
+  if(VIVOS_ANTES && AVISOS && "Notification" in window && Notification.permission==="granted")
+    for(const s of ahora) if(!VIVOS_ANTES.has(s) && !OCULTOS.has(s) && P.participantes.some(p=>p.slug===s)){
+      const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"logo.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
+  VIVOS_ANTES=ahora; }
+
+function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(V.canales[p.slug].espectadores||0),0);
+  $("#sVivo").textContent=vivos.length; $("#sPart").textContent=P.participantes.length; $("#sVis").textContent=num(vis);
+  $("#nVivo").textContent=vivos.length; $("#nPart").textContent=P.participantes.length;
+  const t=Date.parse(V.actualizado||""); $("#act").textContent= t? "Actualizado hace "+Math.max(0,Math.round((Date.now()-t)/60000))+" min" : "";
+  pintarInicio(); pintarParticipantes(); pintarVivo(); pintarAvisos(); }
+
+async function cargarDatos(){ try{ const b=Math.floor(Date.now()/120000);   // misma dirección para todos durante 2 min (la caché aguanta miles de visitas)
+    const r=await fetch(DATOS_URL+"?b="+b,{cache:"no-store"}); if(r.ok){ V=await r.json(); avisarNuevos(); } }catch(e){}
+  pintarTodo(); }
+(async()=>{ P=await fetch("participantes.json").then(r=>r.json());
+  const h=location.hash.slice(1); if(["participantes","vivo"].includes(h)) ir(h);
+  pintarTodo(); await cargarDatos(); setInterval(cargarDatos,120000); setInterval(()=>{ const t=Date.parse(V.actualizado||""); if(t) $("#act").textContent="Actualizado hace "+Math.max(0,Math.round((Date.now()-t)/60000))+" min"; },30000); })();
+</script>
+</body>
+</html>
