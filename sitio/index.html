@@ -82,6 +82,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .admItem select option{background:#1a0f2e}
 .admItem .cred{display:flex;gap:8px}.admItem .cred input{flex:1;min-width:0}
 .mom .tx small .ired{display:inline-flex;vertical-align:-4px;margin-right:5px}.mom .tx small .ired img,.mom .tx small .ired svg{width:16px;height:16px;border-radius:50%}
+.verBox{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:96vw}
+.verCab{display:flex;align-items:center;gap:12px;width:100%;color:#fff;font-weight:800;font-size:16px}.verCab b{flex:1;text-shadow:var(--sombra)}
+.marco{width:min(92vw,calc(82vh*16/9),1600px);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.marco.vert{width:auto;height:min(86vh,calc(92vw*16/9));aspect-ratio:9/16}
+.marco iframe{width:100%;height:100%;border:0;display:block}
+.buscaBar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
+.buscaBar input{flex:1;min-width:200px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 12px;color:#fff;font:inherit;outline:0}
+.buscaBar input:focus{border-color:var(--oro)}
+.buscaBar select{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 11px;color:#fff;font:inherit}
+.buscaBar select option{background:#1a0f2e}
+.botonesCab{display:flex;gap:8px}
+.momCab{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.momCab input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:8px 11px;color:#fff;font:inherit;outline:0;min-width:200px}
+.momFila{display:grid;grid-template-columns:30px 150px 1fr auto;gap:12px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.momFila .pos{font-family:Burbank,Impact,sans-serif;font-size:20px;color:var(--gris);text-align:center}
+.momFila .mini{aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;display:grid;place-items:center;font-size:30px}
+.momFila .mini img{width:100%;height:100%;object-fit:cover}.momFila .mini img.ic{width:44px;height:44px;border-radius:50%}
+.momFila .campos{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.momFila .campos label{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;color:var(--gris);font-weight:700}
+.momFila input,.momFila select{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 9px;color:#fff;font:inherit;outline:0}
+.momFila select option{background:#1a0f2e}.momFila .cred{display:flex;gap:6px}.momFila .cred input{flex:1;min-width:0}
+.momFila .info{color:var(--gris);font-size:12px}.momFila .info a{color:#cfc4e6}
+.momFila .acc{display:flex;gap:4px}
+@media (max-width:760px){.momFila{grid-template-columns:1fr}.momFila .pos{display:none}}
 .filaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;text-align:left}
 .filaCab span{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.4px}
 .verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
@@ -91,7 +115,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .dosCol{display:grid;grid-template-columns:1fr 1fr;gap:28px;text-align:left}
 .cuadV{display:grid;grid-template-columns:repeat(var(--cv,4),minmax(0,190px));justify-content:center;gap:12px}
 .cuadH{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.bEnviar{margin:-6px auto 4px;font-size:15px;padding:10px 18px}
+.bEnviar{margin:-4px auto 8px;font-size:clamp(17px,1.2vw,21px);padding:14px 28px;border-radius:14px;box-shadow:0 10px 30px rgba(255,45,61,.35);animation:latido 2.4s ease-in-out infinite}
+@keyframes latido{50%{transform:scale(1.04)}}
 .mom .tx{font-size:13px!important;padding:8px 10px 10px!important}
 .mom .tx small{font-size:11.5px!important}
 .mom .vid .pl i{width:48px!important;height:48px!important}
@@ -346,17 +371,17 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="bloque">
       <h2>Mejores momentos</h2>
       <div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div>
-      <div class="filaCab"><span>🎬 Videos</span><button class="verTodos" data-cat="eufH">Ver todos →</button></div>
+      <div class="filaCab"><span>🎬 Videos</span><span class="botonesCab"><button class="verTodos buscar" data-cat="eufH" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="eufH">Ver todos →</button></span></div>
       <div class="fila4" id="eufH"></div>
-      <div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><button class="verTodos" data-cat="eufV">Ver todos →</button></div>
+      <div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><span class="botonesCab"><button class="verTodos buscar" data-cat="eufV" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="eufV">Ver todos →</button></span></div>
       <div class="filaV" id="eufV"></div>
     </div>
     <div class="bloque">
       <h2 class="h2s">Otros mejores momentos</h2>
       <button class="btn prim bEnviar" id="bEnviar">📬 Envía tus mejores momentos</button>
       <div class="dosCol">
-        <div><div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><button class="verTodos" data-cat="otrV">Ver todos →</button></div><div class="cuadV" id="otrV"></div></div>
-        <div><div class="filaCab"><span>🎬 Videos</span><button class="verTodos" data-cat="otrH">Ver todos →</button></div><div class="cuadH" id="otrH"></div></div>
+        <div><div class="filaCab"><span>📱 Shorts, TikToks y Reels</span><span class="botonesCab"><button class="verTodos buscar" data-cat="otrV" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="otrV">Ver todos →</button></span></div><div class="cuadV" id="otrV"></div></div>
+        <div><div class="filaCab"><span>🎬 Videos</span><span class="botonesCab"><button class="verTodos buscar" data-cat="otrH" data-buscar="1">🔍 Buscar</button><button class="verTodos" data-cat="otrH">Ver todos →</button></span></div><div class="cuadH" id="otrH"></div></div>
       </div>
     </div>
   </section>
@@ -366,7 +391,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2>Panel privado</h2>
       <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
       <div id="admZona" style="display:none">
-        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="pub">✅ Publicados <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><span style="flex:1"></span><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><span style="flex:1"></span><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
         <div id="admLista" class="admLista"></div>
       </div>
     </div>
@@ -383,7 +408,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="gridO" id="gridO"></div>
   </section>
 </main>
-<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="todosC" id="gTodos"></div></div></div>
+<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="buscaBar"><input id="qTodos" placeholder="🔍 Buscar por título, streamer o quién lo envió (ej: día 6)" autocomplete="off"><select id="oTodos"><option value="pag">Orden de la página</option><option value="nuevo">Más nuevos primero</option><option value="viejo">Más antiguos primero</option></select></div><div class="todosC" id="gTodos"></div></div></div>
 <div class="capa" id="cEnviar"><div class="modal"><div class="cab"><b>📬 Buzón de la comunidad</b><button class="btn sm" id="xEnviar">✕</button></div>
   <form class="buzon" id="fEnviar" autocomplete="off">
     <div class="tipoB"><label><input type="radio" name="tipo" value="momento" checked> 🎬 Mejor momento</label><label><input type="radio" name="tipo" value="sugerencia"> 💡 Sugerencia</label></div>
@@ -402,6 +427,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="pi2"><span id="msgEnviar"></span><button class="btn prim" type="submit" id="okEnviar">Enviar</button></div>
   </form></div></div>
 <div class="capa" id="cConf" style="z-index:80"><div class="modal conf"><p id="confTxt"></p><div class="pi"><span style="flex:1"></span><button class="btn" id="confNo">Cancelar</button><button class="btn bDel" id="confSi">Sí, borrar</button></div></div></div>
+<div class="capa" id="cVer" style="z-index:70"><div class="verBox"><div class="verCab"><b id="tVer"></b><button class="btn sm" id="xVer">✕</button></div><div id="marcoVer" class="marco"></div></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
 <div class="act" id="act"></div>
 
@@ -530,11 +556,14 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco}){ const d=do
   if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
     const grande= !mini&&tipo!=="youtube"? `<img class="logoG" src="${tipo==="tiktok"?"ico_tt.png":"ico_ig.png"}" alt="">` : "";
     d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span>${grande}<div class="pl"><i></i></div></div><div class="tx"></div>`;
-    d.querySelector(".vid").onclick=function(){ if(this.querySelector("iframe")) return; this.style.background="#000";
-      this.innerHTML= tipo==="youtube"? `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : tipo==="tiktok"? `<iframe src="https://www.tiktok.com/embed/v2/${id}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>` : `<iframe src="https://www.instagram.com/p/${id}/embed/" allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no"></iframe>`; };
+    d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo);
   } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span>${ico}</a><div class="tx"></div>`; d.querySelector("a").href=url; }
   d.querySelector(".tx").textContent=titulo||""; if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
   return d; }
+function abrirReproductor(tipo,id,vertical,titulo){ const src= tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/embed/v2/${id}` : `https://www.instagram.com/p/${id}/embed/`;
+  const m=$("#marcoVer"); m.className="marco"+(vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`;
+  $("#tVer").textContent=titulo||""; $("#cVer").classList.add("on"); }
+function cerrarReproductor(){ $("#cVer").classList.remove("on"); $("#marcoVer").innerHTML=""; }
 const fechaCorta=t=>{ const d=new Date(t); return isNaN(d)? "" : d.toLocaleDateString("es",{day:"numeric",month:"long"}); };
 function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let tipo=(o.tipo||"").toLowerCase(), id=null, vertical=false, mini="";
   const u=String(o.url||"");
@@ -550,14 +579,15 @@ let CATS={};
 function partir(lista){ const h=[], v=[]; for(const o of lista){ const c=tarjetaDe(o); (c.classList.contains("vert")?v:h).push(o); } return [h,v]; }
 function poner(id,lista,max,vacio){ const g=$("#"+id); g.innerHTML=""; lista.slice(0,max).forEach(o=>g.appendChild(tarjetaDe(o)));
   if(!lista.length) g.innerHTML=`<div class="vacioM" style="grid-column:1/-1">${vacio}</div>`;
-  const b=document.querySelector(`.verTodos[data-cat="${id}"]`); if(b) b.style.visibility= lista.length>max? "" : "hidden"; }
+  document.querySelectorAll(`.verTodos[data-cat="${id}"]`).forEach(b=>b.style.visibility= lista.length? "" : "hidden"); }
 function anchoUtil(){ return Math.min(innerWidth*0.94,2400)-90; }
 function cuantosV(){ return innerWidth<=560? 4 : Math.max(3,Math.min(14,Math.floor((anchoUtil()+14)/(180+14)))); }
 function colsCuadV(){ if(innerWidth<=560) return 2; const w= innerWidth<=1100? anchoUtil() : (anchoUtil()-28)/2; return Math.max(3,Math.min(7,Math.floor((w+12)/(170+12)))); }
 function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde);
   const man=MOM.eufonia||[], ids=man.map(o=>ytId(o.url)).filter(Boolean);
-  const euf=[...man, ...vs.filter(v=>!ids.includes(v.id)).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha}))].sort(porFecha);
-  const otr=[...(MOM.otros||[])].sort(porFecha);
+  const ocultos=MOM.ocultos||[], nuevos=vs.filter(v=>!ids.includes(v.id)&&!ocultos.includes(v.id)).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha,auto:true})).sort(porFecha);
+  const euf=[...nuevos, ...man];
+  const otr=[...(MOM.otros||[])];
   const [eH,eV]=partir(euf), [oH,oV]=partir(otr);
   CATS={eufH:["Videos de Eufonia Studio",eH,"h"], eufV:["Shorts, TikToks y Reels de Eufonia Studio",eV,"v"], otrV:["Shorts, TikToks y Reels",oV,"v"], otrH:["Otros videos",oH,"h"]};
   const movil=innerWidth<=560;
@@ -567,8 +597,17 @@ function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtu
   poner("otrV",oV,cv*2,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
   poner("otrH",oH,movil?2:(innerWidth<=1100?4:6),"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
 let anchoAntes=innerWidth; addEventListener("resize",()=>{ if(Math.abs(innerWidth-anchoAntes)>120){ anchoAntes=innerWidth; if(P) pintarMomentos(); } });
-document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ const [t,lista,tipo]=CATS[b.dataset.cat]||["",[], "h"]; $("#tTodos").textContent=`${t} (${lista.length})`;
-  const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML=""; lista.forEach(o=>g.appendChild(tarjetaDe(o))); $("#cTodos").classList.add("on"); });
+let catAbierta="";
+const sinTildes=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function pintarTodos(){ const [t,lista,tipo]=CATS[catAbierta]||["",[],"h"]; const q=sinTildes($("#qTodos").value.trim()), o=$("#oTodos").value;
+  let L=lista.map((x,i)=>({x,i})); if(q) L=L.filter(({x})=>sinTildes([x.titulo,x.enviadoPor,x.autor,x.streamer&&slugDe(x.streamer)?nombre(slugDe(x.streamer)):x.streamer].join(" ")).includes(q));
+  if(o!=="pag") L.sort((a,b)=>{ const c=String(b.x.fecha||"").localeCompare(String(a.x.fecha||"")); return o==="nuevo"? c : -c; });
+  $("#tTodos").textContent=`${t} (${q?L.length+" de ":""}${lista.length})`; const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML="";
+  L.forEach(({x})=>g.appendChild(tarjetaDe(x))); if(!L.length) g.innerHTML='<div class="vacioM" style="grid-column:1/-1">No hay resultados.</div>'; }
+document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ catAbierta=b.dataset.cat; $("#qTodos").value=""; $("#oTodos").value="pag"; pintarTodos(); $("#cTodos").classList.add("on"); if(b.dataset.buscar) setTimeout(()=>$("#qTodos").focus(),50); });
+$("#qTodos").oninput=pintarTodos; $("#oTodos").onchange=pintarTodos;
+$("#xVer").onclick=cerrarReproductor; $("#cVer").onclick=e=>{ if(e.target.id==="cVer") cerrarReproductor(); };
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#cVer").classList.contains("on")) cerrarReproductor(); else if($("#cTodos").classList.contains("on")) $("#xTodos").onclick(); } });
 $("#xTodos").onclick=()=>{ $("#cTodos").classList.remove("on"); $("#gTodos").innerHTML=""; };
 $("#cTodos").onclick=e=>{ if(e.target.id==="cTodos") $("#xTodos").onclick(); };
 $("#bEnviar").onclick=()=>{ const dl=$("#listaStreamers"); if(!dl.options.length) [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug))).forEach(p=>{ const o=document.createElement("option"); o.value=nombre(p.slug); dl.appendChild(o); }); $("#fEnviar").onchange();
@@ -600,7 +639,7 @@ let ADM={vista:"pend",datos:null};
 const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":admClave()},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
 function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos) $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length; }
-async function admCargar(silencio){ if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
+async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
   catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
     if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
   admBoton(); }
@@ -608,8 +647,40 @@ function admCampo(et,val,nom,ph){ return `<label>${et}<input data-k="${nom}" val
 function admSelStreamer(val){ const opts=listaStreamers().map(o=>`<option value="${o.slug}"${o.slug===val?" selected":""}>${esc(o.n)}</option>`).join("");
   return `<label>Streamer<select data-k="streamer"><option value="">— Sin streamer —</option>${opts}</select></label>`; }
 function admSelRed(val){ return `<select data-k="red" class="admRed">${["Twitter","TikTok","Kick","YouTube","Instagram","Otra"].map(r=>`<option${r===val?" selected":""}>${r}</option>`).join("")}</select>`; }
-function admPintar(){ const d=ADM.datos; $("#nPend").textContent=d.pend.length; $("#nPub").textContent=d.pub.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
+function admMomCopia(){ const m=ADM.datos.momentos||{eufonia:[],otros:[],ocultos:[]};
+  const desde=(P.momentos||{}).desde||"", ids=(m.eufonia||[]).map(o=>ytId(o.url)).filter(Boolean), oc=m.ocultos||[];
+  const nuevos=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde&&!ids.includes(v.id)&&!oc.includes(v.id)).sort(porFecha).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha,auto:true}));
+  ADM.edit={eufonia:[...nuevos,...JSON.parse(JSON.stringify(m.eufonia||[]))], otros:JSON.parse(JSON.stringify(m.otros||[])), ocultos:[...oc]}; ADM.sucio=false; }
+function miniDe(o){ const id=ytId(o.url); if(id) return `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">`;
+  if(/tiktok/.test(o.url)) return '<img src="ico_tt.png" alt="" class="ic">'; if(/instagram/.test(o.url)) return '<img src="ico_ig.png" alt="" class="ic">'; if(/(x|twitter)\.com/.test(o.url)) return '<img src="ico_x.png" alt="" class="ic">'; return "🔗"; }
+function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
+  const cab=document.createElement("div"); cab.className="momCab";
+  cab.innerHTML=`<button class="admT ${sec==="eufonia"?"on":""}" data-s="eufonia">Eufonia Studio (${ADM.edit.eufonia.length})</button><button class="admT ${sec==="otros"?"on":""}" data-s="otros">Otros (${ADM.edit.otros.length})</button><input id="admBusca" placeholder="🔍 Buscar título…" value="${esc(ADM.busca||"")}"><span style="flex:1"></span><button class="btn sm" id="admDesc" ${ADM.sucio?"":"disabled"}>↩ Descartar</button><button class="btn sm bOk" id="admGuardar" ${ADM.sucio?"":"disabled"}>💾 Guardar cambios</button>`;
+  L.appendChild(cab);
+  cab.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ ADM.sec=b.dataset.s; admPintar(); });
+  cab.querySelector("#admBusca").oninput=e=>{ ADM.busca=e.target.value; const q=sinTildes(ADM.busca); L.querySelectorAll(".momFila").forEach(f=>f.style.display= !q||sinTildes(f.dataset.t).includes(q)? "" : "none"); };
+  cab.querySelector("#admDesc").onclick=()=>{ admMomCopia(); admPintar(); };
+  cab.querySelector("#admGuardar").onclick=async e=>{ e.target.disabled=true; e.target.textContent="Guardando…";
+    try{ const limpio=a=>a.map(({auto,...o})=>o); await admPedir("POST",{accion:"guardarMomentos",datos:{eufonia:limpio(ADM.edit.eufonia),otros:limpio(ADM.edit.otros),ocultos:ADM.edit.ocultos}}); await admCargar(); MOM=await fetch("/api/momentos",{cache:"no-store"}).then(r=>r.json()).catch(()=>MOM); pintarMomentos(); }
+    catch(err){ await confirmar(err.message,"Entendido"); e.target.disabled=false; e.target.textContent="💾 Guardar cambios"; } };
+  if(!lista.length){ L.insertAdjacentHTML("beforeend",'<div class="vacioM">Nada en esta lista.</div>'); return; }
+  const marcar=()=>{ ADM.sucio=true; cab.querySelector("#admGuardar").disabled=false; cab.querySelector("#admDesc").disabled=false; };
+  lista.forEach((o,i)=>{ const f=document.createElement("div"); f.className="momFila"; f.dataset.t=o.titulo||"";
+    f.innerHTML=`<span class="pos">${i+1}</span><div class="mini">${miniDe(o)}</div><div class="campos">
+      <label>Título<input data-k="titulo" value="${esc(o.titulo||"")}" placeholder="Título del clip"></label>
+      ${sec==="otros"? admSelStreamer(slugDe(o.streamer)||"")+`<label>Enviado por<span class="cred"><input data-k="enviadoPor" value="${esc(o.enviadoPor||"")}" placeholder="@usuario (vacío = sin crédito)">${admSelRed(o.red||"Twitter")}</span></label>` : ""}
+      <div class="info"><a target="_blank" rel="noopener"></a>${o.auto?" · 🆕 automático de YouTube":""}${o.prueba?" · 🧪 prueba":""}</div></div>
+      <div class="acc"><button class="btn sm" data-m="top" title="Al inicio">⤒</button><button class="btn sm" data-m="up" title="Subir">▲</button><button class="btn sm" data-m="down" title="Bajar">▼</button><button class="btn sm bDel" data-m="del">🗑</button></div>`;
+    const a=f.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"").slice(0,60);
+    f.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=inp.oninput=()=>{ o[inp.dataset.k]=inp.value; if(inp.dataset.k==="titulo") f.dataset.t=inp.value; marcar(); });
+    f.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const m=b.dataset.m;
+      if(m==="del"){ if(!(await confirmar("¿Quitar este clip de la página? Se aplica al guardar.","Sí, quitar"))) return; const id=ytId(o.url); if(o.auto&&id) ADM.edit.ocultos.push(id); lista.splice(i,1); }
+      else { const j= m==="top"? 0 : m==="up"? i-1 : i+1; if(j<0||j>=lista.length||j===i) return; const [x]=lista.splice(i,1); lista.splice(j,0,x); }
+      ADM.sucio=true; admPintar(); });
+    L.appendChild(f); }); }
+function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend").textContent=d.pend.length; $("#nPub").textContent=ADM.edit.eufonia.length+ADM.edit.otros.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
   $$(".admT").forEach(b=>b.classList.toggle("on",b.dataset.v===ADM.vista)); const L=$("#admLista"); L.innerHTML="";
+  if(ADM.vista==="mom"){ admPintarMom(L); return; }
   const lista=d[ADM.vista]; if(!lista.length){ L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; return; }
   for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
     if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
@@ -653,8 +724,7 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   const s=document.createElement("script"); s.async=true; s.src="https://platform.twitter.com/widgets.js"; document.body.appendChild(s);
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
-(async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e){}
-  try{ const b=await fetch("/api/momentos").then(r=>r.json()); MOM.otros=[...(b.otros||[]),...(MOM.otros||[])]; }catch(e){}
+(async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ const b=await fetch("/api/momentos",{cache:"no-store"}); if(!b.ok) throw 0; MOM=await b.json(); }catch(e){ try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e2){} }
   const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h); if(h==="admin"){ ir("admin"); } admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
 </script>

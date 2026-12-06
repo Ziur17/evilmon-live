@@ -1,3 +1,4 @@
+import { cargarMomentos } from "../../lib/momentos.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
 // GET  -> lista pendientes, publicados y sugerencias
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
@@ -27,11 +28,19 @@ export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, pub, sug] = await Promise.all([listar(env, "env:"), listar(env, "pub:"), listar(env, "sug:")]);
-    return resp({ ok: true, pend, pub, sug });
+    const [pend, sug, momentos] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url)]);
+    return resp({ ok: true, pend, sug, momentos });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
+  if (accion === "guardarMomentos") {
+    const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba"];
+    const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {
+      const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = k === "prueba" ? !!o[k] : String(o[k]).slice(0, 300); return n; });
+    const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000) };
+    await env.BUZON.put("momentos", JSON.stringify(m));
+    return resp({ ok: true });
+  }
   if (!id || !/^(env|pub|sug):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
   const actual = (await env.BUZON.getWithMetadata(id, "json")).value;
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
@@ -45,10 +54,11 @@ export async function onRequest({ request, env }) {
   if (accion === "aprobar" && id.startsWith("env:")) {
     const credito = actual.propio ? (actual.usuario || actual.nombre || "") : "";
     const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, red: actual.red || "", fecha: new Date().toISOString(), ...edit };
-    const nid = "pub:" + id.slice(4);
-    await env.BUZON.put(nid, JSON.stringify(pub), { metadata: pub });
+    const m = await cargarMomentos(env, request.url);
+    m.otros = [pub, ...(m.otros || [])];
+    await env.BUZON.put("momentos", JSON.stringify(m));
     await env.BUZON.delete(id);
-    return resp({ ok: true, id: nid });
+    return resp({ ok: true });
   }
   if (accion === "editar") {
     const n = { ...actual, ...edit }; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); return resp({ ok: true });
