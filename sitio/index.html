@@ -308,11 +308,12 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
   const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let on=guardado("evFondo",!quieto), v=null; const b=$("#bFondo");
   function pintar(){ b.textContent= on? "🎬 Fondo animado: sí" : "🖼 Fondo animado: no"; }
-  function aplicar(){ if(on){ if(!v){ v=document.createElement("video"); v.src="fondo.mp4"; v.muted=true; v.loop=true; v.playsInline=true; v.setAttribute("muted",""); v.oncanplay=()=>{ if(on) v.classList.add("on"); }; $("#fondos").appendChild(v); }
+  function aplicar(){ if(on){ if(!v){ v=document.createElement("video"); v.src="fondo.mp4"; v.muted=true; v.loop=true; v.playsInline=true; v.autoplay=true; v.setAttribute("muted",""); v.oncanplay=()=>{ if(on) v.classList.add("on"); }; $("#fondos").appendChild(v); }
       v.play().catch(()=>{}); if(v.readyState>2) v.classList.add("on"); }
     else if(v){ v.classList.remove("on"); setTimeout(()=>{ if(!on) v.pause(); },1500); }
     pintar(); }
   b.onclick=()=>{ on=!on; guardar("evFondo",on); aplicar(); };
+  document.addEventListener("visibilitychange",()=>{ if(on&&v&&!document.hidden) v.play().catch(()=>{}); });
   aplicar(); })();
 $("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.style.border="0"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
 function ir(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
