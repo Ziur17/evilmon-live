@@ -8,12 +8,14 @@
    "slug": "soarinng",
    "nombre": "Soarinng",
    "x": "Soaringchuu",
-   "principal": true
+   "principal": true,
+   "foto": "soarinng.jpg"
   },
   {
    "slug": "conterstine",
    "nombre": "Conterstine",
-   "x": "Conterstine"
+   "x": "Conterstine",
+   "foto": "conterstine.jpg"
   }
  ],
  "servidor": {
