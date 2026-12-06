@@ -45,6 +45,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .buzon input:focus,.buzon select:focus,.buzon textarea:focus{border-color:var(--oro)}
 .buzon select option{background:#1a0f2e}
 .modal .buzon .chk{flex-direction:row;align-items:center;gap:8px}.modal .buzon .chk input{width:16px;height:16px;accent-color:var(--rojo)}
+.datosAutor{display:flex;flex-direction:column;gap:10px}
 .buzon .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .buzon .soloM{display:flex;flex-direction:column;gap:10px}
 .tipoB{display:flex;gap:8px}.modal .tipoB label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:8px;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.15);cursor:pointer}
@@ -53,6 +54,27 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .modal .buzon .trampa{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .nota{font-size:12px;color:var(--gris)}
 .pi2{display:flex;align-items:center;gap:10px;justify-content:flex-end}.pi2 span{flex:1;font-size:13px;font-weight:700}
+.admLogin{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.admLogin input,.admItem input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 11px;color:#fff;font:inherit;outline:0}
+.admLogin span{color:var(--rojo);font-weight:700;font-size:13px;width:100%}
+.admTabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.admT{padding:8px 14px;border-radius:10px;font-weight:800;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12)}
+.admT.on{background:linear-gradient(135deg,var(--rojo),var(--naranja));border-color:transparent}
+.admT b{background:rgba(0,0,0,.35);border-radius:6px;padding:0 6px;margin-left:4px}
+.admLista{display:flex;flex-direction:column;gap:12px;text-align:left}
+.admItem{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:start;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px}
+.admItem.sug{grid-template-columns:1fr auto}
+.admItem.hecha{opacity:.55}
+.admItem .prev .mom{pointer-events:auto}
+.admItem .campos{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.admItem .campos label{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;color:var(--gris);font-weight:700}
+.admItem .campos a{color:var(--oro);word-break:break-all}
+.admItem .info{color:var(--gris);font-size:12.5px}
+.admItem .acc{display:flex;flex-direction:column;gap:6px}
+.admItem .acc button{white-space:nowrap}
+.bOk{background:rgba(83,252,24,.15)!important;border-color:rgba(83,252,24,.5)!important}
+.bDel{background:rgba(255,45,61,.12)!important;border-color:rgba(255,45,61,.45)!important}
+@media (max-width:760px){.admItem{grid-template-columns:1fr}.admItem .acc{flex-direction:row;flex-wrap:wrap}}
 .filaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;text-align:left}
 .filaCab span{font-family:Burbank,Impact,sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.4px}
 .verTodos{color:var(--oro);font-weight:800;font-size:14px;padding:6px 12px;border-radius:9px;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.3)}
@@ -331,6 +353,17 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     </div>
   </section>
 
+  <section class="pag" id="admin">
+    <div class="bloque">
+      <h2>Panel privado</h2>
+      <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
+      <div id="admZona" style="display:none">
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="pub">✅ Publicados <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><span style="flex:1"></span><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div id="admLista" class="admLista"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="pag" id="vivo">
     <div class="vivoTit">
       <h2>🔴 En vivo ahora</h2>
@@ -347,15 +380,17 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <form class="buzon" id="fEnviar" autocomplete="off">
     <div class="tipoB"><label><input type="radio" name="tipo" value="momento" checked> 🎬 Mejor momento</label><label><input type="radio" name="tipo" value="sugerencia"> 💡 Sugerencia</label></div>
     <div class="soloM"><label>Enlace del clip *<input name="url" type="url" maxlength="300" placeholder="TikTok, YouTube, Shorts, Instagram, Twitter, Kick…"></label>
-    <label>¿Qué pasa en el clip?<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
-    <label>Streamer que sale<select name="streamer" id="selStreamer"><option value="">— Elegir (opcional) —</option></select></label>
-    <label class="chk"><input type="checkbox" name="propio"> Yo hice este clip</label></div>
-    <div class="dos"><label>Tu nombre *<input name="nombre" maxlength="60" required placeholder="Para darte créditos"></label>
-    <label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario"></label></div>
-    <label>Red de tu usuario<select name="red"><option>Twitter</option><option>TikTok</option><option>Kick</option><option>YouTube</option><option>Instagram</option><option>Otra</option></select></label>
-    <label><span id="lblCom">Comentario (opcional)</span><textarea name="comentario" maxlength="800" rows="3" placeholder="Algo que debamos saber"></textarea></label>
+    <label>Título del clip<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
+    <label>Streamer del clip<input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe o elige el streamer"><datalist id="listaStreamers"></datalist></label>
+    <label class="chk"><input type="checkbox" name="propio" id="chkPropio"> Yo hice este clip</label></div>
+    <div class="datosAutor" id="datosAutor">
+      <div class="dos"><label>Tu nombre *<input name="nombre" maxlength="60" placeholder="Para darte créditos"></label>
+      <label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario"></label></div>
+      <label>Red de tu usuario<select name="red"><option>Twitter</option><option>TikTok</option><option>Kick</option><option>YouTube</option><option>Instagram</option><option>Otra</option></select></label>
+      <label><span id="lblCom">Comentario (opcional)</span><textarea name="comentario" maxlength="400" rows="3" placeholder="Algo que debamos saber"></textarea></label>
+    </div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
-    <p class="nota">Lo revisamos antes de publicarlo. Si lo subimos, saldrá "Enviado por" con tu nombre.</p>
+    <p class="nota" id="notaB">El clip será revisado antes de ser público.</p>
     <div class="pi2"><span id="msgEnviar"></span><button class="btn prim" type="submit" id="okEnviar">Enviar</button></div>
   </form></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
@@ -500,7 +535,7 @@ function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let t
   else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(u)) tipo="x";
   const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=ti.mini||"";
   const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter"}[tipo]||"Ver clip";
-  return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,sub:o.enviadoPor? "Enviado por "+o.enviadoPor : (o.autor||ti.autor||o.fecha&&fechaCorta(o.fecha)||""),vertical,mini}); }
+  return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,sub:o.enviadoPor? "Enviado por "+o.enviadoPor : (o.autor||ti.autor||o.streamer||o.fecha&&fechaCorta(o.fecha)||""),vertical,mini}); }
 const porFecha=(a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""));
 let CATS={};
 function partir(lista){ const h=[], v=[]; for(const o of lista){ const c=tarjetaDe(o); (c.classList.contains("vert")?v:h).push(o); } return [h,v]; }
@@ -524,11 +559,13 @@ document.querySelectorAll(".verTodos").forEach(b=>b.onclick=()=>{ const [t,lista
   const g=$("#gTodos"); g.className="todosC "+tipo; g.innerHTML=""; lista.forEach(o=>g.appendChild(tarjetaDe(o))); $("#cTodos").classList.add("on"); });
 $("#xTodos").onclick=()=>{ $("#cTodos").classList.remove("on"); $("#gTodos").innerHTML=""; };
 $("#cTodos").onclick=e=>{ if(e.target.id==="cTodos") $("#xTodos").onclick(); };
-$("#bEnviar").onclick=()=>{ const sel=$("#selStreamer"); if(sel.options.length<2) [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug))).forEach(p=>{ const o=document.createElement("option"); o.value=o.textContent=nombre(p.slug); sel.appendChild(o); });
+$("#bEnviar").onclick=()=>{ const dl=$("#listaStreamers"); if(!dl.options.length) [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug))).forEach(p=>{ const o=document.createElement("option"); o.value=nombre(p.slug); dl.appendChild(o); }); $("#fEnviar").onchange();
   $("#msgEnviar").textContent=""; $("#cEnviar").classList.add("on"); };
 $("#xEnviar").onclick=()=>$("#cEnviar").classList.remove("on");
 $("#cEnviar").onclick=e=>{ if(e.target.id==="cEnviar") $("#cEnviar").classList.remove("on"); };
-$("#fEnviar").onchange=()=>{ const sug=$("#fEnviar").tipo.value==="sugerencia"; $("#fEnviar .soloM").style.display=sug?"none":""; $("#lblCom").textContent= sug? "Tu sugerencia *" : "Comentario (opcional)"; };
+$("#fEnviar").onchange=()=>{ const f=$("#fEnviar"), sug=f.tipo.value==="sugerencia"; f.querySelector(".soloM").style.display=sug?"none":"";
+  $("#datosAutor").style.display= sug||f.propio.checked? "" : "none"; $("#lblCom").textContent= sug? "Tu sugerencia *" : "Comentario (opcional)";
+  f.nombre.placeholder= sug? "Opcional" : "Para darte créditos"; $("#notaB").textContent= sug? "Gracias por ayudarnos a mejorar la página." : "El clip será revisado antes de ser público."; };
 $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEnviar"), b=$("#okEnviar");
   const d=Object.fromEntries(new FormData(f)); d.propio=!!f.propio.checked;
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
@@ -537,6 +574,36 @@ $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; };
+// ---- panel privado (#admin) ----
+let ADM={vista:"pend",datos:null};
+const admClave=()=>{ try{ return sessionStorage.getItem("evClave")||localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
+async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":admClave()},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
+async function admCargar(){ try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
+  catch(e){ $("#admLogin").style.display=""; $("#admZona").style.display="none"; $("#admMsg").textContent= e.message==="clave"? (admClave()?"Contraseña incorrecta":"") : e.message; } }
+function admCampo(et,val,nom,ph){ return `<label>${et}<input data-k="${nom}" value="${esc(val||"")}" placeholder="${ph||""}"></label>`; }
+function admPintar(){ const d=ADM.datos; $("#nPend").textContent=d.pend.length; $("#nPub").textContent=d.pub.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
+  $$(".admT").forEach(b=>b.classList.toggle("on",b.dataset.v===ADM.vista)); const L=$("#admLista"); L.innerHTML="";
+  const lista=d[ADM.vista]; if(!lista.length){ L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; return; }
+  for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
+    if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
+      el.innerHTML=`<div class="campos"><div style="font-size:15px;color:#fff;white-space:pre-wrap"></div><div class="info"></div></div><div class="acc"><button class="btn sm bOk" data-a="hecha">${it.hecha?"↩ Pendiente":"✔ Hecha"}</button><button class="btn sm bDel" data-a="borrar">🗑 Borrar</button></div>`;
+      el.querySelector(".campos div").textContent=it.comentario||""; el.querySelector(".info").textContent=`${it.nombre?("De "+it.nombre+(it.usuario?" · "+it.usuario:"")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
+    else { el.className="admItem"; const pend=ADM.vista==="pend";
+      const credito= pend? (it.propio&&it.nombre? it.nombre+(it.usuario?` (${it.usuario})`:"") : "") : it.enviadoPor;
+      el.innerHTML=`<div class="prev"></div><div class="campos"><a target="_blank" rel="noopener"></a>${admCampo("Título",it.titulo,"titulo","Título del clip")}${admCampo("Streamer",it.streamer,"streamer","Streamer")}${admCampo("Enviado por",credito,"enviadoPor","Crédito (vacío = sin crédito)")}<div class="info"></div></div>
+        <div class="acc">${pend?'<button class="btn sm bOk" data-a="aprobar">✔ Publicar</button>':'<button class="btn sm" data-a="editar">✏ Guardar cambios</button>'}<button class="btn sm bDel" data-a="borrar">🗑 ${pend?"Borrar":"Quitar"}</button></div>`;
+      const a=el.querySelector(".campos a"); a.href=it.url; a.textContent=it.url;
+      el.querySelector(".info").textContent=`${pend&&it.propio?"✔ Dice que el clip es suyo · ":""}${pend&&it.comentario?"Comentario: "+it.comentario+" · ":""}${f}`;
+      el.querySelector(".prev").appendChild(tarjetaDe({url:it.url,titulo:it.titulo})); }
+    el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const acc=b.dataset.a; if(acc==="borrar"&&!confirm("¿Borrar este elemento? No se puede deshacer.")) return;
+      const datos={}; el.querySelectorAll("input[data-k]").forEach(i=>datos[i.dataset.k]=i.value); b.disabled=true;
+      try{ await admPedir("POST",{accion:acc,id:it.id,datos}); await admCargar(); }catch(e){ alert(e.message==="clave"?"Sesión vencida, vuelve a entrar":e.message); b.disabled=false; } });
+    L.appendChild(el); } }
+$("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
+$("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
+$("#admSalir").onclick=()=>{ try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admCargar(); };
+$("#admRec").onclick=admCargar;
+$$(".admT").forEach(b=>b.onclick=()=>{ ADM.vista=b.dataset.v; admPintar(); });
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
@@ -553,7 +620,8 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e){}
-  const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h);
+  try{ const b=await fetch("/api/momentos").then(r=>r.json()); MOM.otros=[...(b.otros||[]),...(MOM.otros||[])]; }catch(e){}
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h); if(h==="admin"){ ir("admin"); admCargar(); }
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
 </script>
 </body>
