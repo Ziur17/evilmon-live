@@ -62,7 +62,10 @@ def titulos_manuales(previos):
                     continue
                 try:
                     d = json.loads(texto("https://www.tiktok.com/oembed?url=" + urllib.parse.quote(url, safe="")))
-                    out[k] = {"titulo": d.get("title", ""), "autor": d.get("author_name", ""), "mini": d.get("thumbnail_url", ""), "t": time.time()}
+                    if d.get("thumbnail_url") or d.get("title"):
+                        out[k] = {"titulo": d.get("title", ""), "autor": d.get("author_name", ""), "mini": d.get("thumbnail_url", ""), "t": time.time()}
+                    else:
+                        out.pop(k, None)
                 except Exception as e:
                     print("sin datos de TikTok", tt.group(1), e)
                 continue
