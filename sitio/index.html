@@ -430,7 +430,8 @@ function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]|
   
   pintarHora(); pintarInicio(); pintarTira(); pintarMomentos(); pintarParticipantes(); pintarVivo(); pintarAvisos(); }
 
-async function cargarDatos(){ try{ const r=await fetch(DATOS_URL+"?b="+Math.floor(Date.now()/60000),{cache:"no-store"}); if(r.ok){ V=await r.json(); avisarNuevos(); } }catch(e){}
+async function cargarDatos(){ const fuentes= location.hostname.endsWith("github.io")? [DATOS_URL] : ["/api/vivo", DATOS_URL];
+  for(const u of fuentes){ try{ const r=await fetch(u+(u===DATOS_URL? "?b="+Math.floor(Date.now()/60000) : ""),{cache:"no-store"}); if(r.ok){ const d=await r.json(); if(d&&d.canales){ V=d; avisarNuevos(); break; } } }catch(e){} }
   pintarTodo(); }
 function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-timeline" data-theme="dark" data-height="520" data-chrome="noheader nofooter transparent" href="https://twitter.com/${P.serie.x}">Publicaciones de @${P.serie.x}</a>`;
   const s=document.createElement("script"); s.async=true; s.src="https://platform.twitter.com/widgets.js"; document.body.appendChild(s);
