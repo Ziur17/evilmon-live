@@ -428,7 +428,7 @@ function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const desde=
     else if(tipo==="tiktok"||/tiktok\.com/.test(o.url)){ tipo="tiktok"; const m=String(o.url).match(/video\/(\d+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
     else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(o.url)) tipo="x";
     go.appendChild(tarjetaVideo({tipo,id,url:o.url,titulo:o.titulo,sub:o.autor,vertical})); }
-  if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, Twitter y YouTube.</div>'; }
+  if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, Twitter, YouTube, Instagram y cualquier otra red.</div>'; }
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
