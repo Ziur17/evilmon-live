@@ -107,6 +107,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .chkSel{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.75);border-radius:8px;padding:5px;display:flex;cursor:pointer}
 .chkSel input{width:20px;height:20px;accent-color:var(--oro);cursor:pointer}
 .momTarj.sel{border-color:var(--oro);box-shadow:0 0 0 2px rgba(255,200,58,.6)}
+.lazo{position:fixed;z-index:90;border:2px solid var(--oro);background:rgba(255,200,58,.12);border-radius:4px;pointer-events:none}
+.momTarj{user-select:none}
 .momTarj.arrastrando{opacity:.35}.momTarj.sobre{border-color:var(--oro);box-shadow:0 0 0 2px var(--oro)}
 .momTarj .tMini{position:relative;aspect-ratio:16/9;background:#000;display:grid;place-items:center;font-size:30px}
 .momGrid.v .tMini{aspect-ratio:9/12}
@@ -691,12 +693,23 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
   cab.innerHTML=`<button class="admT ${sec==="eufonia"?"on":""}" data-s="eufonia">Eufonia Studio (${ADM.edit.eufonia.length})</button><button class="admT ${sec==="otros"?"on":""}" data-s="otros">Otros (${ADM.edit.otros.length})</button>
     <span style="flex:1"></span><button class="btn sm" id="admDesc" ${ADM.sucio?"":"disabled"}>↩ Descartar</button><button class="btn sm bOk" id="admGuardar" ${ADM.sucio?"":"disabled"}>💾 Guardar cambios</button>
     <div class="buscaBar admBusca"><input id="admBusca" placeholder="🔍 Buscar por título, usuario, streamer, enlace…" value="${esc(ADM.busca||"")}"><label class="fechaF">Desde<input type="date" id="admDD" value="${ADM.dd||""}"></label><label class="fechaF">Hasta<input type="date" id="admDH" value="${ADM.dh||""}"></label><button class="btn sm" id="admLimpia">Limpiar</button></div>
-    <div class="selBar" id="selBar"><b id="selN">0 seleccionados</b><button class="btn sm" data-sel="todos">☑ Seleccionar visibles</button><button class="btn sm" data-sel="ninguno">☐ Quitar selección</button><span style="flex:1"></span><button class="btn sm" data-sel="inicio">⤒ Mover al inicio</button><button class="btn sm" data-sel="final">⤓ Mover al final</button><button class="btn sm bDel" data-sel="borrar">🗑 Quitar seleccionados</button></div>
-    <p class="nota" style="width:100%">Marca la casilla de varias tarjetas para quitarlas o moverlas juntas. Arrastra para ordenar (si arrastras una marcada, se mueven todas las marcadas). Nada se aplica hasta 💾 Guardar cambios.</p>`;
+    <div class="selBar" id="selBar"><b id="selN">0 seleccionados</b><button class="btn sm ${ADM.modoSel?"prim":""}" id="bModoSel" title="Clic en las tarjetas para marcarlas">🖱 Seleccionar varios${ADM.modoSel?": activo":""}</button><button class="btn sm" data-sel="todos">☑ Seleccionar visibles</button><button class="btn sm" data-sel="ninguno">☐ Quitar selección</button><span style="flex:1"></span><button class="btn sm" data-sel="inicio">⤒ Mover al inicio</button><button class="btn sm" data-sel="final">⤓ Mover al final</button><button class="btn sm bDel" data-sel="borrar">🗑 Quitar seleccionados</button></div>
+    <p class="nota" style="width:100%;font-size:12.5px">Selecciona con la casilla, con <b>Ctrl+clic</b> (una por una), <b>Shift+clic</b> (un rango), arrastrando un recuadro desde un espacio vacío, o activa <b>🖱 Seleccionar varios</b> y haz clic en las tarjetas. Arrastra para ordenar (si arrastras una marcada, se mueven todas las marcadas). Nada se aplica hasta 💾 Guardar cambios.</p>`;
   L.appendChild(cab);
   const marcar=()=>{ ADM.sucio=true; cab.querySelector("#admGuardar").disabled=false; cab.querySelector("#admDesc").disabled=false; };
   cab.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ ADM.sec=b.dataset.s; ADM.sel=new Set(); admPintar(); });
   if(!ADM.sel) ADM.sel=new Set();
+  cab.querySelector("#bModoSel").onclick=()=>{ ADM.modoSel=!ADM.modoSel; admPintar(); };
+  const refrescarSel=()=>{ L.querySelectorAll(".momTarj").forEach(t=>{ const on=ADM.sel.has(t._o); t.classList.toggle("sel",on); const c=t.querySelector(".chkSel input"); if(c) c.checked=on; }); pintarSel(); };
+  // recuadro de selección (arrastrar desde un espacio vacío)
+  L.onmousedown=e=>{ if(ADM.vista!=="mom"||e.button!==0||e.target.closest(".momTarj,input,select,button,a,label,.momCab")) return;
+    e.preventDefault(); const x0=e.clientX, y0=e.clientY, base= e.ctrlKey||e.metaKey||e.shiftKey? new Set(ADM.sel) : new Set();
+    const caja=document.createElement("div"); caja.className="lazo"; document.body.appendChild(caja);
+    const mover=ev=>{ const x1=Math.min(x0,ev.clientX), y1=Math.min(y0,ev.clientY), x2=Math.max(x0,ev.clientX), y2=Math.max(y0,ev.clientY);
+      Object.assign(caja.style,{left:x1+"px",top:y1+"px",width:(x2-x1)+"px",height:(y2-y1)+"px"});
+      ADM.sel=new Set(base); L.querySelectorAll(".momTarj").forEach(t=>{ if(t.style.display==="none") return; const r=t.getBoundingClientRect(); if(r.left<x2&&r.right>x1&&r.top<y2&&r.bottom>y1) ADM.sel.add(t._o); }); refrescarSel(); };
+    const fin=()=>{ caja.remove(); removeEventListener("mousemove",mover); removeEventListener("mouseup",fin); };
+    addEventListener("mousemove",mover); addEventListener("mouseup",fin); };
   const pintarSel=()=>{ const n=lista.filter(o=>ADM.sel.has(o)).length; cab.querySelector("#selN").textContent=`${n} seleccionado${n===1?"":"s"}`; cab.querySelectorAll('[data-sel="inicio"],[data-sel="final"],[data-sel="borrar"],[data-sel="ninguno"]').forEach(b=>b.disabled=!n); };
   cab.querySelectorAll("[data-sel]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.sel, marc=lista.filter(o=>ADM.sel.has(o));
     if(a==="todos"){ L.querySelectorAll(".momTarj").forEach(t=>{ if(t.style.display!=="none") ADM.sel.add(t._o); }); admPintar(); return; }
@@ -733,7 +746,11 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
         <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
       const a=t.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
       t.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=inp.oninput=()=>{ o[inp.dataset.k]=inp.value; marcar(); });
-      t.querySelector(".chkSel input").onchange=e=>{ if(e.target.checked) ADM.sel.add(o); else ADM.sel.delete(o); t.classList.toggle("sel",e.target.checked); pintarSel(); };
+      t.querySelector(".chkSel input").onchange=e=>{ if(e.target.checked) ADM.sel.add(o); else ADM.sel.delete(o); ADM.ult={arr,o}; refrescarSel(); };
+      t.onclick=e=>{ if(e.target.closest("input,select,button,a,label,.chkSel")) return;
+        if(e.shiftKey&&ADM.ult&&ADM.ult.arr===arr){ const a=arr.indexOf(ADM.ult.o), b=i; if(a<0) return; if(!(e.ctrlKey||e.metaKey)) ADM.sel=new Set();
+          for(let k=Math.min(a,b);k<=Math.max(a,b);k++){ const tt=grid.children[k]; if(!tt||tt.style.display!=="none") ADM.sel.add(arr[k]); } refrescarSel(); return; }
+        if(e.ctrlKey||e.metaKey||ADM.modoSel){ if(ADM.sel.has(o)) ADM.sel.delete(o); else ADM.sel.add(o); ADM.ult={arr,o}; refrescarSel(); } };
       t.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const m=b.dataset.m;
         if(m==="del"){ if(!(await confirmar("¿Quitar este clip de la página? Se aplica al guardar.","Sí, quitar"))) return; if(o.auto&&id) ADM.edit.ocultos.push(id); arr.splice(i,1); }
         else { const j= m==="izq"? i-1 : i+1; if(j<0||j>=arr.length) return; arr.splice(i,1); arr.splice(j,0,o); }
