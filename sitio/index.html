@@ -39,9 +39,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .subM{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px 0 20px;font-family:Burbank,Impact,sans-serif;font-size:22px;text-transform:uppercase}
 .subM img{width:40px;height:40px;border-radius:50%}
 .h2s{font-size:clamp(26px,3vw,38px)!important}
-.gridM{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;text-align:left;align-items:start}
-.gridM .mom:not(.vert){grid-column:span 2}
-@media (max-width:520px){.gridM .mom:not(.vert){grid-column:auto}}
+.momWrap{display:flex;flex-direction:column;gap:22px;text-align:left}
+.gridH{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:18px}
+.gridS{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,46%),1fr));gap:16px}
 .mom{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden;transition:.18s}
 .mom:hover{border-color:rgba(255,200,58,.5);transform:translateY(-3px)}
 .mom .vid{position:relative;display:block;aspect-ratio:16/9;background:#000 center/cover;cursor:pointer}
@@ -78,6 +78,9 @@ nav .marca img{height:40px}
 .irKick img{width:24px;height:24px;border-radius:50%;background:#0b0b0b}
 .act{max-width:1200px;margin:0 auto;padding:4px 22px 14px;font-size:11.5px;color:rgba(194,184,218,.55);text-align:left}
 main{max-width:1200px;margin:0 auto;padding:10px 22px 30px}
+body.lista main{max-width:min(94vw,2400px)}
+body.lista .bloque{max-width:none;zoom:1}
+#momentos .bloque{padding:34px clamp(16px,2vw,40px) 40px}
 section.pag{display:none;animation:entra .3s}
 section.pag.on{display:block}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
@@ -141,7 +144,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .ini{display:grid;place-items:center;border-radius:50%;background:#2a1d45;font-family:Burbank,Impact,sans-serif;color:var(--gris);font-size:28px}
 .vivoTit{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
 .vivoTit h2{margin:0;text-align:left;flex:1;font-size:30px}
-.gridV{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.gridV{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:18px}
 .vivoC{background:rgba(22,12,40,.75);border:1px solid rgba(255,45,61,.5);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(255,45,61,.12)}
 .mini{display:block;position:relative;aspect-ratio:16/9;background:#22163a center/cover}
 .mini .live{position:absolute;top:10px;left:10px;background:var(--rojo);color:#fff;font-weight:800;font-size:12px;padding:3px 9px;border-radius:7px}
@@ -225,7 +228,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 <main>
   <section class="pag on" id="inicio">
     <div class="hero">
-      <img class="logo" src="logo.webp" alt="EvilMon">
+      <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="logo.webp" alt="EvilMon"></a>
       <div class="lema">La serie de <b>Minecraft Cobblemon</b> en <b style="color:var(--kick)">Kick</b></div>
       <div class="fecha">📅 Inicio: 7 de diciembre</div>
       <div class="stats">
@@ -239,7 +242,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="bloque">
       <h2>¿Qué es EvilMon?</h2>
       <p class="texto">EvilMon es una serie de <b>Cobblemon</b> creada por <b>Soarinng</b> y <b>Conterstine</b>.</p>
-      <p class="texto" style="margin-top:12px">Más de <b>60 streamers</b> de <b style="color:var(--kick)">Kick</b> juntos en el mismo servidor durante <b>2 semanas</b>, con mucho contenido para disfrutar.</p>
+      <p class="texto" style="margin-top:12px">Más de <b>60 streamers</b> de <b style="color:var(--kick)">Kick</b> juntos en el mismo servidor de <b>Cobblemon</b> durante <b>2 semanas</b>, con mucho contenido para disfrutar.</p>
     </div>
     <div class="bloque">
       <h2>Tráiler oficial</h2>
@@ -273,8 +276,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   </section>
 
   <section class="pag" id="momentos">
-    <div class="bloque"><h2>Mejores momentos</h2><div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div><div class="gridM" id="gridEuf"></div></div>
-    <div class="bloque"><h2 class="h2s">Otros mejores momentos</h2><div class="gridM" id="gridOtros"></div></div>
+    <div class="bloque"><h2>Mejores momentos</h2><div class="subM"><img src="eufonia.jpg" alt=""><b>Videos de Eufonia Studio</b></div><div class="momWrap" id="gridEuf"></div></div>
+    <div class="bloque"><h2 class="h2s">Otros mejores momentos</h2><div class="momWrap" id="gridOtros"></div></div>
   </section>
 
   <section class="pag" id="vivo">
@@ -425,7 +428,7 @@ function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const desde=
   const TIT=((V.youtube||{}).titulos)||{}, man=(MOM.eufonia||[]).map(o=>({id:ytId(o.url),url:o.url,titulo:o.titulo})).filter(o=>o.id);
   const todos=[...man.map(o=>({id:o.id,titulo:o.titulo||(TIT[o.id]||{}).titulo||"Video de Eufonia Studio",short:/shorts\//.test(o.url)})), ...vs.filter(v=>!man.some(o=>o.id===v.id))];
   for(const v of todos) ge.appendChild(tarjetaVideo({tipo:"youtube",id:v.id,titulo:v.titulo,sub:v.fecha?fechaCorta(v.fecha):"",vertical:v.short}));
-  if(!todos.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
+  ordenar(ge); if(!todos.length) ge.innerHTML='<div class="vacioM">Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.</div>';
   const go=$("#gridOtros"); go.innerHTML="";
   for(const o of (MOM.otros||[])){ let tipo=(o.tipo||"").toLowerCase(), id=null, vertical=false;
     if(tipo==="youtube"||/youtu/.test(o.url)){ tipo="youtube"; id=ytId(o.url); vertical=/shorts\//.test(o.url); }
@@ -433,7 +436,10 @@ function pintarMomentos(){ const ge=$("#gridEuf"); ge.innerHTML=""; const desde=
     else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(o.url)) tipo="x";
     const ti=((V.youtube||{}).titulos||{})[id]||{};
     go.appendChild(tarjetaVideo({tipo,id,url:o.url,titulo:o.titulo||ti.titulo||(tipo==="youtube"?(vertical?"Short de YouTube":"Video de YouTube"):tipo==="tiktok"?"Clip de TikTok":tipo==="x"?"Publicación de Twitter":"Ver clip"),sub:o.autor||ti.autor,vertical})); }
-  if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, Twitter, YouTube, Instagram y cualquier otra red.</div>'; }
+  ordenar(go); if(!(MOM.otros||[]).length) go.innerHTML='<div class="vacioM">Aquí irán clips destacados de TikTok, Twitter, YouTube, Instagram y cualquier otra red.</div>'; }
+function ordenar(cont){ const cards=[...cont.children].filter(c=>c.classList.contains("mom")); if(!cards.length) return;
+  const h=document.createElement("div"), v=document.createElement("div"); h.className="gridH"; v.className="gridS";
+  cards.forEach(c=>(c.classList.contains("vert")?v:h).appendChild(c)); cont.innerHTML=""; if(h.children.length) cont.appendChild(h); if(v.children.length) cont.appendChild(v); }
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
 function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
