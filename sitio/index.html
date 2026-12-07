@@ -1212,11 +1212,15 @@ const listaStreamers=()=>[...P.participantes].map(p=>({slug:p.slug,n:nombre(p.sl
 const slugDe=txt=>{ const t=String(txt||"").trim().toLowerCase(); if(!t) return ""; const x=listaStreamers().find(o=>o.slug===t||o.n.toLowerCase()===t); return x? x.slug : null; };
 const ICO_RED={Twitter:'<img src="ico_x.png" alt="">',TikTok:'<img src="ico_tt.png" alt="">',Instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">',Kick:'<img src="ico_kick.png" alt="">',YouTube:YT};
 // ---- panel privado (#admin) ----
-let ADM={vista:"pend",datos:null};
+let ADM={vista:"pend",datos:null,quitados:new Map()};
+// Lo recién borrado puede tardar hasta ~1 min en desaparecer del almacenamiento de Cloudflare: se oculta mientras tanto.
+function admFiltrarQuitados(d){ const ahora=Date.now(); for(const [id,t] of ADM.quitados) if(ahora-t>120000) ADM.quitados.delete(id);
+  for(const k of ["pend","sug","eqp"]) if(Array.isArray(d[k])) d[k]=d[k].filter(x=>!ADM.quitados.has(x.id)); return d; }
+function admContadores(){ const d=ADM.datos; if(!d) return; $("#nPend").textContent=d.pend.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length; if(!d[ADM.vista]||!d[ADM.vista].length){ const L=$("#admLista"); if(L&&!L.querySelector(".admItem")&&["pend","sug"].includes(ADM.vista)) L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; } }
 const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
 function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos){ $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length+((ADM.datos.eqp||[]).length); } }
-async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.eqSucio) ADM.eq=null; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
+async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.eqSucio) ADM.eq=null; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=admFiltrarQuitados(await admPedir("GET")); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
   catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
     if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
   admBoton(); }
@@ -1560,7 +1564,13 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const acc=b.dataset.a;
       if(acc==="borrar"&&!(await confirmar(ADM.vista==="pub"?"¿Quitar este clip de la página? No se puede deshacer.":"¿Borrar este elemento? No se puede deshacer.", ADM.vista==="pub"?"Sí, quitar":"Sí, borrar"))) return;
       const datos={}; el.querySelectorAll("[data-k]").forEach(i=>datos[i.dataset.k]=i.value); b.disabled=true;
-      try{ await admPedir("POST",{accion:acc,id:it.id,datos}); await admCargar(); }catch(e){ await confirmar(e.message==="clave"?"Sesión vencida, vuelve a entrar.":e.message,"Entendido"); b.disabled=false; } });
+      try{ await admPedir("POST",{accion:acc,id:it.id,datos});
+        // Se actualiza al instante aquí mismo, sin recargar todo el panel (eso tardaba varios segundos)
+        const lista=ADM.datos[ADM.vista]||[];
+        if(acc==="borrar"||acc==="aprobar"){ ADM.quitados.set(it.id,Date.now()); ADM.datos[ADM.vista]=lista.filter(x=>x.id!==it.id); el.remove(); admBoton(); admContadores(); if(acc==="aprobar") admCargar(true); }
+        else if(acc==="hecha"){ it.hecha=!it.hecha; admPintar(); admBoton(); }
+        else { Object.assign(it,datos); b.disabled=false; b.textContent="✔ Guardado"; setTimeout(()=>{ b.textContent="✏ Guardar cambios"; },1500); }
+      }catch(e){ await confirmar(e.message==="clave"?"Sesión vencida, vuelve a entrar.":e.message,"Entendido"); b.disabled=false; } });
     L.appendChild(el); } }
 $("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
 $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
@@ -1722,7 +1732,7 @@ function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const bo
     const a=r.querySelector("a"); if(a) a.href=it.url;
     const cp=r.querySelector(".cap"); if(cp) cp.onclick=()=>verImagen(it.img);
     r.querySelector("[data-u]").onclick=()=>usar(it);
-    r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
+    r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); ADM.quitados.set(it.id,Date.now()); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
     box.appendChild(r); }
   L.appendChild(box); }
 // ---- editor (panel privado) ----
@@ -1773,7 +1783,7 @@ async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=tru
   try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
     EQ=j; ADM.eq=null; ADM.eqSucio=false;
-    for(const id of (ADM.eqUsados||[])){ try{ await admPedir("POST",{accion:"borrar",id}); }catch(_){} } if(ADM.datos&&ADM.eqUsados) ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!ADM.eqUsados.has(x.id)); ADM.eqUsados=new Set(); admBoton(); $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
+    for(const id of (ADM.eqUsados||[])){ try{ await admPedir("POST",{accion:"borrar",id}); ADM.quitados.set(id,Date.now()); }catch(_){} } if(ADM.datos&&ADM.eqUsados) ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!ADM.eqUsados.has(x.id)); ADM.eqUsados=new Set(); admBoton(); $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
   catch(e){ if(b){ b.disabled=false; b.textContent="💾 Guardar cambios"; } await confirmar("No se pudo guardar: "+e.message,"Ok"); } }
 // ---- buscador de Pokémon ----
 function pkElegir(titulo){ return new Promise(async ok=>{ await pkCargar(); const c=$("#cPk"), q=$("#pkQ"), R=$("#pkRes"); $("#pkTit").textContent=titulo||"Elegir Pokémon"; q.value=""; let res=[], sel=0;
