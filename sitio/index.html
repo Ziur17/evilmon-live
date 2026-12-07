@@ -1547,8 +1547,8 @@ $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msg
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; };
-function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; if(!R.length) return; const box=document.createElement("div"); box.className="eqRecib";
-  box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4>`;
+function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const box=document.createElement("div"); box.className="eqRecib";
+  box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
   for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; const usado=(ADM.eqUsados||new Set()).has(it.id);
     r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map(x=>`<span title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div><div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}<button class="btn sm bOk" data-u ${usado?"disabled":""}>${usado?"✔ En el editor":"✔ Usar"}</button><button class="btn sm bDel" data-b>🗑</button></div>`;
     r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · "):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
