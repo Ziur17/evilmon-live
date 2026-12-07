@@ -1217,6 +1217,15 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
   const tot={}, porDia={}; for(const f of (st.filas||[])){ tot[f.clave]=(tot[f.clave]||0)+f.n; (porDia[f.dia]=porDia[f.dia]||{})[f.clave]=f.n; }
   const pico=Math.max(0,...Object.values(porDia).map(x=>x.pico||0));
   const grupo=pref=>Object.entries(tot).filter(([k])=>k.startsWith(pref)).map(([k,n])=>[k.slice(pref.length),n]).sort((a,b)=>b[1]-a[1]);
+  const todosMom=[...(M.eufonia||[]),...(M.otros||[]),...((typeof CATS==="object"&&CATS.eufH)?CATS.eufH[1]:[])], clipPorId={}; for(const o of todosMom){ const k=idClip(o.url); if(!clipPorId[k]||(!clipPorId[k].titulo&&o.titulo)) clipPorId[k]=o; }
+  const TITs=((V.youtube||{}).titulos)||{};
+  const tituloClip=o=>o.titulo||(TITs[ytId(o.url)]||{}).titulo||(TITs["tt:"+((String(o.url).match(/video\/(\d+)/)||[])[1])]||{}).titulo||o.url;
+  const urlDeId=k=>{ const [t,i]=k.split(/:(.+)/); return t==="yt"?"https://www.youtube.com/watch?v="+i:t==="tt"?"https://www.tiktok.com/video/"+i:t==="x"?"https://x.com/i/status/"+i:t==="ig"?"https://www.instagram.com/p/"+i+"/":"https://"+i; };
+  if(st.activo&&!ADM._repClips){ const viejos=Object.keys(tot).filter(k=>k.startsWith("clip:")&&!/^clip:(yt|tt|x|ig|web):/.test(k)); if(viejos.length){ ADM._repClips=true;
+    const plano=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,"");
+    (async()=>{ for(const k of viejos){ const v=plano(k.slice(5)); const o=todosMom.find(o=>{ const id=idClip(o.url).split(":")[1]; return id&&v.includes(plano(id)); });
+        await admPedir("POST",{accion: o?"unirEstadistica":"borrarEstadistica",datos: o?{de:k,a:"clip:"+idClip(o.url)}:{clave:k}}).catch(()=>{}); }
+      await admCargar(true); })(); } }
   const momStreamer={}; for(const o of [...(M.eufonia||[]),...(M.otros||[])]){ const sl=o.streamer&&slugDe(o.streamer); if(sl) momStreamer[sl]=(momStreamer[sl]||0)+1; }
   const enLista=sl=>P.participantes.some(p=>p.slug===sl);
   const nm=sl=>sl==="general"?"BOTÓN IR A KICK":`${esc(String(nombre(sl)).toUpperCase())} <small style="color:var(--gris)">@${esc(sl)}</small>${enLista(sl)?"":' <small style="color:var(--oro)">⚠ ya no está en la lista</small>'}`;
@@ -1230,7 +1239,8 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
     <div class="estDias"><h4>📅 Por día</h4><div class="estF estCab"><span>Día</span><b>Visitas</b><b>Únicos</b><b>Pico</b><b>A Kick</b><b>Clips</b><span style="flex:0 0 26px"></span></div>${dias.length? dias.slice().reverse().map(x=>{ const v=porDia[x]; return `<div class="estF"><span>${x}</span><b>${num(v.vista||0)}</b><b>${num(v.unico||0)}</b><b>${num(v.pico||0)}</b><b>${num(v.kick_total||0)}</b><b>${num(v.reproducciones||0)}</b><button class="estX" title="Borrar todo este día" data-dia="${x}">🗑</button></div>`; }).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>
     <div class="estGrid">
       ${tabla("🟩 Streamers más visitados (clics a su Kick)",grupo("kick:").filter(([k])=>k),nm,15,"kick:")}
-      ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>`<a href="https://${esc(k)}" target="_blank" rel="noopener">${esc(k.length>48?k.slice(0,48)+"…":k)}</a>`,15,"clip:")}
+      ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>{ if(!/^(yt|tt|x|ig|web):/.test(k)) return `<span style="color:var(--gris)">${esc(k)} (reparando…)</span>`; const o=clipPorId[k], url=o? o.url : urlDeId(k), tit=o? tituloClip(o) : k;
+        return `<a href="${esc(url)}" target="_blank" rel="noopener" title="${esc(url)}">${esc(tit.length>52?tit.slice(0,52)+"…":tit)}</a> <small style="color:var(--gris)">${esc(({yt:"YouTube",tt:"TikTok",x:"Twitter",ig:"Instagram",web:"Web"})[k.split(":")[0]]||"")}</small>`; },15,"clip:")}
       ${tabla("⭐ Momentos por streamer",Object.entries(momStreamer).sort((a,b)=>b[1]-a[1]),nm)}
       ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm,15,"carta:")}
       ${tabla("🌐 De dónde llegan",grupo("origen:"),null,15,"origen:")}
@@ -1387,6 +1397,12 @@ $("#visorX").onclick=cerrarVisor;
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#visor").classList.contains("on")){ e.stopImmediatePropagation(); cerrarVisor(); } },true);
 
 // ===== Estadísticas anónimas (solo las ve el admin) =====
+function idClip(u){ u=String(u||""); let m;
+  if(/youtu/.test(u)&&(m=ytId(u))) return "yt:"+m;
+  if((m=u.match(/tiktok\.com\/.*?video\/(\d+)/))) return "tt:"+m[1];
+  if((m=u.match(/(?:x|twitter)\.com\/.*?status(?:es)?\/(\d+)/))) return "x:"+m[1];
+  if((m=u.match(/instagram\.com\/(?:p|reels?|tv)\/([\w-]+)/))) return "ig:"+m[1];
+  try{ const x=new URL(u); return "web:"+(x.hostname.replace(/^www\./,"")+x.pathname).replace(/[^A-Za-z0-9_.\-]/g,"").slice(0,90); }catch(e){ return "web:"+u.replace(/[^A-Za-z0-9_.\-]/g,"").slice(0,90); } }
 const EST={cola:[], sid:(()=>{ try{ let s=sessionStorage.getItem("evSid"); if(!s){ s=Math.random().toString(36).slice(2,12)+Date.now().toString(36); sessionStorage.setItem("evSid",s); } return s; }catch(e){ return ""; } })()};
 function ev(nombre){ if(location.hash==="#admin"||(typeof admClave==="function"&&admClave())) return; EST.cola.push(String(nombre).slice(0,120)); if(EST.cola.length>=20) enviarEv(); }
 function enviarEv(latido){ if(!EST.cola.length&&!latido) return; const cuerpo=JSON.stringify({e:EST.cola.splice(0,40),s:EST.sid});
@@ -1408,7 +1424,7 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) retu
     else if(/x\.com|twitter\.com/.test(h)) ev("red:twitter"); else if(/youtube|youtu\.be/.test(h)) ev("red:youtube"); else if(/tiktok/.test(h)) ev("red:tiktok"); else if(/instagram/.test(h)) ev("red:instagram"); }
   if(t.closest(".irOrig")) ev("original");
   if(t.closest(".stB")) ev("kick_total");
-  if(t.closest(".mom .vid")&&!t.closest(".irOrig,.stB")){ const card=t.closest(".mom"); const u=card&&card._url; if(u) ev("clip:"+u.replace(/^https?:\/\/(www\.)?/,"").slice(0,110)); ev("reproducciones"); }
+  if(t.closest(".mom .vid")&&!t.closest(".irOrig,.stB")){ const card=t.closest(".mom"); const u=card&&card._url; if(u) ev("clip:"+idClip(u)); ev("reproducciones"); }
   if(t.closest(".tab")) ev("pestana:"+t.closest(".tab").dataset.p);
   if(t.closest(".ctaMom")) ev("boton:ver_momentos");
   if(t.closest("#bAnuncios")) ev("boton:anuncios"); if(t.closest("#bHorario")) ev("boton:horario");

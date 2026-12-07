@@ -8,7 +8,8 @@ async function preparar(db) {
   ]);
   listo = true;
 }
-const limpiar = t => String(t || "").toLowerCase().replace(/[^a-z0-9_:.\-\/@]/g, "").slice(0, 120);
+// Los códigos de clip distinguen mayúsculas (ej. YouTube): esos no se pasan a minúsculas.
+const limpiar = t => { t = String(t || ""); return /^clip:/i.test(t) ? "clip:" + t.slice(5).replace(/[^A-Za-z0-9_:.\-]/g, "").slice(0, 110) : t.toLowerCase().replace(/[^a-z0-9_:.\-\/@]/g, "").slice(0, 120); };
 export async function onRequestPost({ env, request }) {
   const db = env.STATS;
   if (!db) return new Response(null, { status: 204 });
