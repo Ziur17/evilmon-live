@@ -72,6 +72,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .estT,.estDias{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:left}.estDias{margin-bottom:12px}
 .estT h4,.estDias h4{font-family:Burbank,Impact,sans-serif;font-size:17px;margin:0 0 8px;text-transform:uppercase}
 .estF{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}.estF span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.estF b{min-width:54px;text-align:right}.estF a{color:#cfe}
+.estX{flex:0 0 26px;background:none;border:0;cursor:pointer;opacity:.35;font-size:13px;padding:0}.estF:hover .estX{opacity:1}@media (hover:none){.estX{opacity:.7}}
 .estCab{color:var(--gris);font-size:12px}
 .parFila{display:grid;grid-template-columns:22px 44px 66px repeat(6,minmax(0,1fr)) auto;gap:8px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin-bottom:8px}
 .parFila.sobre{outline:2px dashed var(--naranja)}.parFila.arrastrando{opacity:.4}
@@ -1219,26 +1220,30 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
   const momStreamer={}; for(const o of [...(M.eufonia||[]),...(M.otros||[])]){ const sl=o.streamer&&slugDe(o.streamer); if(sl) momStreamer[sl]=(momStreamer[sl]||0)+1; }
   const nm=sl=>sl==="general"?"Botón Ir a Kick":esc(nombre(sl));
   const tarjeta=(n,t,c)=>`<div class="estK"><b style="${c?"color:"+c:""}">${num(n||0)}</b><span>${t}</span></div>`;
-  const tabla=(tit,filas,fmt,max=15)=>`<div class="estT"><h4>${tit}</h4>${filas.length? filas.slice(0,max).map(([k,n],i)=>`<div class="estF"><span>${i+1}. ${fmt?fmt(k):esc(k)}</span><b>${num(n)}</b></div>`).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>`;
+  const tabla=(tit,filas,fmt,max=15,pref)=>`<div class="estT"><h4>${tit}</h4>${filas.length? filas.slice(0,max).map(([k,n],i)=>`<div class="estF"><span>${i+1}. ${fmt?fmt(k):esc(k)}</span><b>${num(n)}</b>${pref?`<button class="estX" title="Borrar este dato" data-clave="${esc(pref+k)}">🗑</button>`:""}</div>`).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>`;
   const dias=Object.keys(porDia).sort();
   wrap.insertAdjacentHTML("beforeend",`
     <div class="estKs">${tarjeta(st.conectados,"🟢 Conectados ahora","var(--kick)")}${tarjeta(tot.vista,"👁 Visitas")}${tarjeta(tot.unico,"👤 Visitantes por día (suma)")}${tarjeta(tot.nuevo,"✨ Visitantes nuevos")}${tarjeta(pico,"🔥 Pico a la vez","var(--oro)")}
       ${tarjeta(tot.kick_total,"🟩 Enviados a Kick","var(--kick)")}${tarjeta(tot.reproducciones,"▶ Clips reproducidos")}${tarjeta(tot.original,"↗ Abiertos en su red")}${tarjeta((tot["buzon:momento"]||0),"📬 Clips enviados")}${tarjeta((tot["buzon:sugerencia"]||0),"💡 Sugerencias enviadas")}
       ${tarjeta([...(M.eufonia||[]),...(M.otros||[])].length,"⭐ Momentos publicados")}${tarjeta(d.sug.length,"💡 Sugerencias en el panel")}${tarjeta(d.pend.length,"📥 Pendientes")}${tarjeta(tot["avisos:anuncios"],"🔔 Activaron avisos")}</div>
-    <div class="estDias"><h4>📅 Por día</h4><div class="estF estCab"><span>Día</span><b>Visitas</b><b>Únicos</b><b>Pico</b><b>A Kick</b><b>Clips</b></div>${dias.length? dias.slice().reverse().map(x=>{ const v=porDia[x]; return `<div class="estF"><span>${x}</span><b>${num(v.vista||0)}</b><b>${num(v.unico||0)}</b><b>${num(v.pico||0)}</b><b>${num(v.kick_total||0)}</b><b>${num(v.reproducciones||0)}</b></div>`; }).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>
+    <div class="estDias"><h4>📅 Por día</h4><div class="estF estCab"><span>Día</span><b>Visitas</b><b>Únicos</b><b>Pico</b><b>A Kick</b><b>Clips</b><span style="flex:0 0 26px"></span></div>${dias.length? dias.slice().reverse().map(x=>{ const v=porDia[x]; return `<div class="estF"><span>${x}</span><b>${num(v.vista||0)}</b><b>${num(v.unico||0)}</b><b>${num(v.pico||0)}</b><b>${num(v.kick_total||0)}</b><b>${num(v.reproducciones||0)}</b><button class="estX" title="Borrar todo este día" data-dia="${x}">🗑</button></div>`; }).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>
     <div class="estGrid">
-      ${tabla("🟩 Streamers más visitados (clics a su Kick)",grupo("kick:").filter(([k])=>k),nm)}
-      ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>`<a href="https://${esc(k)}" target="_blank" rel="noopener">${esc(k.length>48?k.slice(0,48)+"…":k)}</a>`)}
+      ${tabla("🟩 Streamers más visitados (clics a su Kick)",grupo("kick:").filter(([k])=>k),nm,15,"kick:")}
+      ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>`<a href="https://${esc(k)}" target="_blank" rel="noopener">${esc(k.length>48?k.slice(0,48)+"…":k)}</a>`,15,"clip:")}
       ${tabla("⭐ Momentos por streamer",Object.entries(momStreamer).sort((a,b)=>b[1]-a[1]),nm)}
-      ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm)}
-      ${tabla("🌐 De dónde llegan",grupo("origen:"))}
-      ${tabla("🌎 Países",grupo("pais:"),k=>{ try{ return esc(new Intl.DisplayNames(["es"],{type:"region"}).of(k.toUpperCase())); }catch(e){ return esc(k); } })}
-      ${tabla("📱 Dispositivo",grupo("disp:"),k=>k==="movil"?"Teléfono":"Computadora")}
-      ${tabla("🗂 Pestañas abiertas",grupo("pestana:"))}
-      ${tabla("🔗 Clics a redes",grupo("red:"))}
-      ${tabla("🖱 Botones",grupo("boton:"))}
+      ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm,15,"carta:")}
+      ${tabla("🌐 De dónde llegan",grupo("origen:"),15,"origen:")}
+      ${tabla("🌎 Países",grupo("pais:"),k=>{ try{ return esc(new Intl.DisplayNames(["es"],{type:"region"}).of(k.toUpperCase())); }catch(e){ return esc(k); } },15,"pais:")}
+      ${tabla("📱 Dispositivo",grupo("disp:"),k=>k==="movil"?"Teléfono":"Computadora",15,"disp:")}
+      ${tabla("🗂 Pestañas abiertas",grupo("pestana:"),15,"pestana:")}
+      ${tabla("🔗 Clics a redes",grupo("red:"),15,"red:")}
+      ${tabla("🖱 Botones",grupo("boton:"),15,"boton:")}
     </div>
-    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn sm prim" id="estCopiar">📋 Copiar resumen para publicar</button><button class="btn sm" id="estJson">⬇ Descargar todo (JSON)</button></div>`);
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn sm prim" id="estCopiar">📋 Copiar resumen para publicar</button><button class="btn sm" id="estJson">⬇ Descargar todo (JSON)</button>${st.activo?'<button class="btn sm bDel" id="estReset">🗑 Reiniciar todas las estadísticas</button>':""}</div>`);
+  const borrar=async(datos,txt)=>{ if(!(await confirmar(txt+" No se puede deshacer.","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrarEstadistica",datos}); await admCargar(true); }catch(e){ alertaAdm("No se pudo borrar: "+e.message); } };
+  wrap.querySelectorAll(".estX[data-clave]").forEach(b=>b.onclick=()=>borrar({clave:b.dataset.clave},`¿Borrar el dato "${b.dataset.clave}" de todos los días?`));
+  wrap.querySelectorAll(".estX[data-dia]").forEach(b=>b.onclick=()=>borrar({dia:b.dataset.dia},`¿Borrar TODAS las estadísticas del ${b.dataset.dia}?`));
+  const rs=$("#estReset"); if(rs) rs.onclick=()=>borrar({todo:true},"¿Reiniciar TODAS las estadísticas desde cero?");
   const k1=grupo("kick:").filter(([k])=>k&&k!=="general")[0], c1=grupo("clip:")[0];
   $("#estCopiar").onclick=()=>{ const t=`📊 EvilMonLive.com en números
 👁 ${num(tot.vista||0)} visitas

@@ -114,6 +114,16 @@ export async function onRequest({ request, env }) {
       return resp({ ok: true, url: "/api/carta/" + k });
     } catch (e) { return resp({ ok: false, error: "No se pudo bajar" }, 400); }
   }
+  if (accion === "borrarEstadistica") {
+    if (!env.STATS) return resp({ ok: false, error: "Estadísticas no conectadas" }, 400);
+    const clave = String(datos.clave || ""), dia = String(datos.dia || ""), pref = String(datos.prefijo || "");
+    if (datos.todo === true) await env.STATS.batch([env.STATS.prepare("DELETE FROM contadores"), env.STATS.prepare("DELETE FROM sesiones")]);
+    else if (dia && !clave) await env.STATS.prepare("DELETE FROM contadores WHERE dia = ?1").bind(dia).run();
+    else if (clave) await env.STATS.prepare("DELETE FROM contadores WHERE clave = ?1").bind(clave).run();
+    else if (pref) await env.STATS.prepare("DELETE FROM contadores WHERE clave LIKE ?1").bind(pref.replace(/[%_]/g, "") + "%").run();
+    else return resp({ ok: false, error: "Nada que borrar" }, 400);
+    return resp({ ok: true });
+  }
   if (accion === "subirCarta") {
     const slug = String(datos.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
