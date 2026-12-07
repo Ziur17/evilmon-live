@@ -66,6 +66,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .anuCampos input,.anuCampos textarea,.anuL select,.anuL input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:8px 10px;color:#fff;font:inherit;font-size:14px;color-scheme:dark}
 .anuCampos textarea{resize:vertical}.anuL{display:grid;grid-template-columns:120px 1fr 1.6fr auto;gap:6px;margin-bottom:6px}.anuL select option{background:#1a0f2e}
 @media (max-width:800px){.anuEd{grid-template-columns:1fr}.anuImg{max-width:220px}.anuL{grid-template-columns:1fr 1fr}}
+.estKs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.estK{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;text-align:center}.estK b{display:block;font-family:Burbank,Impact,sans-serif;font-size:30px;line-height:1}.estK span{font-size:12px;color:var(--gris);font-weight:700}
+.estGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.estT,.estDias{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:left}.estDias{margin-bottom:12px}
+.estT h4,.estDias h4{font-family:Burbank,Impact,sans-serif;font-size:17px;margin:0 0 8px;text-transform:uppercase}
+.estF{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}.estF span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.estF b{min-width:54px;text-align:right}.estF a{color:#cfe}
+.estCab{color:var(--gris);font-size:12px}
 .parFila{display:grid;grid-template-columns:22px 44px 66px repeat(6,minmax(0,1fr)) auto;gap:8px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;margin-bottom:8px}
 .parFila.sobre{outline:2px dashed var(--naranja)}.parFila.arrastrando{opacity:.4}
 .parFila .asa{cursor:grab;color:var(--gris);font-size:18px;text-align:center;user-select:none}
@@ -575,7 +582,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
         <div class="tx"><b>Eufonia Studio</b><p>El estudio detrás del servidor de EvilMon.</p><div class="redes" id="redServ"></div></div>
       </div>
     </div>
-    <div class="pie"><span>Página creada por <a class="n" href="https://x.com/soaringcitos" target="_blank" rel="noopener">Soaringcitos</a></span><span class="redesPie" id="redPag"></span></div>
+    <div class="pie"><span>Página creada por <a class="n" href="https://x.com/soaringcitos" target="_blank" rel="noopener">Soaringcitos</a></span><span class="redesPie" id="redPag"></span><span style="font-size:11px;color:var(--gris);opacity:.75">Página de fans, no oficial · cuenta visitas de forma anónima, sin datos personales</span></div>
   </section>
 
   <section class="pag" id="participantes">
@@ -606,7 +613,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2>Panel privado</h2>
       <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
       <div id="admZona" style="display:none">
-        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
         <div id="admLista" class="admLista"></div>
       </div>
     </div>
@@ -778,7 +785,7 @@ function pintarTira(){ const g=$("#tiraG"), vivos=P.participantes.filter(p=>(V.c
     a.querySelector("b").textContent=nombre(p.slug); a.querySelector(".pi span").textContent=v.titulo||v.categoria||""; g.appendChild(a); } }
 function pintarParticipantes(){ const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
   const L=P.participantes.filter(p=>!q || p.slug.includes(q) || sinTildes(nombre(p.slug)).includes(q));
-  for(const p of L){ const v=V.canales[p.slug]||{}, d=document.createElement("div"); d.className="part cc"+(v.vivo?" vivo":"");
+  for(const p of L){ const v=V.canales[p.slug]||{}, d=document.createElement("div"); d.className="part cc"+(v.vivo?" vivo":""); d.dataset.slug=p.slug;
     const a=enlace(kUrl(p.slug),"cartaL","","Ir a su Kick");
     if(p.carta){ const i=document.createElement("img"); i.src=p.carta; i.alt="Carta de "+nombre(p.slug); i.loading="lazy"; i.decoding="async"; a.appendChild(i); }
     else { const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(p.slug)); a.appendChild(c); }
@@ -835,7 +842,7 @@ function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.
   VIVOS_ANTES=ahora; }
 
 const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
-function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer,streamer}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":"");
+function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer,streamer}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":""); d._url=url;
   const ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[tipo]||"";
   const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER",instagram:"INSTAGRAM"}[tipo]||"ENLACE";
   if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"||tipo==="x"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="x"? "background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),transparent 60%),#0b0b10" : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
@@ -934,7 +941,7 @@ $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
   if(d.tipo!=="sugerencia"&&d.streamer){ const sl=slugDe(d.streamer); if(sl===null){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer de la lista"; f.streamer.focus(); return; } d.streamer=sl; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); f.onchange(); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; ev("buzon:"+(d.tipo||"momento")); f.reset(); f.onchange(); }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; };
@@ -1203,6 +1210,48 @@ function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.da
     const b=cab.querySelector("#anuGuardar"); b.disabled=true; b.textContent="Guardando…";
     try{ const r=await admPedir("POST",{accion:"guardarAnuncios",datos:{anuncios:arr}}); ANUNCIOS=r.anuncios||arr; ADM.anu=null; ADM.anuSucio=false; await admCargar(true); }
     catch(e){ b.disabled=false; b.textContent="💾 Guardar cambios"; alertaAdm("No se pudo guardar: "+e.message); } }; }
+function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.momentos||{}, d=ADM.datos;
+  const wrap=document.createElement("div"); wrap.className="estW"; L.appendChild(wrap);
+  if(!st.activo){ wrap.innerHTML=`<div class="vacioM">📊 Aún no está conectada la base de datos de estadísticas (D1 con el nombre <b>STATS</b>).${st.error?"<br>Error: "+esc(st.error):""}<br>Mientras tanto se muestran solo los datos del panel.</div>`; }
+  const tot={}, porDia={}; for(const f of (st.filas||[])){ tot[f.clave]=(tot[f.clave]||0)+f.n; (porDia[f.dia]=porDia[f.dia]||{})[f.clave]=f.n; }
+  const pico=Math.max(0,...Object.values(porDia).map(x=>x.pico||0));
+  const grupo=pref=>Object.entries(tot).filter(([k])=>k.startsWith(pref)).map(([k,n])=>[k.slice(pref.length),n]).sort((a,b)=>b[1]-a[1]);
+  const momStreamer={}; for(const o of [...(M.eufonia||[]),...(M.otros||[])]){ const sl=o.streamer&&slugDe(o.streamer); if(sl) momStreamer[sl]=(momStreamer[sl]||0)+1; }
+  const nm=sl=>sl==="general"?"Botón Ir a Kick":esc(nombre(sl));
+  const tarjeta=(n,t,c)=>`<div class="estK"><b style="${c?"color:"+c:""}">${num(n||0)}</b><span>${t}</span></div>`;
+  const tabla=(tit,filas,fmt,max=15)=>`<div class="estT"><h4>${tit}</h4>${filas.length? filas.slice(0,max).map(([k,n],i)=>`<div class="estF"><span>${i+1}. ${fmt?fmt(k):esc(k)}</span><b>${num(n)}</b></div>`).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>`;
+  const dias=Object.keys(porDia).sort();
+  wrap.insertAdjacentHTML("beforeend",`
+    <div class="estKs">${tarjeta(st.conectados,"🟢 Conectados ahora","var(--kick)")}${tarjeta(tot.vista,"👁 Visitas")}${tarjeta(tot.unico,"👤 Visitantes por día (suma)")}${tarjeta(tot.nuevo,"✨ Visitantes nuevos")}${tarjeta(pico,"🔥 Pico a la vez","var(--oro)")}
+      ${tarjeta(tot.kick_total,"🟩 Enviados a Kick","var(--kick)")}${tarjeta(tot.reproducciones,"▶ Clips reproducidos")}${tarjeta(tot.original,"↗ Abiertos en su red")}${tarjeta((tot["buzon:momento"]||0),"📬 Clips enviados")}${tarjeta((tot["buzon:sugerencia"]||0),"💡 Sugerencias enviadas")}
+      ${tarjeta([...(M.eufonia||[]),...(M.otros||[])].length,"⭐ Momentos publicados")}${tarjeta(d.sug.length,"💡 Sugerencias en el panel")}${tarjeta(d.pend.length,"📥 Pendientes")}${tarjeta(tot["avisos:anuncios"],"🔔 Activaron avisos")}</div>
+    <div class="estDias"><h4>📅 Por día</h4><div class="estF estCab"><span>Día</span><b>Visitas</b><b>Únicos</b><b>Pico</b><b>A Kick</b><b>Clips</b></div>${dias.length? dias.slice().reverse().map(x=>{ const v=porDia[x]; return `<div class="estF"><span>${x}</span><b>${num(v.vista||0)}</b><b>${num(v.unico||0)}</b><b>${num(v.pico||0)}</b><b>${num(v.kick_total||0)}</b><b>${num(v.reproducciones||0)}</b></div>`; }).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>
+    <div class="estGrid">
+      ${tabla("🟩 Streamers más visitados (clics a su Kick)",grupo("kick:").filter(([k])=>k),nm)}
+      ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>`<a href="https://${esc(k)}" target="_blank" rel="noopener">${esc(k.length>48?k.slice(0,48)+"…":k)}</a>`)}
+      ${tabla("⭐ Momentos por streamer",Object.entries(momStreamer).sort((a,b)=>b[1]-a[1]),nm)}
+      ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm)}
+      ${tabla("🌐 De dónde llegan",grupo("origen:"))}
+      ${tabla("🌎 Países",grupo("pais:"),k=>{ try{ return esc(new Intl.DisplayNames(["es"],{type:"region"}).of(k.toUpperCase())); }catch(e){ return esc(k); } })}
+      ${tabla("📱 Dispositivo",grupo("disp:"),k=>k==="movil"?"Teléfono":"Computadora")}
+      ${tabla("🗂 Pestañas abiertas",grupo("pestana:"))}
+      ${tabla("🔗 Clics a redes",grupo("red:"))}
+      ${tabla("🖱 Botones",grupo("boton:"))}
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn sm prim" id="estCopiar">📋 Copiar resumen para publicar</button><button class="btn sm" id="estJson">⬇ Descargar todo (JSON)</button></div>`);
+  const k1=grupo("kick:").filter(([k])=>k&&k!=="general")[0], c1=grupo("clip:")[0];
+  $("#estCopiar").onclick=()=>{ const t=`📊 EvilMonLive.com en números
+👁 ${num(tot.vista||0)} visitas
+👤 ${num(tot.nuevo||0)} visitantes distintos
+🔥 Hasta ${num(pico)} personas a la vez
+🟩 ${num(tot.kick_total||0)} visitas enviadas a los directos de Kick
+▶ ${num(tot.reproducciones||0)} clips reproducidos
+⭐ ${[...(M.eufonia||[]),...(M.otros||[])].length} mejores momentos publicados${k1?`
+🏆 Streamer más visitado desde la página: ${nombre(k1[0])}`:""}
+¡Gracias por entrar! 💜`;
+    navigator.clipboard.writeText(t).then(()=>alertaAdm("Resumen copiado:\n\n"+t)).catch(()=>alertaAdm(t)); };
+  $("#estJson").onclick=()=>{ const b=new Blob([JSON.stringify({generado:new Date().toISOString(),totales:tot,porDia,momentosPorStreamer:momStreamer},null,1)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="estadisticas_evilmonlive.json"; a.click(); };
+}
 function alertaAdm(t){ const n=$("#confNo"); n.style.display="none"; confirmar(t,"Entendido").then(()=>n.style.display=""); }
 function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend").textContent=d.pend.length; $("#nPub").textContent=ADM.edit.eufonia.length+ADM.edit.otros.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
   $$(".admT").forEach(b=>b.classList.toggle("on",b.dataset.v===ADM.vista)); const L=$("#admLista"); L.innerHTML="";
@@ -1211,6 +1260,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
   $("#nAnu").textContent=(ADM.anu||d.anuncios||[]).length;
   if(ADM.vista==="par"){ admPintarPar(L); return; }
   if(ADM.vista==="anu"){ admPintarAnu(L); return; }
+  if(ADM.vista==="est"){ admPintarEst(L); return; }
   const lista=d[ADM.vista]; if(!lista.length){ L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; return; }
   for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
     if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
@@ -1265,7 +1315,7 @@ $("#bAvisoAn").onclick=async()=>{ if(!("Notification" in window)){ confirmar("Tu
   if(guardado("evAvisoAn","")==="1"){ guardar("evAvisoAn",""); pintarBotonAvisoAn(); return; }
   const r= Notification.permission==="granted"? "granted" : await Notification.requestPermission();
   if(r!=="granted"){ confirmar("Bloqueaste las notificaciones de esta página. Actívalas desde el candado 🔒 junto a la dirección.","Entendido"); return; }
-  guardar("evAvisoAn","1"); if(ANUNCIOS[0]) guardar("evAvisoAnUlt",ANUNCIOS[0].id||ANUNCIOS[0].fecha); pintarBotonAvisoAn();
+  guardar("evAvisoAn","1"); ev("avisos:anuncios"); if(ANUNCIOS[0]) guardar("evAvisoAnUlt",ANUNCIOS[0].id||ANUNCIOS[0].fecha); pintarBotonAvisoAn();
   try{ new Notification("🔔 Avisos activados",{body:"Te avisaremos cuando EvilMon publique un anuncio nuevo (con la página abierta).",icon:"evilmon_icono2.png"}); }catch(e){} };
 async function revisarAnuncios(){ try{ const r=await fetch("/api/anuncios",{cache:"no-store"}); if(!r.ok) return; const j=await r.json(), L=j.anuncios||[]; if(!L.length) return;
     const ult=L[0], idU=ult.id||ult.fecha, antes=ANUNCIOS[0]&&(ANUNCIOS[0].id||ANUNCIOS[0].fecha); ANUNCIOS=L;
@@ -1318,6 +1368,35 @@ $("#visorX").onclick=cerrarVisor;
   z.addEventListener("touchend",e=>{ if(e.touches.length<2) pinch=null; if(!e.touches.length) arr=null; });
 })();
 addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#visor").classList.contains("on")){ e.stopImmediatePropagation(); cerrarVisor(); } },true);
+
+// ===== Estadísticas anónimas (solo las ve el admin) =====
+const EST={cola:[], sid:(()=>{ try{ let s=sessionStorage.getItem("evSid"); if(!s){ s=Math.random().toString(36).slice(2,12)+Date.now().toString(36); sessionStorage.setItem("evSid",s); } return s; }catch(e){ return ""; } })()};
+function ev(nombre){ if(location.hash==="#admin"||(typeof admClave==="function"&&admClave())) return; EST.cola.push(String(nombre).slice(0,120)); if(EST.cola.length>=20) enviarEv(); }
+function enviarEv(latido){ if(!EST.cola.length&&!latido) return; const cuerpo=JSON.stringify({e:EST.cola.splice(0,40),s:EST.sid});
+  try{ if(navigator.sendBeacon&&!latido) navigator.sendBeacon("/api/evento",new Blob([cuerpo],{type:"application/json"})); else fetch("/api/evento",{method:"POST",body:cuerpo,headers:{"Content-Type":"application/json"},keepalive:true}).catch(()=>{}); }catch(e){} }
+setInterval(()=>enviarEv(),15000); addEventListener("pagehide",()=>enviarEv()); document.addEventListener("visibilitychange",()=>{ if(document.hidden) enviarEv(); });
+setInterval(()=>{ if(!document.hidden&&location.hash!=="#admin") enviarEv(true); },240000);
+(function(){ const hoy=new Date().toISOString().slice(0,10);
+  ev("vista"); ev("disp:"+(matchMedia("(max-width:760px)").matches?"movil":"pc"));
+  try{ if(localStorage.getItem("evDia")!==hoy){ localStorage.setItem("evDia",hoy); ev("unico"); } if(!localStorage.getItem("evVino")){ localStorage.setItem("evVino","1"); ev("nuevo"); } }catch(e){}
+  const q=new URLSearchParams(location.search).get("ref"), r=document.referrer? (()=>{ try{ return new URL(document.referrer).hostname.replace(/^www\.|^m\.|^mobile\./,""); }catch(e){ return ""; } })() : "";
+  const o= q || (!r||r===location.hostname? "directo" : /t\.co$|twitter|x\.com/.test(r)? "twitter" : /tiktok/.test(r)? "tiktok" : /instagram/.test(r)? "instagram" : /youtube|youtu\.be/.test(r)? "youtube" : /kick/.test(r)? "kick" : /google/.test(r)? "google" : /facebook|fb\./.test(r)? "facebook" : /discord/.test(r)? "discord" : r);
+  ev("origen:"+o); enviarEv(); })();
+// clics: enlaces a Kick y redes, reproducciones, botones
+document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) return;
+  const a=t.closest("a[href]"); if(a){ const h=a.href||"";
+    const k=h.match(/kick\.com\/([\w-]+)(?:\/?$|\?)/i); if(k){ ev("kick:"+k[1].toLowerCase()); ev("kick_total"); }
+    else if(/kick\.com\/?$/i.test(h)) ev("kick:general");
+    else if(/x\.com|twitter\.com/.test(h)) ev("red:twitter"); else if(/youtube|youtu\.be/.test(h)) ev("red:youtube"); else if(/tiktok/.test(h)) ev("red:tiktok"); else if(/instagram/.test(h)) ev("red:instagram"); }
+  if(t.closest(".irOrig")) ev("original");
+  if(t.closest(".stB")) ev("kick_total");
+  if(t.closest(".mom .vid")&&!t.closest(".irOrig,.stB")){ const card=t.closest(".mom"); const u=card&&card._url; if(u) ev("clip:"+u.replace(/^https?:\/\/(www\.)?/,"").slice(0,110)); ev("reproducciones"); }
+  if(t.closest(".tab")) ev("pestana:"+t.closest(".tab").dataset.p);
+  if(t.closest(".ctaMom")) ev("boton:ver_momentos");
+  if(t.closest("#bAnuncios")) ev("boton:anuncios"); if(t.closest("#bHorario")) ev("boton:horario");
+  if(t.closest(".verTodos")) ev("boton:ver_todos"); if(t.closest("#bEnviar,.bEnviarM")) ev("boton:abrir_buzon");
+  if(t.closest(".cartaL")) ev("carta:"+((t.closest(".part")||{}).dataset||{}).slug);
+},true);
 </script>
 </body>
 </html>

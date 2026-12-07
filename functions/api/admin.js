@@ -1,6 +1,7 @@
 import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
+import { leerEstadisticas } from "./evento.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
 // GET  -> lista pendientes, publicados y sugerencias
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
@@ -31,7 +32,8 @@ export async function onRequest({ request, env }) {
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
     const [pend, sug, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
-    return resp({ ok: true, pend, sug, momentos, participantes, anuncios });
+    let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
+    return resp({ ok: true, pend, sug, momentos, participantes, anuncios, stats });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
