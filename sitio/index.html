@@ -448,6 +448,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   #bAvisoAn{font-size:11.5px;padding:6px 9px}
   .verBox{max-width:100vw}.verCab{width:100%;padding:0 8px;box-sizing:border-box}.irVer span{display:none}
 }
+.stat span i{font-style:normal}
+@media (min-width:1051px){.stat{width:clamp(140px,calc(var(--u)*21),280px);box-sizing:border-box;min-width:0!important}.stat b{white-space:nowrap}}
 /* visor de imágenes */
 .visor{position:fixed;inset:0;z-index:200;background:rgba(5,2,12,.94);display:none;flex-direction:column}
 .visor.on{display:flex}
@@ -494,6 +496,17 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .buscaBar .fechaF input{height:42px!important;flex:1;min-width:0;width:100%;padding:0 6px;font-size:13px}
   .buscaBar #limpiarF{grid-column:1/-1;height:38px;justify-content:center;text-align:center;display:flex;align-items:center}
 }
+@media (max-width:760px){
+  .stat span i{font-style:normal}
+  .stats{align-items:stretch}
+  .stat{height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 2px!important;box-sizing:border-box;overflow:hidden}
+  .stat b{font-size:clamp(20px,7vw,27px);white-space:nowrap;line-height:1}
+  .stat span{font-size:9.5px;white-space:nowrap;line-height:1}
+  .ctaMom{padding:9px 16px 9px 9px}
+  .ctaMom small{display:none}
+  .ctaMom b{font-size:19px;white-space:nowrap}
+  .fecha{margin-top:4px}
+}
 </style>
 </head>
 <body class="inicio">
@@ -513,14 +526,13 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <section class="pag on" id="inicio">
     <div class="hero">
       <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="evilmon_logo2.webp" alt="EvilMon"></a>
-      <div class="lema">La serie de <b>Minecraft Cobblemon</b> en <b style="color:var(--kick)">Kick</b></div>
       <div class="fecha">📅 Inicio: 7 de diciembre</div>
       <div class="stats">
-        <div class="stat vivo" data-ir="vivo"><b id="sVivo">–</b><span>En vivo ahora</span></div>
+        <div class="stat vivo" data-ir="vivo"><b id="sVivo">–</b><span><i class="lgD">En vivo ahora</i><i class="lgM">En vivo</i></span></div>
         <div class="stat" data-ir="participantes"><b id="sPart">–</b><span>Participantes</span></div>
         <div class="stat" data-ir="vivo"><b id="sVis">–</b><span>Espectadores</span></div>
       </div>
-      <a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b>Ver los mejores momentos</b><small>Los clips más épicos de la serie, día a día</small></span><span class="fl">→</span></a>
+      <a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b>Ver mejores momentos</b><small>Los clips más épicos de la serie, día a día</small></span><span class="fl">→</span></a>
       <div class="tira" id="tira" style="display:none"><div class="cab"><b>En vivo ahora</b><a data-ir="vivo">Ver todos →</a></div><div class="tiraG" id="tiraG"></div></div>
       <div class="bajar">⌄</div>
     </div>
