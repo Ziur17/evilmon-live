@@ -542,6 +542,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
 .eqCard{min-width:0;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .eqCard.sinEq{opacity:.55}
+.eqNum{font-family:Burbank,Impact,sans-serif;font-size:18px;color:var(--oro);min-width:30px;text-align:center}
 .eqCab{display:flex;align-items:center;gap:10px;min-width:0}.eqCab .av{width:38px;height:38px;flex:0 0 38px}.eqCab .av img,.eqCab .av .ini{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .eqCab .nm{flex:1;min-width:0}.eqCab .nm b{display:block;font-family:Burbank,Impact,sans-serif;font-size:21px;letter-spacing:.4px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqCab .nm small{color:var(--gris);font-size:11.5px}
 .eqSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
@@ -554,6 +555,21 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .pkS.vac{display:grid;place-items:center;min-height:104px;color:rgba(255,255,255,.2);font-size:22px}
 .tps{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:3px}.tp{font-size:9px;font-weight:800;text-transform:uppercase;padding:1px 5px;border-radius:5px;color:#fff;letter-spacing:.3px}
 .tp.normal{background:#9a9a7a}.tp.lucha{background:#c03028}.tp.volador{background:#8f7fe8}.tp.veneno{background:#a040a0}.tp.tierra{background:#d0a850}.tp.roca{background:#b8a038}.tp.bicho{background:#98a820}.tp.fantasma{background:#705898}.tp.acero{background:#9898b8}.tp.fuego{background:#f08030}.tp.agua{background:#5890f0}.tp.planta{background:#68b840}.tp.electrico{background:#e8c020;color:#222}.tp.psiquico{background:#f85888}.tp.hielo{background:#78c8c8;color:#123}.tp.dragon{background:#7038f8}.tp.siniestro{background:#705848}.tp.hada{background:#ee99ac;color:#311}
+.eqEnvCta{display:flex;justify-content:center;margin:-4px 0 14px}
+.eqCab .bEnvEq{padding:5px 8px}
+.eqEnvL{display:flex;flex-direction:column;gap:6px}
+.eqEnvF{display:grid;grid-template-columns:48px minmax(0,1fr) 64px minmax(0,1fr) auto auto;gap:6px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:4px 6px}
+.eqEnvF img{width:48px;height:48px;image-rendering:pixelated;cursor:pointer}.eqEnvF b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.modal .buzon .eqEnvF input{padding:6px 8px;font-size:13px}
+.eqEnvF button{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;padding:5px 7px;cursor:pointer;font-size:13px}.eqEnvF button.on{border-color:var(--oro);background:rgba(255,200,58,.18)}
+.eqEnvAdd{border:1px dashed rgba(255,255,255,.25);border-radius:10px;padding:10px;text-align:center;font-weight:800;color:var(--gris);cursor:pointer;background:none}.eqEnvAdd:hover{border-color:var(--oro);color:#fff}
+.eqRecib{background:rgba(255,200,58,.07);border:1px solid rgba(255,200,58,.35);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.eqRecib h4{margin:0 0 8px;font-size:15px}
+.eqRec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+.eqRec .who{min-width:150px}.eqRec .who b{display:block}.eqRec .who small{color:var(--gris);font-size:11.5px}
+.eqRec .sp{display:flex;gap:2px;flex:1;min-width:200px;flex-wrap:wrap}.eqRec .sp span{position:relative;text-align:center;font-size:10px;color:var(--gris)}.eqRec .sp img{width:44px;height:44px;image-rendering:pixelated;display:block}
+.eqRec .acc{display:flex;gap:6px}
+@media (max-width:560px){.eqEnvF{grid-template-columns:44px minmax(0,1fr) 56px auto auto}.eqEnvF .ap{grid-column:2/4}}
 /* editor (admin) */
 .eqEd{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
 .eqLst{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 260px);overflow:auto;padding-right:4px}
@@ -671,6 +687,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2>Equipos</h2>
       <div class="eqTop"><div class="eqAviso" id="eqAviso" style="display:none">🔒 Privado: solo tú lo ves</div></div>
       <div class="barra"><input id="eqBusca" placeholder="🔍 Buscar participante o Pokémon…" autocomplete="off"></div>
+      <div class="eqEnvCta"><button class="btn prim bEnviar" id="bEnvEq">📤 Envía el equipo de tu streamer favorito</button></div>
       <div class="eqGrid" id="eqGrid"></div>
     </div>
   </section>
@@ -721,6 +738,16 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota">Leemos todas. ¡Gracias por ayudarnos! 💜</p>
     <div class="pi2"><span id="msgSug"></span><button class="btn prim" type="submit" id="okSug">Enviar</button></div>
+  </form></div></div>
+<div class="capa" id="cEqEnv"><div class="modal"><div class="cab"><b>📤 Envía un equipo</b><button class="btn sm" id="xEqEnv">✕</button></div>
+  <form class="buzon" id="fEqEnv" autocomplete="off">
+    <label>Streamer *<select name="streamer" id="eqEnvS"></select></label>
+    <div class="eqEnvL" id="eqEnvL"></div>
+    <label>Prueba (opcional)<input name="url" maxlength="300" placeholder="Enlace a un clip, captura o tuit donde se vea el equipo"></label>
+    <div class="dos"><label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label></div>
+    <input name="web" class="trampa" tabindex="-1" autocomplete="off">
+    <p class="nota">Lo revisamos antes de publicarlo. ¡Gracias por ayudar! 💜</p>
+    <div class="pi2"><span id="msgEqEnv"></span><button class="btn prim" type="submit" id="okEqEnv">Enviar</button></div>
   </form></div></div>
 <div class="capa" id="cPk" style="z-index:76"><div class="modal ancho" style="max-width:760px"><div class="cab"><b id="pkTit">Elegir Pokémon</b><button class="btn sm" id="xPk">✕</button></div>
   <div class="pkBus"><input id="pkQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><div class="pkRes" id="pkRes"></div></div></div></div>
@@ -1057,7 +1084,7 @@ const ICO_RED={Twitter:'<img src="ico_x.png" alt="">',TikTok:'<img src="ico_tt.p
 let ADM={vista:"pend",datos:null};
 const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":admClave()},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
-function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos) $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length; }
+function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos){ $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length+((ADM.datos.eqp||[]).length); } }
 async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.eqSucio) ADM.eq=null; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
   catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
     if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
@@ -1373,7 +1400,7 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
 function alertaAdm(t){ const n=$("#confNo"); n.style.display="none"; confirmar(t,"Entendido").then(()=>n.style.display=""); }
 function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend").textContent=d.pend.length; $("#nPub").textContent=ADM.edit.eufonia.length+ADM.edit.otros.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
   $$(".admT").forEach(b=>b.classList.toggle("on",b.dataset.v===ADM.vista)); const L=$("#admLista"); L.innerHTML="";
-  $("#nPar").textContent=(ADM.par||d.participantes||[]).length; $("#nEq").textContent=Object.keys((ADM.eq||(EQ&&EQ.equipos)||{})).filter(k=>((ADM.eq||EQ.equipos)[k].pk||[]).length).length;
+  $("#nPar").textContent=(ADM.par||d.participantes||[]).length; $("#nEq").textContent=(d.eqp||[]).length? "📥 "+d.eqp.length : Object.keys((ADM.eq||(EQ&&EQ.equipos)||{})).filter(k=>((ADM.eq||EQ.equipos)[k].pk||[]).length).length;
   if(ADM.vista==="mom"){ admPintarMom(L); return; }
   $("#nAnu").textContent=(ADM.anu||d.anuncios||[]).length;
   if(ADM.vista==="par"){ admPintarPar(L); return; }
@@ -1482,24 +1509,62 @@ function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElem
   d.querySelector(".pn").textContent=x.apodo||o.n; d.querySelector(".pe").textContent=x.apodo?o.n:""; if(!x.apodo) d.querySelector(".pe").remove(); return d; }
 function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; g.innerHTML=""; const q=sinTildes($("#eqBusca").value.trim()), E=EQ.equipos||{};
   const con=s=>((E[s]||{}).pk||[]).length;
-  let L=[...P.participantes].sort((a,b)=>(con(b.slug)>0)-(con(a.slug)>0)||nombre(a.slug).localeCompare(nombre(b.slug)));
+  let L=porNum();
   if(q) L=L.filter(p=>sinTildes(nombre(p.slug)).includes(q)||p.slug.includes(q)||((E[p.slug]||{}).pk||[]).some(x=>sinTildes((PKID[x.id]||{}).n).includes(q)||sinTildes(x.apodo).includes(q)));
   $("#nEqP").textContent=Object.keys(E).length||"";
   for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
-    d.innerHTML=`<div class="eqCab"><div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':""}</div><div class="eqSlots"></div>`;
+    d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
     d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado "+haceT(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x) sl.appendChild(pkSlot(x)); else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
+    const be=d.querySelector("[data-env]"); if(be) be.onclick=()=>eqEnviar(p.slug);
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
     g.appendChild(d); }
   if(!L.length) g.innerHTML='<div class="vacio">Nada con esa búsqueda</div>'; }
 $("#eqBusca").oninput=pintarEquipos;
+const porNum=()=>[...P.participantes].sort((a,b)=>(+a.num||9999)-(+b.num||9999)||nombre(a.slug).localeCompare(nombre(b.slug)));
+// ---- la comunidad envía equipos ----
+let EQENV=[];
+async function eqEnviar(slug){ await pkCargar(); const sel=$("#eqEnvS"); sel.innerHTML='<option value="">— Elige el streamer —</option>'+porNum().map(p=>`<option value="${p.slug}">${p.num?"#"+p.num+" ":""}${esc(nombre(p.slug))}</option>`).join("");
+  const cargar=s=>{ EQENV=JSON.parse(JSON.stringify(((EQ&&EQ.equipos||{})[s]||{}).pk||[])); eqEnvPintar(); };
+  sel.value=slug||""; sel.onchange=()=>cargar(sel.value); cargar(sel.value); $("#msgEqEnv").textContent=""; $("#cEqEnv").classList.add("on"); }
+function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML="";
+  EQENV.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"); f.className="eqEnvF";
+    f.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar"><b title="Cambiar"></b><input type="number" min="1" max="100" placeholder="Nv." title="Nivel"><input class="ap" maxlength="24" placeholder="Apodo"><button type="button" class="${x.shiny?"on":""}" title="Shiny">✨</button><button type="button" title="Quitar">🗑</button>`;
+    f.querySelector("b").textContent=o.n; const [nv,ap]=f.querySelectorAll("input"); nv.value=x.nv||""; ap.value=x.apodo||"";
+    nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100) x.nv=v; }; ap.oninput=()=>{ x.apodo=ap.value.trim(); };
+    const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; eqEnvPintar(); } }); f.querySelector("img").onclick=cambiar; f.querySelector("b").onclick=cambiar;
+    const [bs,bd]=f.querySelectorAll("button"); bs.onclick=()=>{ x.shiny=!x.shiny; eqEnvPintar(); }; bd.onclick=()=>{ EQENV.splice(i,1); eqEnvPintar(); };
+    L.appendChild(f); });
+  if(EQENV.length<6){ const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent=`➕ Agregar Pokémon (${EQENV.length}/6)`;
+    a.onclick=()=>pkElegir("Agregar Pokémon").then(id=>{ if(id){ EQENV.push({id,nv:""}); eqEnvPintar(); setTimeout(()=>{ const ins=$("#eqEnvL").querySelectorAll('input[type="number"]'); const u=ins[ins.length-1]; if(u) u.focus(); },30); } }); L.appendChild(a); } }
+$("#bEnvEq").onclick=()=>eqEnviar("");
+$("#xEqEnv").onclick=()=>$("#cEqEnv").classList.remove("on");
+$("#cEqEnv").onclick=e=>{ if(e.target.id==="cEqEnv") $("#cEqEnv").classList.remove("on"); };
+$("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEqEnv"), b=$("#okEqEnv"); const d=Object.fromEntries(new FormData(f)); d.tipo="equipo";
+  const err=t=>{ m.style.color="var(--rojo)"; m.textContent=t; };
+  if(!d.streamer) return err("Elige el streamer"); if(!EQENV.length) return err("Agrega al menos un Pokémon"); if(EQENV.some(x=>!(x.nv>=1))) return err("Pon el nivel de cada Pokémon");
+  d.pk=EQENV; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
+  try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; } else err(j.error||"No se pudo enviar"); }
+  catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; };
+function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; if(!R.length) return; const box=document.createElement("div"); box.className="eqRecib";
+  box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4>`;
+  for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; const usado=(ADM.eqUsados||new Set()).has(it.id);
+    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map(x=>`<span title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div><div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}<button class="btn sm bOk" data-u ${usado?"disabled":""}>${usado?"✔ En el editor":"✔ Usar"}</button><button class="btn sm bDel" data-b>🗑</button></div>`;
+    r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · "):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
+    const a=r.querySelector("a"); if(a) a.href=it.url;
+    r.querySelector("[data-u]").onclick=()=>usar(it);
+    r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
+    box.appendChild(r); }
+  L.appendChild(box); }
 // ---- editor (panel privado) ----
 function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equipos…</div>'; eqCargar().then(()=>{ if(ADM.vista==="eq"&&EQ) admPintar(); }); return; }
   if(!PKX){ pkCargar().then(()=>ADM.vista==="eq"&&admPintar()); }
   if(!ADM.eq){ ADM.eq=JSON.parse(JSON.stringify(EQ.equipos||{})); ADM.eqPub=!!EQ.publico; ADM.eqCambios=new Set(); ADM.eqSucio=false; }
-  const lista=listaStreamers(); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
+  const lista=porNum().map(p=>({slug:p.slug,n:(p.num?"#"+p.num+" ":"")+nombre(p.slug)})); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
+  admPintarRecibidos(L,it=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]={...(ADM.eq[s]||{}),pk:JSON.parse(JSON.stringify(it.pk||[]))}; (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); });
   L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqPanel"></div>'; L.appendChild(ed);
   const marcar=s=>{ if(s) ADM.eqCambios.add(s); ADM.eqSucio=true; cab.querySelector("#eqGuardar").disabled=false; cab.querySelector("#eqDesc").disabled=false; pintarLst(); };
   const pintarLst=()=>{ const lb=ed.querySelector(".eqLst"), q=sinTildes(ADM.eqBusca||""); lb.innerHTML="";
@@ -1533,13 +1598,14 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     if(!(await confirmar(nuevo?"¿Hacer pública la pestaña Equipos? Todos los visitantes la verán.":"¿Volver a ponerla privada? Solo la verás tú.", nuevo?"Sí, hacer pública":"Sí, privada"))) return;
     ADM.eqPub=nuevo; await eqGuardar(true); };
   cab.querySelector("#eqGuardar").onclick=()=>eqGuardar();
-  cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqSucio=false; admPintar(); };
+  cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqSucio=false; ADM.eqUsados=new Set(); admPintar(); };
   pintarLst(); pintarPanel(); }
 async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=true; b.textContent="Guardando…"; }
   const cambios={}; for(const s of (ADM.eqCambios||[])) cambios[s]=((ADM.eq[s]||{}).pk||[]);
   try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":admClave()},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
-    EQ=j; ADM.eq=null; ADM.eqSucio=false; $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
+    EQ=j; ADM.eq=null; ADM.eqSucio=false;
+    for(const id of (ADM.eqUsados||[])){ try{ await admPedir("POST",{accion:"borrar",id}); }catch(_){} } if(ADM.datos&&ADM.eqUsados) ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!ADM.eqUsados.has(x.id)); ADM.eqUsados=new Set(); admBoton(); $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
   catch(e){ if(b){ b.disabled=false; b.textContent="💾 Guardar cambios"; } await confirmar("No se pudo guardar: "+e.message,"Ok"); } }
 // ---- buscador de Pokémon ----
 function pkElegir(titulo){ return new Promise(async ok=>{ await pkCargar(); const c=$("#cPk"), q=$("#pkQ"), R=$("#pkRes"); $("#pkTit").textContent=titulo||"Elegir Pokémon"; q.value=""; let res=[], sel=0;
@@ -1607,7 +1673,7 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) retu
   if(t.closest(".tab")) ev("pestana:"+t.closest(".tab").dataset.p);
   if(t.closest(".ctaMom")) ev("boton:ver_momentos");
   if(t.closest("#bAnuncios")) ev("boton:anuncios"); if(t.closest("#bHorario")) ev("boton:horario");
-  if(t.closest(".verTodos")) ev("boton:ver_todos"); if(t.closest("#bEnviar,.bEnviarM")) ev("boton:abrir_buzon"); if(t.closest("#bSug,#ctaSug")) ev("boton:abrir_sugerencias");
+  if(t.closest(".verTodos")) ev("boton:ver_todos"); if(t.closest("#bEnviar,.bEnviarM")) ev("boton:abrir_buzon"); if(t.closest("#bSug,#ctaSug")) ev("boton:abrir_sugerencias"); if(t.closest("#bEnvEq,[data-env]")) ev("boton:abrir_enviar_equipo");
   if(t.closest(".cartaL")) ev("carta:"+((t.closest(".part")||{}).dataset||{}).slug);
 },true);
 </script>

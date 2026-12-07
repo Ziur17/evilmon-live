@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env }) {
   let d;
   try { d = await request.json(); } catch (e) { return resp({ ok: false, error: "Datos inválidos" }, 400); }
   if (d.web) return resp({ ok: true }); // trampa para bots
-  const tipo = d.tipo === "sugerencia" ? "sugerencia" : "momento";
+  const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : "momento";
   const c = {};
   for (const k of Object.keys(MAX)) c[k] = limpiar(d[k], MAX[k]);
   c.propio = !!d.propio;
@@ -18,6 +18,16 @@ export async function onRequestPost({ request, env }) {
     if (!c.streamer) return resp({ ok: false, error: "Elige el streamer del clip" }, 400);
     if (c.propio && !c.nombre) return resp({ ok: false, error: "Pon tu nombre o usuario para darte créditos" }, 400);
     if (!c.propio) { c.nombre = ""; c.usuario = ""; c.red = ""; c.comentario = ""; }
+  } else if (tipo === "equipo") {
+    if (!c.streamer) return resp({ ok: false, error: "Elige el streamer" }, 400);
+    if (c.url && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "El enlace de la prueba no es válido" }, 400);
+    c.pk = (Array.isArray(d.pk) ? d.pk : []).map(o => {
+      const id = Math.trunc(Number(o && o.id)); if (!(id >= 1 && id <= 20000)) return null;
+      const n = { id, nv: Math.min(100, Math.max(1, Math.trunc(Number(o.nv)) || 1)) };
+      const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.ko) n.ko = true; return n;
+    }).filter(Boolean).slice(0, 6);
+    if (!c.pk.length) return resp({ ok: false, error: "Agrega al menos un Pokémon" }, 400);
+    c.titulo = ""; c.red = ""; c.propio = false;
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
 
@@ -35,8 +45,10 @@ export async function onRequestPost({ request, env }) {
   const clave = new Request("https://buzon.local/limite/" + encodeURIComponent(ip));
   if (await caches.default.match(clave)) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
 
-  const id = (tipo === "momento" ? "env:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
+  const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
   const item = { tipo, ...c, fecha: new Date().toISOString(), hecha: false };
+  // La metadata de KV admite ~1 KB: si no cabe, se acorta el comentario.
+  while (new TextEncoder().encode(JSON.stringify(item)).length > 1000 && item.comentario) item.comentario = item.comentario.slice(0, Math.max(0, item.comentario.length - 60));
   await env.BUZON.put(id, JSON.stringify(item), { metadata: item });
   await caches.default.put(clave, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
   return resp({ ok: true });

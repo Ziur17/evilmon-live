@@ -31,9 +31,9 @@ export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
+    const [pend, sug, eqp, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
-    return resp({ ok: true, pend, sug, momentos, participantes, anuncios, stats });
+    return resp({ ok: true, pend, sug, eqp, momentos, participantes, anuncios, stats });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
@@ -171,7 +171,7 @@ export async function onRequest({ request, env }) {
     await env.BUZON.put("momentos", JSON.stringify(m));
     return resp({ ok: true });
   }
-  if (!id || !/^(env|pub|sug):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
+  if (!id || !/^(env|pub|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
   const actual = (await env.BUZON.getWithMetadata(id, "json")).value;
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
   const edit = {};
