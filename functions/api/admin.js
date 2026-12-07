@@ -98,6 +98,20 @@ export async function onRequest({ request, env }) {
     }
     return resp({ ok: true, ...r });
   }
+  if (accion === "guardarMini") {
+    // Guarda para siempre una miniatura de TikTok (sus enlaces caducan en unos días).
+    const u = String(datos.url || "");
+    let host = ""; try { host = new URL(u).hostname; } catch (e) {}
+    if (!/^https:/.test(u) || !/(tiktokcdn[\w-]*\.com|tiktokv\.com|ibyteimg\.com|byteimg\.com)$/.test(host)) return resp({ ok: false, error: "Miniatura no permitida" }, 400);
+    try {
+      const im = await fetch(u);
+      const tipo = im.headers.get("content-type") || "";
+      if (!im.ok || !tipo.startsWith("image/")) return resp({ ok: false, error: "No se pudo bajar (" + im.status + ")" }, 400);
+      const buf = await im.arrayBuffer(); if (buf.byteLength > 1500000) return resp({ ok: false, error: "Muy pesada" }, 400);
+      const k = "mini-" + Date.now().toString(36); await env.BUZON.put("carta:" + k, buf, { metadata: { tipo } });
+      return resp({ ok: true, url: "/api/carta/" + k });
+    } catch (e) { return resp({ ok: false, error: "No se pudo bajar" }, 400); }
+  }
   if (accion === "subirCarta") {
     const slug = String(datos.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
