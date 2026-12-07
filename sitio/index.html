@@ -120,6 +120,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pie2 .ired{display:inline-flex}.pie2 .ired img,.pie2 .ired svg{width:16px;height:16px;border-radius:50%}
 .mom .tx small .ired{display:inline-flex;vertical-align:-4px;margin-right:5px}.mom .tx small .ired img,.mom .tx small .ired svg{width:16px;height:16px;border-radius:50%}
 .verBox{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:96vw}
+.verPie{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:min(92vw,700px)}.verPie:empty{display:none}
+.verPie>span{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:6px 14px;color:#fff;font-size:14px;font-weight:700;overflow-wrap:anywhere;text-align:left;max-width:100%;box-sizing:border-box}
+.verPie>span.env{border-color:rgba(255,200,60,.45)}.verPie .ired,.verPie .ired img,.verPie .ired svg{width:18px;height:18px;flex:0 0 18px;display:inline-flex}.verPie .avP{width:24px;height:24px;border-radius:50%;flex:0 0 24px}
+.verBox.conPie .marco{width:min(92vw,calc(76vh*16/9),1600px)}.verBox.conPie .marco.vert{width:auto;height:min(77vh,calc(92vw*16/9))}.verBox.conPie .marco.tw{height:min(78vh,900px)}
 .verCab{display:flex;align-items:center;gap:12px;width:100%;color:#fff;font-weight:800;font-size:16px}.verCab b{flex:1;text-shadow:var(--sombra)}
 .marco{width:min(92vw,calc(82vh*16/9),1600px);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7)}
 .marco.tw{width:min(560px,94vw);height:min(86vh,900px);aspect-ratio:auto;background:#000;overflow:auto}
@@ -966,7 +970,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <a href="horario_v1.jpg" class="horImg" onclick="event.preventDefault();verImagen(this.href)"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
 <div class="capa" id="cAnuncios" style="z-index:72"><div class="modal hor"><div class="cab"><b>📣 Anuncios</b><span style="flex:1"></span><button class="btn sm" id="bAvisoAn" style="margin-right:8px">🔔 Avisarme de nuevos anuncios</button><button class="btn sm" id="xAnuncios">✕</button></div><div class="anLista" id="anLista"></div></div></div>
 <div class="capa" id="cConf" style="z-index:80"><div class="modal conf"><p id="confTxt"></p><div class="pi"><span style="flex:1"></span><button class="btn" id="confNo">Cancelar</button><button class="btn bDel" id="confSi">Sí, borrar</button></div></div></div>
-<div class="capa" id="cVer" style="z-index:70"><div class="verBox"><div class="verCab"><b id="tVer"></b><a class="irVer" id="irVer" target="_blank" rel="noopener"></a><button class="btn sm" id="xVer">✕</button></div><div id="marcoVer" class="marco"></div></div></div>
+<div class="capa" id="cVer" style="z-index:70"><div class="verBox"><div class="verCab"><b id="tVer"></b><a class="irVer" id="irVer" target="_blank" rel="noopener"></a><button class="btn sm" id="xVer">✕</button></div><div id="marcoVer" class="marco"></div><div class="verPie" id="pVer"></div></div></div>
 <button class="bFondo" id="bFondo" title="Activar o quitar el video de fondo"></button>
 <div class="act" id="act"></div>
 
@@ -1178,7 +1182,7 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer
   if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"||tipo==="x"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="x"? "background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),transparent 60%),#0b0b10" : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
     const grande= !mini&&tipo!=="youtube"? `<img class="logoG" src="${tipo==="tiktok"?"ico_tt.png":tipo==="x"?"ico_x.png":"ico_ig.png"}" alt="">` : "";
     d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span>${grande}<div class="pl"><i></i></div></div><div class="tx"></div>`;
-    d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo,url);
+    d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo,url,{izq:pieIzq,der:pieDer,sub,subIco});
   } else if(tipo==="kick"){ // Clip de Kick: portada con estilo de Kick y, si Kick la da, la miniatura real
     d.className+=" enl"; const fo=streamer&&(V.canales[streamer]||{}).foto;
     d.innerHTML=`<a class="vid kickV" target="_blank" rel="noopener" style="background:radial-gradient(circle at 50% 40%,rgba(83,252,24,.28),transparent 62%),#0b0f0b">${fo?`<span class="kBlur" style="background-image:url('${fo}')"></span>`:""}<span class="et">${ico}${et}</span><img class="logoG" src="ico_kick.png" alt="" style="border-radius:22%"><div class="pl"><i></i></div></a><div class="tx"></div>`; d.querySelector("a").href=url;
@@ -1192,7 +1196,13 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer
   if(pieIzq||pieDer){ const p=document.createElement("div"); p.className="pie2"; p.innerHTML=`<span class="izq">${pieIzq||""}</span><span class="der">${pieDer||""}</span>`; d.querySelector(".tx").appendChild(p); }
   else if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
   return d; }
-function abrirReproductor(tipo,id,vertical,titulo,url){ const src= tipo==="x"? `https://platform.twitter.com/embed/Tweet.html?id=${id}&theme=dark&dnt=true&lang=es` : tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0` : `https://www.instagram.com/p/${id}/embed/`;
+function abrirReproductor(tipo,id,vertical,titulo,url,cr){
+  // Créditos debajo del video, con el nombre completo (en la tarjeta se corta si es muy largo)
+  cr=cr||{}; let pie="";
+  if(cr.izq) pie+=`<span>${cr.izq}</span>`;
+  if(cr.der) pie+=`<span class="env">${cr.der}</span>`;
+  if(!cr.izq&&!cr.der&&cr.sub){ const sp=document.createElement("span"); sp.textContent=cr.sub; if(/^Enviado por /.test(cr.sub)) sp.className="env"; pie=(cr.subIco?`<span class="${sp.className}"><span class="ired">${cr.subIco}</span>${esc(cr.sub)}</span>`:sp.outerHTML); }
+  $("#pVer").innerHTML=pie; $("#cVer .verBox").classList.toggle("conPie",!!pie); const src= tipo==="x"? `https://platform.twitter.com/embed/Tweet.html?id=${id}&theme=dark&dnt=true&lang=es` : tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0` : `https://www.instagram.com/p/${id}/embed/`;
   const m=$("#marcoVer"); m.className="marco"+(tipo==="x"?" tw":vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`;
   $("#tVer").textContent=titulo||"";
   const red={x:["Twitter",'<img src="ico_x.png" alt="">'],youtube:["YouTube",YT],tiktok:["TikTok",'<img src="ico_tt.png" alt="">'],instagram:["Instagram",'<img src="ico_ig.png" alt="" style="border-radius:24%">']}[tipo]||["la página",""];
