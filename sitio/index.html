@@ -1018,7 +1018,7 @@ function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
     c.classList.add("on"); }); }
 addEventListener("beforeunload",e=>{ if(admSucio()){ e.preventDefault(); e.returnValue=""; } });
 function irYa(p){ const sec= p==="pokedex"? "equipos" : p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
-  if(p==="pokedex"||p==="equipos"){ const sv= p==="pokedex"? "dex" : (EQ? "eq" : "dex"); const bt=document.querySelector(`.eqSub [data-sv="${sv}"]`); if(bt&&!bt.classList.contains("on")) bt.click(); else if(sv==="dex") pintarDex(); }
+  if(p==="pokedex"||p==="equipos"){ const sv= p==="pokedex"? "dex" : "eq"; const bt=document.querySelector(`.eqSub [data-sv="${sv}"]`); if(bt&&!bt.classList.contains("on")) bt.click(); else if(sv==="dex") pintarDex(); }
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); scrollTo({top:0});
   if(p==="participantes"&&PART_PEND&&P) pintarParticipantes(); if(p==="equipos"&&EQ_PEND&&EQ) pintarEquipos(); }
 $$(".tab").forEach(t=>t.onclick=()=>{ ir(t.dataset.p); if(t.dataset.p==="admin") admCargar(); }); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
