@@ -696,7 +696,19 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .pkG.vac{display:grid;place-items:center;min-height:230px;color:rgba(255,255,255,.18);font-size:30px;border-style:dashed}
 .eqVerPie{display:flex;gap:8px;align-items:center;padding:0 18px 16px;flex-wrap:wrap}
 @media (max-width:760px){.eqVerG{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.pkG img{width:110px;height:110px}.pkG b{font-size:19px}.pkG.vac{min-height:170px}.eqVerCab .nm b{font-size:24px}}
-.eqTv{margin-bottom:12px}.tvBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px}.tvBar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqTv{margin-bottom:12px}.eqDer{min-width:0}
+/* Con el directo abierto: lista angosta · directo al centro · Pokémon a la derecha, sin tener que bajar */
+.eqEd.conTv{grid-template-columns:190px minmax(0,1fr)}
+.eqDer.conTv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:12px;align-items:start}
+.eqDer.conTv .eqTv{position:sticky;top:74px;margin:0}
+.eqDer.conTv .eqPanel{padding:10px;max-height:calc(100vh - 96px);overflow:auto}
+.eqDer.conTv .eqPanel h3{font-size:20px;margin-bottom:6px}
+.eqDer.conTv .eqSlE{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.eqDer.conTv .pkE{padding:6px;gap:4px}.eqDer.conTv .pkE .top img{width:48px;height:48px;flex-basis:48px}.eqDer.conTv .pkE.vac{min-height:90px}
+.eqDer.conTv .pkE .tg button{font-size:11px;padding:4px 2px}
+.eqDer.conTv .pcG{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.eqDer.conTv .eqPanel>.nota{display:none}
+@media (max-width:1100px){.eqEd.conTv{grid-template-columns:1fr}.eqDer.conTv{grid-template-columns:1fr}.eqDer.conTv .eqTv{position:static}.eqDer.conTv .eqPanel{max-height:none}}.tvBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px}.tvBar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvBox{position:relative;aspect-ratio:16/9;margin-top:8px;border-radius:12px;overflow:hidden;background:#000}.tvBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pcBox{margin-top:14px;border-top:1px dashed rgba(255,255,255,.15);padding-top:12px}.pcCab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pcCab b{font-size:15px}
 .pcG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.pcPk{display:grid;grid-template-columns:44px 1fr;gap:4px 6px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px 6px}
@@ -1835,9 +1847,10 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
   admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar"); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); });
-  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div style="min-width:0"><div class="eqTv"></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
+  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqDer"><div class="eqTv"></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
   // Reproductor de Kick del participante elegido (fuera del panel para que no se recargue al editar)
   const pintarTv=()=>{ const tv=ed.querySelector(".eqTv"), s=ADM.eqSel; if(!s){ tv.innerHTML=""; return; } const v=V.canales[s]||{};
+    ed.classList.toggle("conTv",!!ADM.eqTv); ed.querySelector(".eqDer").classList.toggle("conTv",!!ADM.eqTv);
     if(tv.dataset.s===s&&tv.dataset.on===String(!!ADM.eqTv)) return; tv.dataset.s=s; tv.dataset.on=String(!!ADM.eqTv);
     tv.innerHTML=`<div class="tvBar"><span>${v.vivo?'<b style="color:#ff4d5e">● EN VIVO</b> '+esc(v.titulo||""):'<span style="color:var(--gris)">⚫ No está en directo ahora</span>'}</span><button class="btn sm" data-tv>${ADM.eqTv?"✕ Ocultar directo":"📺 Ver su directo"}</button><a class="btn sm" target="_blank" rel="noopener" href="https://kick.com/${s}">Abrir en Kick ↗</a></div>${ADM.eqTv?`<div class="tvBox"><iframe src="https://player.kick.com/${s}?muted=true&autoplay=true" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" title="Directo de ${esc(nombre(s))}"></iframe></div>`:""}`;
     tv.querySelector("[data-tv]").onclick=()=>{ ADM.eqTv=!ADM.eqTv; pintarTv(); }; };
