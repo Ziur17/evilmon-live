@@ -2,6 +2,7 @@
 // GET  -> si es privado solo lo ve quien tenga la clave del panel (X-Clave).
 // POST (con clave) {cambios:{slug:[...]} , publico?:bool} -> guarda solo lo que cambió (no pisa a quien edite a la vez otro participante).
 import { autorizado } from "./admin.js";
+import { conCache, borrarCache } from "../../lib/cache.js";
 const resp = (obj, status = 200, cache = "no-store") => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cache } });
 const vacio = () => ({ publico: false, act: "", equipos: {} });
 const limpiarPk = o => {
@@ -14,15 +15,17 @@ const limpiarPk = o => {
 
 export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
-  const datos = (await env.BUZON.get("equipos", "json")) || vacio();
+  const leerKV = async () => (await env.BUZON.get("equipos", "json")) || vacio();
   if (request.method === "GET") {
-    if (datos.publico) return resp({ ok: true, ...datos }, 200, "public, max-age=20");
-    if (await autorizado(request, env)) return resp({ ok: true, ...datos });
+    if (request.headers.get("X-Clave") && await autorizado(request, env)) return resp({ ok: true, ...(await leerKV()) });
+    const pub = await conCache("equipos", 30, leerKV);
+    if (pub.publico) return resp({ ok: true, ...pub }, 200, "public, max-age=20");
     return resp({ ok: false, privado: true }, 404);
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   const b = await request.json().catch(() => ({}));
+  const datos = await leerKV();
   const ahora = new Date().toISOString();
   for (const [slugCrudo, lista] of Object.entries(b.cambios || {}).slice(0, 300)) {
     const slug = String(slugCrudo).toLowerCase().replace(/[^a-z0-9_-]/g, ""); if (!slug) continue;
@@ -31,6 +34,6 @@ export async function onRequest({ request, env }) {
   }
   if (typeof b.publico === "boolean") datos.publico = b.publico;
   datos.act = ahora;
-  await env.BUZON.put("equipos", JSON.stringify(datos));
+  await env.BUZON.put("equipos", JSON.stringify(datos)); await borrarCache("equipos");
   return resp({ ok: true, ...datos });
 }

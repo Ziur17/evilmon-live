@@ -3,6 +3,7 @@ import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { leerEstadisticas } from "./evento.js";
 import { cargarHorario } from "../../lib/horario.js";
+import { borrarCache } from "../../lib/cache.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
 // GET  -> lista pendientes, publicados y sugerencias
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
@@ -46,7 +47,7 @@ export async function onRequest({ request, env }) {
       n.slug = String(n.slug || "").toLowerCase().replace(/^https?:\/\/(www\.)?kick\.com\//, "").replace(/[^a-z0-9_-]/g, ""); return n;
     }).filter(o => o.slug && !vistos.has(o.slug) && vistos.add(o.slug));
     if (!lista.length) return resp({ ok: false, error: "La lista no puede quedar vacía" }, 400);
-    await env.BUZON.put("participantes", JSON.stringify(lista));
+    await env.BUZON.put("participantes", JSON.stringify(lista)); await borrarCache("participantes");
     // Si se cambió el usuario de Kick de alguien: unir sus estadísticas y actualizar sus momentos
     const ren = (Array.isArray(datos.renombres) ? datos.renombres : []).map(r => ({ de: String(r.de || "").toLowerCase().replace(/[^a-z0-9_-]/g, ""), a: String(r.a || "").toLowerCase().replace(/[^a-z0-9_-]/g, "") })).filter(r => r.de && r.a && r.de !== r.a).slice(0, 50);
     if (ren.length) {
@@ -62,7 +63,7 @@ export async function onRequest({ request, env }) {
       }
       const m = await cargarMomentos(env, request.url); let cambio = false;
       for (const k of ["eufonia", "otros"]) for (const o of (m[k] || [])) { const r = ren.find(x => String(o.streamer || "").toLowerCase() === x.de); if (r) { o.streamer = r.a; cambio = true; } }
-      if (cambio) { m.ver = 3; await env.BUZON.put("momentos", JSON.stringify(m)); }
+      if (cambio) { m.ver = 3; await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos"); }
       // Equipos Pokémon: pasan al usuario nuevo
       const eq = await env.BUZON.get("equipos", "json");
       if (eq && eq.equipos) { let c2 = false; for (const r of ren) if (eq.equipos[r.de]) { eq.equipos[r.a] = eq.equipos[r.de]; delete eq.equipos[r.de]; c2 = true; } if (c2) await env.BUZON.put("equipos", JSON.stringify(eq)); }
@@ -75,7 +76,7 @@ export async function onRequest({ request, env }) {
     const h = { inicio: fecha(datos.inicio), abre: hora(datos.abre), cierra: hora(datos.cierra), fin: fecha(datos.fin),
       forzar: ["", "abierto", "cerrado"].includes(datos.forzar) ? datos.forzar : "", nota: String(datos.nota || "").trim().slice(0, 120) };
     if (!h.abre || !h.cierra) return resp({ ok: false, error: "Pon la hora de apertura y de cierre" }, 400);
-    await env.BUZON.put("horario", JSON.stringify(h));
+    await env.BUZON.put("horario", JSON.stringify(h)); await borrarCache("horario");
     return resp({ ok: true, horario: h });
   }
   if (accion === "guardarAnuncios") {
@@ -90,7 +91,7 @@ export async function onRequest({ request, env }) {
         .filter(l => /^https?:\/\//i.test(l.url)),
     })).filter(o => o.titulo || o.texto);
     lista.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
-    await env.BUZON.put("anuncios", JSON.stringify(lista));
+    await env.BUZON.put("anuncios", JSON.stringify(lista)); await borrarCache("anuncios");
     return resp({ ok: true, anuncios: lista });
   }
   if (accion === "detectar") {
@@ -178,7 +179,7 @@ export async function onRequest({ request, env }) {
     const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {
       const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = (k === "prueba" || k === "propietario") ? !!o[k] : String(o[k]).slice(0, 300); return n; });
     const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000), ver: 3 };
-    await env.BUZON.put("momentos", JSON.stringify(m));
+    await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");
     return resp({ ok: true });
   }
   if (!id || !/^(env|pub|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
@@ -199,7 +200,7 @@ export async function onRequest({ request, env }) {
     const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, red: actual.red || "", fecha: new Date().toISOString(), ...edit };
     const m = await cargarMomentos(env, request.url);
     m.otros = [pub, ...(m.otros || [])];
-    await env.BUZON.put("momentos", JSON.stringify(m));
+    await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");
     await env.BUZON.delete(id);
     return resp({ ok: true });
   }

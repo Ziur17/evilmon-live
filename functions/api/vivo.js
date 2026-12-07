@@ -1,4 +1,5 @@
 import { cargarParticipantes } from "../../lib/participantes.js";
+import { conCache } from "../../lib/cache.js";
 // Cloudflare Pages Function: /api/vivo
 // Lee la API oficial de Kick (como scripts/actualizar.py) y guarda el resultado 60 s en la caché de Cloudflare,
 // así Kick recibe como mucho ~1 consulta por minuto aunque entren miles de personas.
@@ -15,7 +16,7 @@ async function json(url, opts) {
 const lotes = (xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
 async function leerKick(env, origen) {
-  const slugs = (await cargarParticipantes(env, origen)).map(p => p.slug);
+  const slugs = (await conCache("participantes", 60, () => cargarParticipantes(env, origen))).map(p => p.slug);
   const tok = (await json("https://id.kick.com/oauth/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
