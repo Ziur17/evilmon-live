@@ -27,7 +27,7 @@ export async function onRequestPost({ request, env }) {
       const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.ko) n.ko = true; return n;
     }).filter(Boolean).slice(0, 6);
     if (!c.pk.length) return resp({ ok: false, error: "Agrega al menos un Pokémon" }, 400);
-    c.titulo = ""; c.red = ""; c.propio = false;
+    c.titulo = ""; c.propio = false;
     // Captura opcional del stream (se guarda aparte y se borra al borrar el envío)
     const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
     if (m) {
@@ -40,7 +40,8 @@ export async function onRequestPost({ request, env }) {
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
 
-  if (c.usuario && !c.usuario.startsWith("@") && c.red !== "YouTube" && c.red !== "Otra") c.usuario = "@" + c.usuario.replace(/^@+/, "");
+  if (!c.usuario) c.red = "";
+  if (c.usuario && !c.usuario.startsWith("@") && !["YouTube", "Otra", "Discord"].includes(c.red)) c.usuario = "@" + c.usuario.replace(/^@+/, "");
   if (c.streamer) {
     try {
       const lista = await cargarParticipantes(env, request.url);

@@ -827,8 +827,9 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <form class="buzon" id="fSug" autocomplete="off">
     <div class="sugCat"><label><input type="radio" name="cat" value="idea" checked>💡 Idea</label><label><input type="radio" name="cat" value="error">🐞 Algo falla</label><label><input type="radio" name="cat" value="otro">💬 Otro</label></div>
     <label>Tu sugerencia *<textarea name="comentario" maxlength="400" rows="4" placeholder="¿Qué agregarías, cambiarías o arreglarías?"></textarea></label>
-    <div class="dos"><label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label>
-    <label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label></div>
+    <label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label>
+    <div class="dos"><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label>
+    <label>Red<select name="red"><option value="">— Elige —</option><option>Twitter</option><option>Kick</option><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Twitch</option><option>Discord</option><option>Otra</option></select></label></div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota">Leemos todas. ¡Gracias por ayudarnos! 💜</p>
     <div class="pi2"><span id="msgSug"></span><button class="btn prim" type="submit" id="okSug">Enviar</button></div>
@@ -843,7 +844,9 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <label>📸 Captura del stream (opcional)<input type="file" id="eqEnvImg" accept="image/*"></label>
     <div class="eqEnvPrev" id="eqEnvPrev" style="display:none"><img alt=""><button type="button" class="btn sm" id="eqEnvImgX">✕ Quitar</button></div>
     <label>Enlace de prueba (opcional)<input name="url" maxlength="300" placeholder="Clip, VOD o tuit donde se vea el equipo"></label>
-    <div class="dos"><label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label></div>
+    <label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label>
+    <div class="dos"><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label>
+    <label>Red<select name="red"><option value="">— Elige —</option><option>Twitter</option><option>Kick</option><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Twitch</option><option>Discord</option><option>Otra</option></select></label></div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota">Lo revisamos antes de publicarlo. ¡Gracias por ayudar! 💜</p>
     <div class="pi2"><span id="msgEqEnv"></span><button class="btn prim" type="submit" id="okEqEnv">Enviar</button></div>
@@ -1147,6 +1150,7 @@ $("#cSug").onclick=e=>{ if(e.target.id==="cSug") $("#cSug").classList.remove("on
 $("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSug"), b=$("#okSug");
   const d=Object.fromEntries(new FormData(f)); d.tipo="sugerencia";
   if(!String(d.comentario||"").trim()){ m.style.color="var(--rojo)"; m.textContent="Escribe tu sugerencia"; f.comentario.focus(); return; }
+  if(String(d.usuario||"").trim()&&!d.red){ m.style.color="var(--rojo)"; m.textContent="Elige de qué red es tu usuario"; f.red.focus(); return; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; ev("buzon:sugerencia"); f.reset(); }
@@ -1511,7 +1515,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
   for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
     if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
       el.innerHTML=`<div class="campos"><div style="font-size:15px;color:#fff;white-space:pre-wrap"></div><div class="info"></div></div><div class="acc"><button class="btn sm bOk" data-a="hecha">${it.hecha?"↩ Pendiente":"✔ Hecha"}</button><button class="btn sm bDel" data-a="borrar">🗑 Borrar</button></div>`;
-      el.querySelector(".campos div").textContent=it.comentario||""; if(it.cat){ const c=document.createElement("span"); c.className="catS"; c.textContent={idea:"💡 Idea",error:"🐞 Algo falla",otro:"💬 Otro"}[it.cat]||it.cat; el.querySelector(".campos div").prepend(c); } el.querySelector(".info").textContent=`${it.nombre?("De "+it.nombre+(it.usuario?" · "+it.usuario:"")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
+      el.querySelector(".campos div").textContent=it.comentario||""; if(it.cat){ const c=document.createElement("span"); c.className="catS"; c.textContent={idea:"💡 Idea",error:"🐞 Algo falla",otro:"💬 Otro"}[it.cat]||it.cat; el.querySelector(".campos div").prepend(c); } el.querySelector(".info").textContent=`${it.nombre||it.usuario?("De "+[it.nombre,it.usuario].filter(Boolean).join(" · ")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
     else { el.className="admItem"; const pend=ADM.vista==="pend";
       const credito= pend? (it.propio? (it.usuario||it.nombre||"") : "") : (it.enviadoPor||"");
       el.innerHTML=`<div class="prev"></div><div class="campos">
@@ -1674,7 +1678,7 @@ $("#xEqEnv").onclick=()=>$("#cEqEnv").classList.remove("on");
 $("#cEqEnv").onclick=e=>{ if(e.target.id==="cEqEnv") $("#cEqEnv").classList.remove("on"); };
 $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEqEnv"), b=$("#okEqEnv"); const d=Object.fromEntries(new FormData(f)); d.tipo="equipo";
   const err=t=>{ m.style.color="var(--rojo)"; m.textContent=t; };
-  if(!d.streamer) return err("Elige el streamer"); if(!EQENV.length) return err("Agrega al menos un Pokémon"); if(EQENV.some(x=>!(x.nv>=1))) return err("Pon el nivel de cada Pokémon");
+  if(!d.streamer) return err("Elige el streamer"); if(String(d.usuario||"").trim()&&!d.red) return err("Elige de qué red es tu usuario"); if(!EQENV.length) return err("Agrega al menos un Pokémon"); if(EQENV.some(x=>!(x.nv>=1))) return err("Pon el nivel de cada Pokémon");
   d.pk=EQENV; if(EQIMG) d.imagen=EQIMG; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
@@ -1683,7 +1687,7 @@ function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const bo
   box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
   for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; const usado=(ADM.eqUsados||new Set()).has(it.id);
     r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map(x=>`<span title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div>${it.img?`<img class="cap" alt="Captura" title="Ver captura" src="${esc(it.img)}">`:""}<div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}<button class="btn sm bOk" data-u ${usado?"disabled":""}>${usado?"✔ En el editor":"✔ Usar"}</button><button class="btn sm bDel" data-b>🗑</button></div>`;
-    r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · "):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
+    r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · ")+(it.red?" ("+it.red+")":""):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
     const a=r.querySelector("a"); if(a) a.href=it.url;
     const cp=r.querySelector(".cap"); if(cp) cp.onclick=()=>verImagen(it.img);
     r.querySelector("[data-u]").onclick=()=>usar(it);
