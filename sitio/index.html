@@ -357,6 +357,11 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .modal label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
 .modal label:hover{background:rgba(255,255,255,.05)}
 #cConf{z-index:10000}
+#cNuevoMom .accRow{position:sticky;bottom:-16px;margin:0 -16px -16px;padding:12px 16px;background:linear-gradient(180deg,rgba(26,14,46,.85),#1a0f2e 40%);border-top:1px solid rgba(255,255,255,.08)}
+.detPrev{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,58,.3);border-radius:12px;padding:10px;text-align:left}
+.detPrev .detMini{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:0 0 auto}.detPrev .detMini.v{width:70px;aspect-ratio:9/16}
+.detPrev b{display:block;font-size:14px;line-height:1.3;color:#fff}.detPrev span{display:block;font-size:12.5px;color:var(--gris);margin-top:3px}
+.detRed{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--oro);margin-bottom:4px}.detRed img,.detRed svg{width:16px;height:16px}
 #cNuevoMom label{flex-direction:column;align-items:stretch;gap:5px;padding:0;font-size:13px;font-weight:700;color:var(--gris);cursor:default}#cNuevoMom label:hover{background:none}
 #cNuevoMom input:not([type=checkbox]),#cNuevoMom select{width:100%;box-sizing:border-box;height:44px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:0 12px;color:#fff;font:inherit;font-size:15px;color-scheme:dark}
 #cNuevoMom select option{background:#1a0f2e}#cNuevoMom input:focus,#cNuevoMom select:focus{border-color:var(--oro);outline:0}
@@ -595,7 +600,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2>Panel privado</h2>
       <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
       <div id="admZona" style="display:none">
-        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><span style="flex:1"></span><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
         <div id="admLista" class="admLista"></div>
       </div>
     </div>
@@ -961,7 +966,7 @@ function admTexto(o){ const T=((V.youtube||{}).titulos)||{}, id=ytId(o.url), ti=
 function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
   const cab=document.createElement("div"); cab.className="momCab";
   cab.innerHTML=`<button class="admT ${sec==="eufonia"?"on":""}" data-s="eufonia">Eufonia Studio (${ADM.edit.eufonia.length})</button><button class="admT ${sec==="otros"?"on":""}" data-s="otros">Otros (${ADM.edit.otros.length})</button>
-    <button class="btn sm prim" id="admNuevoMom">➕ Agregar momento</button><span style="flex:1"></span><button class="btn sm" id="admDesc" ${ADM.sucio?"":"disabled"}>↩ Descartar</button><button class="btn sm bOk" id="admGuardar" ${ADM.sucio?"":"disabled"}>💾 Guardar cambios</button>
+    <button class="btn sm prim" id="admNuevoMom">⚡ Publicar clip</button><span style="flex:1"></span><button class="btn sm" id="admDesc" ${ADM.sucio?"":"disabled"}>↩ Descartar</button><button class="btn sm bOk" id="admGuardar" ${ADM.sucio?"":"disabled"}>💾 Guardar cambios</button>
     <div class="buscaBar admBusca"><input id="admBusca" placeholder="🔍 Buscar por título, usuario, streamer, enlace…" value="${esc(ADM.busca||"")}"><label class="fechaF">Desde<input type="date" id="admDD" value="${ADM.dd||""}"></label><label class="fechaF">Hasta<input type="date" id="admDH" value="${ADM.dh||""}"></label><button class="btn sm" id="admLimpia">Limpiar</button></div>
     <div class="selBar" id="selBar"><b id="selN">0 seleccionados</b><button class="btn sm ${ADM.modoSel?"prim":""}" id="bModoSel" title="Clic en las tarjetas para marcarlas">🖱 Seleccionar varios${ADM.modoSel?": activo":""}</button><button class="btn sm" data-sel="todos">☑ Seleccionar visibles</button><button class="btn sm" data-sel="ninguno">☐ Quitar selección</button><span style="flex:1"></span><button class="btn sm" data-sel="inicio">⤒ Mover al inicio</button><button class="btn sm" data-sel="final">⤓ Mover al final</button><button class="btn sm" data-sel="editar">✏ Editar seleccionados</button><button class="btn sm bDel" data-sel="borrar">🗑 Quitar seleccionados</button></div>
     <p class="nota" style="width:100%;font-size:12.5px">Selecciona con la casilla, con <b>Ctrl+clic</b> (una por una), <b>Shift+clic</b> (un rango), arrastrando un recuadro desde un espacio vacío, o activa <b>🖱 Seleccionar varios</b> y haz clic en las tarjetas. Arrastra para ordenar (si arrastras una marcada, se mueven todas las marcadas). Nada se aplica hasta 💾 Guardar cambios.</p>`;
@@ -1078,23 +1083,58 @@ function admPintarPar(L){ if(!ADM.par){ ADM.par=JSON.parse(JSON.stringify(ADM.da
     const b=cab.querySelector("#parGuardar"); b.disabled=true; b.textContent="Guardando…";
     try{ await admPedir("POST",{accion:"guardarParticipantes",datos:{participantes:arr.map((p,i)=>({...p,num:i+1}))}}); P.participantes=arr.map((p,i)=>({...p,num:i+1})); ADM.par=null; ADM.parSucio=false; await admCargar(true); pintarTodo(); }
     catch(e){ b.disabled=false; b.textContent="💾 Guardar cambios"; alertaAdm("No se pudo guardar: "+e.message); } }; }
-function admNuevoMomento(sec0){ let sec=sec0; let c=$("#cNuevoMom"); if(!c){ c=document.createElement("div"); c.className="capa"; c.id="cNuevoMom"; document.body.appendChild(c); }
-  c.innerHTML=`<div class="modal buzon" style="max-width:560px"><div class="cab"><b>➕ Agregar momento a ${sec==="eufonia"?"Eufonia Studio":"Otros"}</b><button class="btn sm" data-x>✕</button></div>
-    <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
-    <label>Enlace (YouTube, TikTok, Instagram, Twitter…)<input data-f="url" placeholder="https://..."></label>
-    <label>Título (opcional: si es de YouTube se pone solo)<input data-f="titulo" maxlength="120"></label>
+function sugerirStreamer(texto){ const t=" "+sinTildes(texto||"").replace(/[^a-z0-9_@]+/g," ")+" "; let mejor=null, largo=0;
+  for(const o of listaStreamers()){ for(const c of [o.slug, sinTildes(o.n).replace(/[^a-z0-9_]+/g,"")]){ if(!c||c.length<4) continue;
+    if((t.includes(" "+c+" ")||t.includes("@"+c+" ")||t.includes(" "+c))&&c.length>largo){ mejor=o.slug; largo=c.length; } } }
+  return mejor; }
+const RED_NOM={youtube:"YouTube",tiktok:"TikTok",twitter:"Twitter",instagram:"Instagram",kick:"Kick",web:"Web"};
+async function admGuardarMomentosYa(){ const limpio=a=>a.map(({auto,...o})=>o);
+  await admPedir("POST",{accion:"guardarMomentos",datos:{eufonia:limpio(ADM.edit.eufonia),otros:limpio(ADM.edit.otros),ocultos:ADM.edit.ocultos}});
+  ADM.sucio=false; await admCargar(true); MOM=await fetch("/api/momentos",{cache:"no-store"}).then(r=>r.json()).catch(()=>MOM); pintarMomentos(); }
+const hoyLocal=()=>{ const d=new Date(), z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom"); if(!c){ c=document.createElement("div"); c.className="capa"; c.id="cNuevoMom"; document.body.appendChild(c); }
+  c.innerHTML=`<div class="modal buzon" style="max-width:600px"><div class="cab"><b>⚡ Publicar clip</b><button class="btn sm" data-x>✕</button></div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:80vh">
+    <label>Pega el enlace (YouTube, TikTok, Twitter, Instagram…)<div style="display:flex;gap:8px"><input data-f="url" placeholder="https://..." style="flex:1"><button class="btn sm prim" data-det style="white-space:nowrap">🔍 Detectar</button></div></label>
+    <div class="detPrev" data-prev style="display:none"></div>
+    <label>Sección<select data-f="sec"><option value="otros">Otros mejores momentos</option><option value="eufonia">Eufonia Studio (solo videos)</option></select></label>
+    <label>Título<input data-f="titulo" maxlength="120"></label>
     <label>Streamer<select data-f="streamer"><option value="">— Sin streamer —</option>${listaStreamers().map(x=>`<option value="${x.slug}">${esc(x.n)}</option>`).join("")}</select></label>
+    <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">Propietario del clip<input data-f="propNombre" placeholder="@usuario o nombre"></label><label style="flex-direction:row;align-items:center;gap:6px;white-space:nowrap;padding-bottom:12px"><input type="checkbox" data-f="propietario" style="width:auto"> Mostrar</label></div>
     <div style="display:flex;gap:8px"><label style="flex:1">Enviado por (opcional)<input data-f="enviadoPor" placeholder="@usuario"></label><label>Red<select data-f="red">${["","Twitter","TikTok","Instagram","YouTube","Kick"].map(r=>`<option>${r}</option>`).join("")}</select></label></div>
-    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-f="propietario" style="width:auto"> Mostrar propietario del clip</label>
-    <label>Fecha<input type="date" data-f="fecha" value="${new Date().toISOString().slice(0,10)}"></label>
-    <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center"><span data-msg style="color:var(--rojo);font-size:13px;flex:1"></span><button class="btn sm" data-x>Cancelar</button><button class="btn sm prim" data-ok>➕ Agregar</button></div></div></div>`;
-  const v=k=>c.querySelector(`[data-f="${k}"]`); c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>c.classList.remove("on")); c.onclick=e=>{ if(e.target===c) c.classList.remove("on"); };
-  c.querySelector("[data-ok]").onclick=()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)){ c.querySelector("[data-msg]").textContent="Pon un enlace válido"; return; }
-    if(sec==="eufonia"&&/shorts\/|tiktok\.com|instagram\.com/i.test(url)) sec="otros";
-    const lista=ADM.edit[sec]; if(lista.some(o=>o.url===url)){ c.querySelector("[data-msg]").textContent="Ese enlace ya está en la lista"; return; }
-    const o={url,fecha:(v("fecha").value||new Date().toISOString().slice(0,10))+"T12:00:00Z"}; for(const k of ["titulo","streamer","enviadoPor","red"]){ const x=v(k).value.trim(); if(x) o[k]=x; }
-    if(o.enviadoPor&&!o.enviadoPor.startsWith("@")&&o.red&&o.red!=="YouTube") o.enviadoPor="@"+o.enviadoPor; if(v("propietario").checked) o.propietario=true;
-    lista.unshift(o); ADM.sucio=true; c.classList.remove("on"); admPintar(); };
+    <label>Fecha<input type="date" data-f="fecha" value="${hoyLocal()}"></label>
+    <div class="accRow" style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap"><span data-msg style="color:var(--rojo);font-size:13px;flex:1;min-width:150px"></span><button class="btn sm" data-x>Cancelar</button><button class="btn sm" data-ok>➕ Solo agregar</button><button class="btn sm prim" data-pub>✔ Publicar ya</button></div></div></div>`;
+  const v=k=>c.querySelector(`[data-f="${k}"]`), msg=t=>{ const m=c.querySelector("[data-msg]"); m.style.color="var(--rojo)"; m.textContent=t||""; };
+  v("sec").value=sec0==="eufonia"?"eufonia":"otros";
+  c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>c.classList.remove("on")); c.onclick=e=>{ if(e.target===c) c.classList.remove("on"); };
+  let ultimo="";
+  const detectar=async()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)||url===ultimo) return; ultimo=url;
+    const b=c.querySelector("[data-det]"), pv=c.querySelector("[data-prev]"); b.disabled=true; b.textContent="Detectando…"; msg("");
+    try{ const r=await admPedir("POST",{accion:"detectar",datos:{url}});
+      if(r.titulo) v("titulo").value=r.titulo.slice(0,120);
+      const prop=r.usuario||r.autor||""; if(prop){ v("propNombre").value=prop; v("propietario").checked=true; }
+      if(r.vertical||r.red!=="youtube") v("sec").value="otros";
+      const sug=sugerirStreamer([r.titulo,r.autor,r.usuario].join(" ")); if(sug) v("streamer").value=sug;
+      const ico={youtube:YT,tiktok:'<img src="ico_tt.png" alt="">',twitter:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[r.red]||"🔗";
+      pv.style.display=""; pv.innerHTML=`${r.miniatura?`<img class="detMini${r.vertical?" v":""}" src="${esc(r.miniatura)}" alt="" onerror="this.remove()">`:""}<div><div class="detRed">${ico} ${RED_NOM[r.red]||"Enlace"}${r.vertical?" · vertical":""}</div><b>${esc(r.titulo||"(sin título: escríbelo abajo)")}</b><span>${esc(prop||"")}</span>${sug?`<span>👤 Streamer detectado: ${esc(nombre(sug))}</span>`:""}${r.aviso?`<span style="color:var(--oro)">⚠ ${esc(r.aviso)}</span>`:""}</div>`;
+      if(!r.titulo) msg(r.red==="instagram"?"Instagram no da datos: escribe título y propietario.":"No se encontró título: escríbelo.");
+    }catch(e){ msg("No se pudo detectar: "+e.message); }
+    b.disabled=false; b.textContent="🔍 Detectar"; };
+  c.querySelector("[data-det]").onclick=()=>{ ultimo=""; detectar(); };
+  v("url").addEventListener("paste",()=>setTimeout(detectar,50)); v("url").addEventListener("change",detectar);
+  const agregar=()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)){ msg("Pon un enlace válido"); return null; }
+    let sec=v("sec").value; if(sec==="eufonia"&&/shorts\/|tiktok\.com|instagram\.com/i.test(url)) sec="otros";
+    const lista=ADM.edit[sec]; if(ADM.edit.eufonia.some(o=>o.url===url)||ADM.edit.otros.some(o=>o.url===url)){ msg("Ese enlace ya está publicado"); return null; }
+    const o={url,fecha:(v("fecha").value||hoyLocal())+"T12:00:00Z"}; for(const k of ["titulo","streamer","enviadoPor","red","propNombre"]){ const x=v(k).value.trim(); if(x) o[k]=x; }
+    if(o.enviadoPor&&!o.enviadoPor.startsWith("@")&&o.red&&o.red!=="YouTube") o.enviadoPor="@"+o.enviadoPor;
+    o.propietario=v("propietario").checked; if(!o.propietario) delete o.propNombre;
+    lista.unshift(o); ADM.sucio=true; return o; };
+  c.querySelector("[data-ok]").onclick=()=>{ if(agregar()){ c.classList.remove("on"); admPintar(); } };
+  c.querySelector("[data-pub]").onclick=async e=>{ const otros=ADM.sucio; const o=agregar(); if(!o) return;
+    if(otros&&!(await confirmar("Tienes otros cambios sin guardar en Momentos. ¿Publicar también esos?","Sí, publicar todo"))){ for(const k of ["eufonia","otros"]){ const i=ADM.edit[k].indexOf(o); if(i>=0) ADM.edit[k].splice(i,1); } return; }
+    e.target.disabled=true; e.target.textContent="Publicando…";
+    try{ await admGuardarMomentosYa(); c.classList.remove("on"); admPintar(); confirmar("✔ Publicado en Mejores momentos","Listo").then(()=>{}); $("#confNo").style.display="none"; }
+    catch(err){ msg("No se pudo publicar: "+err.message); e.target.disabled=false; e.target.textContent="✔ Publicar ya"; } };
   c.classList.add("on"); setTimeout(()=>v("url").focus(),50); }
 const TIPOS_ENL=[["twitter","Twitter"],["kick","Kick"],["youtube","YouTube"],["tiktok","TikTok"],["instagram","Instagram"],["web","Web"]];
 function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.datos.anuncios||[])); ADM.anuSucio=false; }
@@ -1168,7 +1208,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
 $("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
 $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
 $("#admSalir").onclick=async()=>{ if(!(await admSalirOk())) return; try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); ir("inicio"); };
-$("#admRec").onclick=()=>admCargar();
+$("#admRec").onclick=()=>admCargar(); $("#admRapido").onclick=()=>admNuevoMomento("otros");
 $$(".admT").forEach(b=>b.onclick=async()=>{ if(b.dataset.v===ADM.vista) return; if(!(await admSalirOk())) return; ADM.vista=b.dataset.v; admPintar(); });
 // ---- horario y anuncios ----
 $("#bHorario").onclick=()=>$("#cHorario").classList.add("on");

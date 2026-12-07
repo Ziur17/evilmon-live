@@ -61,6 +61,37 @@ export async function onRequest({ request, env }) {
     await env.BUZON.put("anuncios", JSON.stringify(lista));
     return resp({ ok: true, anuncios: lista });
   }
+  if (accion === "detectar") {
+    // Datos públicos del enlace con los servicios oficiales oEmbed de cada red.
+    const url = String(datos.url || "").trim();
+    if (!/^https?:\/\/\S+$/i.test(url)) return resp({ ok: false, error: "Enlace inválido" }, 400);
+    const h = (() => { try { return new URL(url).hostname.replace(/^www\.|^m\.|^mobile\./, ""); } catch (e) { return ""; } })();
+    const r = { url, red: "web", vertical: false };
+    let oe = "";
+    if (/youtube\.com|youtu\.be/.test(h)) { r.red = "youtube"; r.vertical = /\/shorts\//.test(url); oe = "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url); }
+    else if (/tiktok\.com/.test(h)) { r.red = "tiktok"; r.vertical = true; oe = "https://www.tiktok.com/oembed?url=" + encodeURIComponent(url); }
+    else if (/(^|\.)x\.com$|twitter\.com/.test(h)) { r.red = "twitter"; oe = "https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=" + encodeURIComponent(url.replace(/\/\/(www\.)?x\.com/, "//twitter.com")); }
+    else if (/instagram\.com/.test(h)) { r.red = "instagram"; r.vertical = /\/reels?\//.test(url) || true; }
+    else if (/kick\.com/.test(h)) { r.red = "kick"; }
+    if (oe) {
+      try {
+        const x = await fetch(oe, { headers: { "User-Agent": "Mozilla/5.0 (compatible; EvilMonLive/1.0)" } });
+        if (x.ok) {
+          const j = await x.json();
+          r.titulo = j.title || ""; r.autor = j.author_name || ""; r.autorUrl = j.author_url || ""; r.miniatura = j.thumbnail_url || "";
+          if (j.author_unique_id) r.usuario = "@" + j.author_unique_id;
+          if (r.red === "twitter" && j.html) {
+            const t = (j.html.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
+            r.titulo = t.replace(/<br\s*\/?>/g, " ").replace(/<a[^>]*>(pic\.twitter\.com|https?:\/\/t\.co)[^<]*<\/a>/g, "").replace(/<[^>]+>/g, "")
+              .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+            const u = (r.autorUrl.match(/(?:twitter|x)\.com\/(\w+)/) || [])[1]; if (u) r.usuario = "@" + u;
+          }
+        } else r.aviso = r.red + " no dio datos (" + x.status + ")";
+      } catch (e) { r.aviso = "No se pudo leer " + r.red; }
+    }
+    if (!r.usuario) { const m = url.match(/tiktok\.com\/@([\w.]+)/); if (m) r.usuario = "@" + m[1]; }
+    return resp({ ok: true, ...r });
+  }
   if (accion === "subirCarta") {
     const slug = String(datos.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
