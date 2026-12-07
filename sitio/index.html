@@ -681,7 +681,29 @@ let P=null, V={canales:{}}, OCULTOS=new Set(guardado("evOcultos",[])), AVISOS=gu
   document.addEventListener("visibilitychange",()=>{ if(on&&v&&!document.hidden) v.play().catch(()=>{}); });
   aplicar(); })();
 $("#trailer").onclick=function(){ if(this.querySelector("iframe")) return; this.style.backgroundImage="none"; this.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/lzGE0EuknVg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Tráiler oficial de EvilMon"></iframe>'; };
-async function ir(p){ if(p!=="admin"&&!(await admSalirOk())) return; irYa(p); }
+// ===== Historial: el botón "atrás" vuelve a Inicio o cierra la ventana abierta =====
+let navIgnorar=0, cerrandoAtras=false;
+const pagActual=()=>{ const s=document.querySelector("section.pag.on"); return s? s.id : "inicio"; };
+async function ir(p){ if(p!=="admin"&&!(await admSalirOk())) return; const actual=pagActual();
+  if(p!==actual){ const url= p==="inicio"? location.pathname : "#"+p;
+    if(p==="inicio"){ if(history.state&&history.state.pag&&history.state.pag!=="inicio"){ navIgnorar++; history.back(); } else history.replaceState({pag:"inicio"},"",url); }
+    else if(actual==="inicio") history.pushState({pag:p},"",url);
+    else history.replaceState({pag:p},"",url); }
+  irYa(p); }
+const SIN_HIST=["cConf","cSinGuardar"];
+function cerrarVentana(el){ cerrandoAtras=true; try{ if(el.id==="cVer") cerrarReproductor(); else if(el.id==="cTodos") $("#xTodos").onclick(); else if(el.id==="visor") cerrarVisor(); else el.classList.remove("on"); } finally{ cerrandoAtras=false; } }
+new MutationObserver(ms=>{ for(const m of ms){ const el=m.target; if(!el.id||SIN_HIST.includes(el.id)||!(el.classList.contains("capa")||el.id==="visor")) continue;
+    const antes=/(^|\s)on(\s|$)/.test(m.oldValue||""), ahora=el.classList.contains("on"); if(antes===ahora||cerrandoAtras) continue;
+    if(ahora) history.pushState({pag:pagActual(),modal:el.id},"",location.href);
+    else if(history.state&&history.state.modal===el.id){ navIgnorar++; history.back(); } } })
+  .observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
+addEventListener("popstate",async e=>{
+  if(navIgnorar>0){ navIgnorar--; return; }
+  const abiertos=[...document.querySelectorAll(".capa.on,#visor.on")].filter(x=>!SIN_HIST.includes(x.id));
+  if(abiertos.length){ abiertos.sort((a,b)=>(+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0)); cerrarVentana(abiertos[abiertos.length-1]); return; }
+  const p=(e.state&&e.state.pag)||location.hash.slice(1)||"inicio", actual=pagActual(); if(p===actual) return;
+  if(actual==="admin"&&admSucio()){ history.pushState({pag:"admin"},"","#admin"); if(await admSalirOk()){ navIgnorar++; history.back(); irYa(p); } return; }
+  irYa(p); });
 function admSucio(){ return !!(ADM.sucio||ADM.parSucio||ADM.anuSucio); }
 // Si hay cambios sin guardar en el panel: Guardar / Descartar / Cancelar. Devuelve true si se puede seguir.
 function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
@@ -699,7 +721,7 @@ function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
     c.classList.add("on"); }); }
 addEventListener("beforeunload",e=>{ if(admSucio()){ e.preventDefault(); e.returnValue=""; } });
 function irYa(p){ $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===p));
-  document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); history.replaceState(null,"",p==="inicio"? location.pathname : "#"+p); scrollTo({top:0}); }
+  document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); scrollTo({top:0}); }
 $$(".tab").forEach(t=>t.onclick=()=>{ ir(t.dataset.p); if(t.dataset.p==="admin") admCargar(); }); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
 
 const xUrl=h=>"https://x.com/"+h, kUrl=s=>"https://kick.com/"+s;
@@ -1201,7 +1223,7 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ const r=await fetch("/api/participantes",{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.participantes&&j.participantes.length) P.participantes=j.participantes; } }catch(e){} try{ const b=await fetch("/api/momentos",{cache:"no-store"}); if(!b.ok) throw 0; MOM=await b.json(); }catch(e){ try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e2){} }
-  const h=location.hash.slice(1); if(["participantes","vivo","momentos"].includes(h)) ir(h); if(h==="admin"){ ir("admin"); } admCargar(true);
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos","admin"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
 
 // ===== Visor de imágenes (zoom con rueda, doble clic/toque, pellizco y arrastre) =====
