@@ -699,16 +699,21 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqTv{margin-bottom:12px}.eqDer{min-width:0}
 /* Con el directo abierto: lista angosta · directo al centro · Pokémon a la derecha, sin tener que bajar */
 .eqEd.conTv{grid-template-columns:190px minmax(0,1fr)}
-.eqDer.conTv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:12px;align-items:start}
+.eqDiv{display:none}
+.eqDer.conTv{display:grid;grid-template-columns:var(--tvW,minmax(0,1.35fr)) 12px minmax(250px,1fr);gap:0 6px;align-items:start}
+.eqDer.conTv .eqDiv{display:flex;align-self:stretch;min-height:240px;cursor:col-resize;justify-content:center;border-radius:8px;touch-action:none}
+.eqDer.conTv .eqDiv i{position:sticky;top:calc(50vh - 30px);width:5px;height:60px;border-radius:4px;background:rgba(255,255,255,.22);transition:background .15s}
+.eqDer.conTv .eqDiv:hover i,.eqDer.arr .eqDiv i{background:#53fc18}
+.eqDer.arr{cursor:col-resize;user-select:none}.eqDer.arr iframe{pointer-events:none}
 .eqDer.conTv .eqTv{position:sticky;top:74px;margin:0}
 .eqDer.conTv .eqPanel{padding:10px;max-height:calc(100vh - 96px);overflow:auto}
 .eqDer.conTv .eqPanel h3{font-size:20px;margin-bottom:6px}
-.eqDer.conTv .eqSlE{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.eqDer.conTv .eqSlE{grid-template-columns:repeat(auto-fill,minmax(max(175px,calc((100% - 12px) / 3)),1fr));gap:6px}
 .eqDer.conTv .pkE{padding:6px;gap:4px}.eqDer.conTv .pkE .top img{width:48px;height:48px;flex-basis:48px}.eqDer.conTv .pkE.vac{min-height:90px}
 .eqDer.conTv .pkE .tg button{font-size:11px;padding:4px 2px}
 .eqDer.conTv .pcG{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .eqDer.conTv .eqPanel>.nota{display:none}
-@media (max-width:1100px){.eqEd.conTv{grid-template-columns:1fr}.eqDer.conTv{grid-template-columns:1fr}.eqDer.conTv .eqTv{position:static}.eqDer.conTv .eqPanel{max-height:none}}.tvBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px}.tvBar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1100px){.eqEd.conTv{grid-template-columns:1fr}.eqDer.conTv{grid-template-columns:1fr!important}.eqDer.conTv .eqDiv{display:none}.eqDer.conTv .eqTv{position:static}.eqDer.conTv .eqPanel{max-height:none}}.tvBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px}.tvBar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvBox{position:relative;aspect-ratio:16/9;margin-top:8px;border-radius:12px;overflow:hidden;background:#000}.tvBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pcBox{margin-top:14px;border-top:1px dashed rgba(255,255,255,.15);padding-top:12px}.pcCab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pcCab b{font-size:15px}
 .pcG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.pcPk{display:grid;grid-template-columns:44px 1fr;gap:4px 6px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px 6px}
@@ -1847,7 +1852,17 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
   admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar"); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); });
-  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqDer"><div class="eqTv"></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
+  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqDer"><div class="eqTv"></div><div class="eqDiv" title="Arrastra para agrandar o achicar el directo · doble clic: tamaño normal"><i></i></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
+  (function(){ const der=ed.querySelector(".eqDer"), dv=ed.querySelector(".eqDiv");
+    const poner=w=>{ if(!w){der.style.removeProperty("--tvW");return} const max=der.clientWidth-18-250; w=Math.max(280,Math.min(max,w)); der.style.setProperty("--tvW",Math.round(w)+"px"); return Math.round(w); };
+    try{ const g=+localStorage.getItem("evTvW"); if(g) poner(g); }catch(e){}
+    dv.addEventListener("pointerdown",e=>{ e.preventDefault(); dv.setPointerCapture(e.pointerId); der.classList.add("arr");
+      const x0=e.clientX, w0=der.querySelector(".eqTv").getBoundingClientRect().width; let ult=w0;
+      const mov=ev=>{ ult=poner(w0+ev.clientX-x0)||ult; };
+      const fin=()=>{ der.classList.remove("arr"); dv.removeEventListener("pointermove",mov); dv.removeEventListener("pointerup",fin); dv.removeEventListener("pointercancel",fin); try{localStorage.setItem("evTvW",ult)}catch(e){} };
+      dv.addEventListener("pointermove",mov); dv.addEventListener("pointerup",fin); dv.addEventListener("pointercancel",fin); });
+    dv.addEventListener("dblclick",()=>{ poner(0); try{localStorage.removeItem("evTvW")}catch(e){} });
+  })();
   // Reproductor de Kick del participante elegido (fuera del panel para que no se recargue al editar)
   const pintarTv=()=>{ const tv=ed.querySelector(".eqTv"), s=ADM.eqSel; if(!s){ tv.innerHTML=""; return; } const v=V.canales[s]||{};
     ed.classList.toggle("conTv",!!ADM.eqTv); ed.querySelector(".eqDer").classList.toggle("conTv",!!ADM.eqTv);
