@@ -46,6 +46,23 @@ export async function onRequest({ request, env }) {
     }).filter(o => o.slug && !vistos.has(o.slug) && vistos.add(o.slug));
     if (!lista.length) return resp({ ok: false, error: "La lista no puede quedar vacía" }, 400);
     await env.BUZON.put("participantes", JSON.stringify(lista));
+    // Si se cambió el usuario de Kick de alguien: unir sus estadísticas y actualizar sus momentos
+    const ren = (Array.isArray(datos.renombres) ? datos.renombres : []).map(r => ({ de: String(r.de || "").toLowerCase().replace(/[^a-z0-9_-]/g, ""), a: String(r.a || "").toLowerCase().replace(/[^a-z0-9_-]/g, "") })).filter(r => r.de && r.a && r.de !== r.a).slice(0, 50);
+    if (ren.length) {
+      if (env.STATS) {
+        try {
+          const st = [];
+          for (const r of ren) for (const pre of ["kick:", "carta:"]) {
+            st.push(env.STATS.prepare("INSERT INTO contadores (dia, clave, n) SELECT dia, ?2, n FROM contadores WHERE clave = ?1 ON CONFLICT (dia, clave) DO UPDATE SET n = contadores.n + excluded.n").bind(pre + r.de, pre + r.a));
+            st.push(env.STATS.prepare("DELETE FROM contadores WHERE clave = ?1").bind(pre + r.de));
+          }
+          await env.STATS.batch(st);
+        } catch (e) {}
+      }
+      const m = await cargarMomentos(env, request.url); let cambio = false;
+      for (const k of ["eufonia", "otros"]) for (const o of (m[k] || [])) { const r = ren.find(x => String(o.streamer || "").toLowerCase() === x.de); if (r) { o.streamer = r.a; cambio = true; } }
+      if (cambio) { m.ver = 3; await env.BUZON.put("momentos", JSON.stringify(m)); }
+    }
     return resp({ ok: true });
   }
   if (accion === "guardarAnuncios") {
@@ -113,6 +130,16 @@ export async function onRequest({ request, env }) {
       const k = "mini-" + Date.now().toString(36); await env.BUZON.put("carta:" + k, buf, { metadata: { tipo } });
       return resp({ ok: true, url: "/api/carta/" + k });
     } catch (e) { return resp({ ok: false, error: "No se pudo bajar" }, 400); }
+  }
+  if (accion === "unirEstadistica") {
+    if (!env.STATS) return resp({ ok: false, error: "Estadísticas no conectadas" }, 400);
+    const de = String(datos.de || ""), a2 = String(datos.a || "");
+    if (!de || !a2 || de === a2) return resp({ ok: false, error: "Datos inválidos" }, 400);
+    await env.STATS.batch([
+      env.STATS.prepare("INSERT INTO contadores (dia, clave, n) SELECT dia, ?2, n FROM contadores WHERE clave = ?1 ON CONFLICT (dia, clave) DO UPDATE SET n = contadores.n + excluded.n").bind(de, a2),
+      env.STATS.prepare("DELETE FROM contadores WHERE clave = ?1").bind(de),
+    ]);
+    return resp({ ok: true });
   }
   if (accion === "borrarEstadistica") {
     if (!env.STATS) return resp({ ok: false, error: "Estadísticas no conectadas" }, 400);
