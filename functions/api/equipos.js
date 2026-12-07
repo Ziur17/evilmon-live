@@ -31,8 +31,12 @@ export async function onRequest({ request, env }) {
   const ahora = new Date().toISOString();
   for (const [slugCrudo, lista] of Object.entries(b.cambios || {}).slice(0, 300)) {
     const slug = String(slugCrudo).toLowerCase().replace(/[^a-z0-9_-]/g, ""); if (!slug) continue;
-    const pk = (Array.isArray(lista) ? lista : []).map(limpiarPk).filter(Boolean).slice(0, 6);
-    if (pk.length) datos.equipos[slug] = { pk, act: ahora }; else delete datos.equipos[slug];
+    // Acepta [..] (solo equipo, se conserva la PC) o {pk:[..], pc:[..]} (equipo de 6 + Pokémon en la PC)
+    const limpia = v => (Array.isArray(v) ? v : []).map(limpiarPk).filter(Boolean);
+    const ant = datos.equipos[slug] || {};
+    const pk = limpia(Array.isArray(lista) ? lista : lista && lista.pk).slice(0, 6);
+    const pc = (Array.isArray(lista) ? limpia(ant.pc) : limpia(lista && lista.pc)).slice(0, 150);
+    if (pk.length || pc.length) { datos.equipos[slug] = { pk, act: ahora }; if (pc.length) datos.equipos[slug].pc = pc; } else delete datos.equipos[slug];
   }
   if (typeof b.publico === "boolean") datos.publico = b.publico;
   datos.act = ahora;

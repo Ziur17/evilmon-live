@@ -45,6 +45,8 @@ export async function onRequest({ request, env }) {
   if (aut !== true) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
     const [pend, sug, eqp, horario, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
+    // Equipos enviados: la lista de Pokémon está en el valor, no en la metadata
+    await Promise.all(eqp.map(async it => { if (!it.pk) { try { const v = await env.BUZON.get(it.id, "json"); if (v && v.pk) it.pk = v.pk; } catch (e) {} } }));
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
     return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, stats });
   }

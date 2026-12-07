@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
       const id = Math.trunc(Number(o && o.id)); if (!(id >= 1 && id <= 20000)) return null;
       const n = { id, nv: Math.min(100, Math.max(1, Math.trunc(Number(o.nv)) || 1)) };
       const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.ko) n.ko = true; return n;
-    }).filter(Boolean).slice(0, 6);
+    }).filter(Boolean).slice(0, 30);
     if (!c.pk.length) return resp({ ok: false, error: "Agrega al menos un Pokémon" }, 400);
     c.titulo = ""; c.propio = false;
     // Captura opcional del stream (se guarda aparte y se borra al borrar el envío)
@@ -68,8 +68,10 @@ export async function onRequestPost({ request, env }) {
   const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
   const item = { tipo, ...c, fecha: new Date().toISOString(), hecha: false };
   // La metadata de KV admite ~1 KB: si no cabe, se acorta el comentario.
-  while (new TextEncoder().encode(JSON.stringify(item)).length > 1000 && item.comentario) item.comentario = item.comentario.slice(0, Math.max(0, item.comentario.length - 60));
-  await env.BUZON.put(id, JSON.stringify(item), { metadata: item });
+  while (new TextEncoder().encode(JSON.stringify({ ...item, pk: undefined })).length > 1000 && item.comentario) item.comentario = item.comentario.slice(0, Math.max(0, item.comentario.length - 60));
+  // La lista de Pokémon va solo en el valor (la metadata de KV admite ~1 KB y con 30 Pokémon no cabe)
+  const meta = { ...item }; if (meta.pk) { meta.n = meta.pk.length; delete meta.pk; }
+  await env.BUZON.put(id, JSON.stringify(item), { metadata: meta });
   await caches.default.put(clave, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
   return resp({ ok: true });
 }

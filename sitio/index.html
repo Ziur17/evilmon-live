@@ -695,6 +695,15 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .pkG.vac{display:grid;place-items:center;min-height:230px;color:rgba(255,255,255,.18);font-size:30px;border-style:dashed}
 .eqVerPie{display:flex;gap:8px;align-items:center;padding:0 18px 16px;flex-wrap:wrap}
 @media (max-width:760px){.eqVerG{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.pkG img{width:110px;height:110px}.pkG b{font-size:19px}.pkG.vac{min-height:170px}.eqVerCab .nm b{font-size:24px}}
+.eqTv{margin-bottom:12px}.tvBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;font-size:13px}.tvBar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvBox{position:relative;aspect-ratio:16/9;margin-top:8px;border-radius:12px;overflow:hidden;background:#000}.tvBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pcBox{margin-top:14px;border-top:1px dashed rgba(255,255,255,.15);padding-top:12px}.pcCab{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.pcCab b{font-size:15px}
+.pcG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.pcPk{display:grid;grid-template-columns:44px 1fr;gap:4px 6px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px 6px}
+.pcPk img{width:44px;height:44px;image-rendering:pixelated;cursor:pointer;grid-row:span 2}.pcPk .q b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcPk input{width:56px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;padding:2px 5px;font:inherit;font-size:12px}
+.pcPk .bt{display:flex;gap:3px}.pcPk .bt button{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;font-size:11px;padding:2px;cursor:pointer}.pcPk .bt button.on{border-color:var(--oro)}
+.pkE .tg button{padding:5px 3px}
+.pcPub{margin-top:14px}.pcPub h4{margin:0 0 6px;font-size:14px;color:var(--oro)}.pcPubG{display:flex;flex-wrap:wrap;gap:4px}.pcPubG div{width:70px;text-align:center;cursor:pointer;font-size:10.5px}.pcPubG img{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto}.pcPubG span{display:block;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqPcN{font-size:11px;color:var(--gris);text-align:center;margin-top:-4px}
 /* editor (admin) */
 .eqEd{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
 .eqLst{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 260px);overflow:auto;padding-right:4px}
@@ -1732,6 +1741,7 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagAc
     d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
     d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x){ const ps=pkSlot(x); ps.title+=" · Toca para ver su ficha"; ps.onclick=ev2=>{ ev2.stopPropagation(); ficha(x.id); }; sl.appendChild(ps); } else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
+    if((e.pc||[]).length){ const pcn=document.createElement("div"); pcn.className="eqPcN"; pcn.textContent="💻 +"+e.pc.length+" en la PC"; d.appendChild(pcn); }
     const be=d.querySelector("[data-env]"); if(be) be.onclick=e2=>{ e2.stopPropagation(); eqEnviar(p.slug); };
     d.onclick=e2=>{ if(!e2.target.closest("button,a")) eqVer(p.slug); };
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
@@ -1750,6 +1760,7 @@ function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[
     const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG"+(x.ko?" ko":"");
     c.innerHTML=`<span class="nvG">Nv. ${x.nv}</span><span class="dx">#${o.d}</span><img alt="" src="${pkImg(x.id,x.shiny)}"><b></b>${x.apodo?'<div class="esp"></div>':""}${pkTipos(o)}${x.shiny?'<span class="shG">✨ SHINY</span> ':""}${x.ko?'<span class="koG">💀 DEBILITADO</span>':""}`;
     c.querySelector("b").textContent=x.apodo||o.n; if(x.apodo) c.querySelector(".esp").textContent=o.n; c.title="Ver ficha de "+o.n; c.onclick=()=>ficha(x.id); G.appendChild(c); }
+  const pcv=e.pc||[]; if(pcv.length){ const pb=document.createElement("div"); pb.className="pcPub"; pb.style.gridColumn="1/-1"; pb.innerHTML=`<h4>💻 En la PC (${pcv.length})</h4><div class="pcPubG">${pcv.map(x=>`<div data-id="${x.id}" title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">${esc(x.apodo||(PKID[x.id]||{}).n||"")}<span>Nv. ${x.nv}${x.shiny?" ✨":""}</span></div>`).join("")}</div>`; G.appendChild(pb); pb.querySelectorAll("[data-id]").forEach(z=>z.onclick=()=>ficha(+z.dataset.id)); }
   const pie=$("#evPie"); pie.innerHTML=""; pie.appendChild(redK(slug,"Ver su canal")); 
   if(e.pk.length){ const sh=document.createElement("button"); sh.className="btn sm prim"; sh.textContent="📸 Compartir imagen"; sh.onclick=()=>eqImagen(slug); pie.appendChild(sh); }
   const b=document.createElement("button"); b.className="btn sm"; b.textContent=ADM.datos?"✏ Editar equipo":"📤 Enviar actualización de este equipo";
@@ -1772,7 +1783,7 @@ $("#eqEnvImg").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; con
   catch(_){ EQIMG=""; m.style.color="var(--rojo)"; m.textContent="No se pudo leer la imagen"; } };
 $("#eqEnvImgX").onclick=()=>{ EQIMG=""; $("#eqEnvImg").value=""; $("#eqEnvPrev").style.display="none"; };
 async function eqEnviar(slug){ await pkCargar(); const sel=$("#eqEnvS"); sel.innerHTML='<option value="">— Elige el streamer —</option>'+porNum().map(p=>`<option value="${p.slug}">${p.num?"#"+p.num+" ":""}${esc(nombre(p.slug))}</option>`).join("");
-  const cargar=s=>{ const e=((EQ&&EQ.equipos||{})[s]||{}); EQENV=JSON.parse(JSON.stringify(e.pk||[])); eqEnvPintar();
+  const cargar=s=>{ const e=((EQ&&EQ.equipos||{})[s]||{}); EQENV=JSON.parse(JSON.stringify([...(e.pk||[]),...(e.pc||[])])); eqEnvPintar();
     $("#eqEnvAct").textContent= !s? "" : e.act? "Última actualización de este equipo: "+fechaAct(e.act) : "Este streamer todavía no tiene equipo."; };
   EQIMG=""; $("#eqEnvImg").value=""; $("#eqEnvPrev").style.display="none";
   sel.value=slug||""; sel.onchange=()=>cargar(sel.value); cargar(sel.value); $("#msgEqEnv").textContent=""; $("#cEqEnv").classList.add("on"); tsPoner($("#fEqEnv")); }
@@ -1784,7 +1795,8 @@ function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML="";
     const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; eqEnvPintar(); } }); f.querySelector("img").onclick=cambiar; f.querySelector("b").onclick=cambiar;
     const [bs,bd]=f.querySelectorAll("button"); bs.onclick=()=>{ x.shiny=!x.shiny; eqEnvPintar(); }; bd.onclick=()=>{ EQENV.splice(i,1); eqEnvPintar(); };
     L.appendChild(f); });
-  if(EQENV.length<6){ const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent=`➕ Agregar Pokémon (${EQENV.length}/6)`;
+  if(EQENV.length>6){ const sep=document.createElement("div"); sep.className="nota"; sep.style.cssText="margin:2px 0 -2px;font-weight:800"; sep.textContent="💻 Del 7 en adelante van a su PC"; L.insertBefore(sep,L.children[6]); }
+  if(EQENV.length<30){ const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent= EQENV.length<6? `➕ Agregar Pokémon (${EQENV.length}/6)` : `➕ Agregar a la PC (${EQENV.length-6} en PC)`;
     a.onclick=()=>pkElegir("Agregar Pokémon").then(id=>{ if(id){ EQENV.push({id,nv:""}); eqEnvPintar(); setTimeout(()=>{ const ins=$("#eqEnvL").querySelectorAll('input[type="number"]'); const u=ins[ins.length-1]; if(u) u.focus(); },30); } }); L.appendChild(a); } }
 $("#bEnvEq").onclick=()=>eqEnviar("");
 $("#xEqEnv").onclick=()=>$("#cEqEnv").classList.remove("on");
@@ -1797,13 +1809,13 @@ $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msg
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; tsReset(f); };
 function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const box=document.createElement("div"); box.className="eqRecib";
-  box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
+  box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4><div style="font-size:12px;color:var(--gris);margin:-4px 0 6px">➕ Agregar: suma a los que tiene · ✔ Usar como equipo: pasan a ser su equipo y los anteriores van a la PC · ♻ Reemplazar todo: borra equipo y PC</div>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
   for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; const usado=(ADM.eqUsados||new Set()).has(it.id);
-    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map(x=>`<span title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div>${it.img?`<img class="cap" alt="Captura" title="Ver captura" src="${esc(it.img)}">`:""}<div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}<button class="btn sm bOk" data-u ${usado?"disabled":""}>${usado?"✔ En el editor":"✔ Usar"}</button><button class="btn sm bDel" data-b>🗑</button></div>`;
+    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map((x,j)=>`<span title="${esc((PKID[x.id]||{}).n||"")}${j>=6?" (PC)":""}" ${j>=6?'style="opacity:.6"':""}><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div>${it.img?`<img class="cap" alt="Captura" title="Ver captura" src="${esc(it.img)}">`:""}<div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}${usado?'<button class="btn sm" disabled>✔ En el editor</button>':'<button class="btn sm" data-u="agregar" title="Suma estos Pokémon a los que ya tiene (lo que pase de 6 va a la PC)">➕ Agregar</button><button class="btn sm bOk" data-u="usar" title="Estos pasan a ser su equipo; los que tenía y no vienen pasan a la PC">✔ Usar como equipo</button><button class="btn sm bDel" data-u="reemplazar" title="Borra su equipo y su PC y deja solo lo enviado">♻ Reemplazar todo</button>'}<button class="btn sm bDel" data-b>🗑</button></div>`;
     r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · ")+(it.red?" ("+it.red+")":""):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
     const a=r.querySelector("a"); if(a) a.href=it.url;
     const cp=r.querySelector(".cap"); if(cp) cp.onclick=()=>verImagen(it.img);
-    r.querySelector("[data-u]").onclick=()=>usar(it);
+    r.querySelectorAll("[data-u]").forEach(bu=>bu.onclick=async()=>{ const m=bu.dataset.u; if(m==="reemplazar"&&!(await confirmar("¿Reemplazar TODO (equipo y PC) por lo enviado? Hasta que guardes puedes descartarlo.","Sí, reemplazar"))) return; usar(it,m); });
     r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); ADM.quitados.set(it.id,Date.now()); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
     box.appendChild(r); }
   L.appendChild(box); }
@@ -1814,44 +1826,73 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   const lista=porNum().map(p=>({slug:p.slug,n:(p.num?"#"+p.num+" ":"")+nombre(p.slug)})); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
-  admPintarRecibidos(L,it=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]={...(ADM.eq[s]||{}),pk:JSON.parse(JSON.stringify(it.pk||[]))}; (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); });
-  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqPanel"></div>'; L.appendChild(ed);
+  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar"); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); });
+  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div style="min-width:0"><div class="eqTv"></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
+  // Reproductor de Kick del participante elegido (fuera del panel para que no se recargue al editar)
+  const pintarTv=()=>{ const tv=ed.querySelector(".eqTv"), s=ADM.eqSel; if(!s){ tv.innerHTML=""; return; } const v=V.canales[s]||{};
+    if(tv.dataset.s===s&&tv.dataset.on===String(!!ADM.eqTv)) return; tv.dataset.s=s; tv.dataset.on=String(!!ADM.eqTv);
+    tv.innerHTML=`<div class="tvBar"><span>${v.vivo?'<b style="color:#ff4d5e">● EN VIVO</b> '+esc(v.titulo||""):'<span style="color:var(--gris)">⚫ No está en directo ahora</span>'}</span><button class="btn sm" data-tv>${ADM.eqTv?"✕ Ocultar directo":"📺 Ver su directo"}</button><a class="btn sm" target="_blank" rel="noopener" href="https://kick.com/${s}">Abrir en Kick ↗</a></div>${ADM.eqTv?`<div class="tvBox"><iframe src="https://player.kick.com/${s}?muted=true&autoplay=true" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" title="Directo de ${esc(nombre(s))}"></iframe></div>`:""}`;
+    tv.querySelector("[data-tv]").onclick=()=>{ ADM.eqTv=!ADM.eqTv; pintarTv(); }; };
   const marcar=s=>{ if(s) ADM.eqCambios.add(s); ADM.eqSucio=true; cab.querySelector("#eqGuardar").disabled=false; cab.querySelector("#eqDesc").disabled=false; pintarLst(); };
   const pintarLst=()=>{ const lb=ed.querySelector(".eqLst"), q=sinTildes(ADM.eqBusca||""); lb.innerHTML="";
     for(const o of lista){ if(q&&!sinTildes(o.n).includes(q)&&!o.slug.includes(q)) continue; const pk=((ADM.eq[o.slug]||{}).pk)||[];
       const b=document.createElement("button"); b.className=(o.slug===ADM.eqSel?"on ":"")+(ADM.eqCambios.has(o.slug)?"mod":""); b.innerHTML=`<span></span>`+(pk.length&&!ADM.eqCambios.has(o.slug)?`<span class="mi">${pk.map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">`).join("")}</span>`:(!pk.length?'<span class="cnt">vacío</span>':""));
-      b.querySelector("span").textContent=o.n; b.onclick=()=>{ ADM.eqSel=o.slug; pintarLst(); pintarPanel(); }; lb.appendChild(b); } };
+      b.querySelector("span").textContent=o.n; b.onclick=()=>{ ADM.eqSel=o.slug; pintarLst(); pintarPanel(); pintarTv(); }; lb.appendChild(b); } };
   const pintarPanel=()=>{ const pn=ed.querySelector(".eqPanel"), s=ADM.eqSel; if(!s){ pn.innerHTML='<div class="vacioM">No hay participantes</div>'; return; }
-    const e=ADM.eq[s]||(ADM.eq[s]={pk:[]}), pk=e.pk;
+    const e=ADM.eq[s]||(ADM.eq[s]={pk:[]}), pk=e.pk||(e.pk=[]), pc=e.pc||(e.pc=[]);
     pn.innerHTML=`<h3></h3><div class="eqSlE"></div><p class="nota" style="margin:10px 0 0">Arrastra ⠿ para cambiar el orden · Clic en la imagen o el nombre para cambiar de Pokémon.</p>`;
     pn.querySelector("h3").textContent=nombre(s)+(e.act&&!ADM.eqCambios.has(s)?" · "+haceT(e.act):"");
     const g=pn.querySelector(".eqSlE");
     pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"; c.draggable=false; c.dataset.i=i;
       c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div></div>
         <div class="fl"><input type="number" min="1" max="100" data-k="nv" title="Nivel" placeholder="Nv."><input data-k="apodo" maxlength="24" placeholder="Apodo (opcional)"></div>
-        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="ko" class="ko ${x.ko?"on":""}">💀 Debilitado</button><button data-t="del" title="Quitar">🗑</button></div>`;
+        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="ko" class="ko ${x.ko?"on":""}">💀 Debilitado</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
       c.querySelector("b").textContent=o.n; c.querySelector('[data-k="nv"]').value=x.nv; c.querySelector('[data-k="apodo"]').value=x.apodo||"";
       c.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{ const k=inp.dataset.k; if(k==="nv"){ const v=Math.trunc(+inp.value); if(v>=1&&v<=100) x.nv=v; } else { const v=inp.value.trim(); if(v) x.apodo=v; else delete x.apodo; } marcar(s); });
       c.querySelector('[data-k="nv"]').onblur=e2=>{ e2.target.value=x.nv; };
       const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       c.querySelector("img").onclick=cambiar; c.querySelector("b").onclick=cambiar;
-      c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ const t=b.dataset.t; if(t==="del"){ pk.splice(i,1); } else { if(x[t]) delete x[t]; else x[t]=true; } marcar(s); pintarPanel(); });
+      c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ const t=b.dataset.t; if(t==="del"){ pk.splice(i,1); } else if(t==="pc"){ pc.unshift(...pk.splice(i,1)); } else { if(x[t]) delete x[t]; else x[t]=true; } marcar(s); pintarPanel(); });
       const asa=c.querySelector(".asa"); asa.onmousedown=()=>c.draggable=true; asa.ontouchstart=()=>c.draggable=true; c.onmouseup=()=>c.draggable=false;
       c.ondragstart=ev2=>{ ADM.eqArr=i; c.classList.add("arr"); ev2.dataTransfer.effectAllowed="move"; try{ ev2.dataTransfer.setData("text/plain",String(i)); }catch(_){} };
       c.ondragend=()=>{ c.draggable=false; c.classList.remove("arr"); g.querySelectorAll(".sobre").forEach(z=>z.classList.remove("sobre")); };
       c.ondragover=ev2=>{ ev2.preventDefault(); c.classList.add("sobre"); }; c.ondragleave=()=>c.classList.remove("sobre");
       c.ondrop=ev2=>{ ev2.preventDefault(); const de=ADM.eqArr; if(de==null||de===i) return; const [m]=pk.splice(de,1); pk.splice(i,0,m); ADM.eqArr=null; marcar(s); pintarPanel(); };
       g.appendChild(c); });
-    if(pk.length<6){ const v=document.createElement("div"); v.className="pkE vac"; v.textContent="➕ Agregar Pokémon"; v.onclick=()=>pkElegir("Agregar a "+nombre(s)).then(id=>{ if(id){ pk.push({id,nv:5}); marcar(s); pintarPanel(); setTimeout(()=>{ const ins=ed.querySelectorAll('.eqSlE [data-k="nv"]'); const u=ins[ins.length-1]; if(u){ u.focus(); u.select(); } },30); } }); g.appendChild(v); } };
+    if(pk.length<6){ const v=document.createElement("div"); v.className="pkE vac"; v.textContent="➕ Agregar Pokémon"; v.onclick=()=>pkElegir("Agregar a "+nombre(s)).then(id=>{ if(id){ pk.push({id,nv:5}); marcar(s); pintarPanel(); setTimeout(()=>{ const ins=ed.querySelectorAll('.eqSlE [data-k="nv"]'); const u=ins[ins.length-1]; if(u){ u.focus(); u.select(); } },30); } }); g.appendChild(v); }
+    // ---- PC: Pokémon guardados fuera del equipo ----
+    const pcb=document.createElement("div"); pcb.className="pcBox"; pcb.innerHTML=`<div class="pcCab"><b>💻 PC (${pc.length})</b><button class="btn sm" data-addpc>➕ Agregar a la PC</button></div><div class="pcG"></div>`; pn.insertBefore(pcb,pn.querySelector(".nota"));
+    const pg2=pcb.querySelector(".pcG");
+    pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk";
+      d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button><button data-a="del" title="Quitar">🗑</button></div>`;
+      d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } };
+      d.querySelector("img").onclick=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
+      d.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
+        if(a==="up"){ if(pk.length>=6){ await confirmar("El equipo ya tiene 6. Manda uno a la PC primero (botón 💻).","Ok"); return; } pk.push(...pc.splice(i,1)); }
+        else if(a==="sh"){ if(x.shiny) delete x.shiny; else x.shiny=true; } else pc.splice(i,1);
+        marcar(s); pintarPanel(); });
+      pg2.appendChild(d); });
+    if(!pc.length) pg2.innerHTML='<div style="color:var(--gris);font-size:13px">Vacía. Aquí van los Pokémon que tiene fuera de su equipo de 6.</div>';
+    pcb.querySelector("[data-addpc]").onclick=()=>pkElegir("Agregar a la PC de "+nombre(s)).then(id=>{ if(id){ pc.push({id,nv:5}); marcar(s); pintarPanel(); } }); };
   cab.querySelector("#eqLB").oninput=e=>{ ADM.eqBusca=e.target.value; pintarLst(); };
   cab.querySelector("#eqPub").onclick=async()=>{ const nuevo=!ADM.eqPub;
     if(!(await confirmar(nuevo?"¿Hacer pública la pestaña Equipos? Todos los visitantes la verán.":"¿Volver a ponerla privada? Solo la verás tú.", nuevo?"Sí, hacer pública":"Sí, privada"))) return;
     ADM.eqPub=nuevo; await eqGuardar(true); };
   cab.querySelector("#eqGuardar").onclick=()=>eqGuardar();
   cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqSucio=false; ADM.eqUsados=new Set(); admPintar(); };
-  pintarLst(); pintarPanel(); }
+  pintarLst(); pintarPanel(); pintarTv(); }
+// Junta lo enviado por la comunidad con lo que ya tiene. modo: agregar | usar | reemplazar
+function fusionarEquipo(act,nuevos,modo){ const eq=JSON.parse(JSON.stringify(act||{})), pk=eq.pk||[], pc=eq.pc||[];
+  const datos=(dst,src)=>{ dst.nv=src.nv||dst.nv; if(src.apodo) dst.apodo=src.apodo; if(src.shiny) dst.shiny=true; if(src.ko) dst.ko=true; else delete dst.ko; return dst; };
+  if(modo==="reemplazar") return {...eq,pk:nuevos.slice(0,6),pc:nuevos.slice(6)};
+  if(modo==="agregar"){ for(const n of nuevos){ const ya=pk.find(x=>x.id===n.id)||pc.find(x=>x.id===n.id); if(ya) datos(ya,n); else if(pk.length<6) pk.push(n); else pc.push(n); } return {...eq,pk,pc}; }
+  // usar: los enviados son el equipo; lo anterior que no viene pasa a la PC
+  const viejos=[...pk,...pc], nuevoPk=[], nuevoPc=[];
+  nuevos.forEach((n,i)=>{ const v=viejos.find(x=>x.id===n.id&&!x._u); const it=v? (v._u=1, datos(v,n)) : n; (i<6? nuevoPk : nuevoPc).push(it); });
+  for(const v of viejos) if(!v._u) nuevoPc.push(v); [...nuevoPk,...nuevoPc].forEach(x=>delete x._u);
+  return {...eq,pk:nuevoPk,pc:nuevoPc}; }
 async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=true; b.textContent="Guardando…"; }
-  const cambios={}; for(const s of (ADM.eqCambios||[])) cambios[s]=((ADM.eq[s]||{}).pk||[]);
+  const cambios={}; for(const s of (ADM.eqCambios||[])){ const e=ADM.eq[s]||{}; cambios[s]={pk:e.pk||[],pc:e.pc||[]}; }
   try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
     EQ=j; ADM.eq=null; ADM.eqSucio=false;
