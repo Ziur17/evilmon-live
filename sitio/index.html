@@ -572,6 +572,25 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqRec .sp{display:flex;gap:2px;flex:1;min-width:200px;flex-wrap:wrap}.eqRec .sp span{position:relative;text-align:center;font-size:10px;color:var(--gris)}.eqRec .sp img{width:44px;height:44px;image-rendering:pixelated;display:block}
 .eqRec .acc{display:flex;gap:6px}
 @media (max-width:560px){.eqEnvF{grid-template-columns:44px minmax(0,1fr) 56px auto auto}.eqEnvF .ap{grid-column:2/4}}
+.eqCard{cursor:pointer;transition:.15s}.eqCard:hover{border-color:rgba(255,200,58,.5);transform:translateY(-2px)}
+.eqVer{max-width:980px}
+.eqVerCab{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
+.eqVerCab .av img,.eqVerCab .av .ini{width:54px;height:54px;border-radius:50%;object-fit:cover}
+.eqVerCab .nm{flex:1;min-width:0}.eqVerCab .nm b{display:block;font-family:Burbank,Impact,sans-serif;font-size:30px;letter-spacing:.5px;line-height:1}.eqVerCab .nm small{color:var(--gris);font-size:12.5px}
+.eqVerCab .eqNum{font-size:26px}
+.eqVerG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 18px;overflow:auto}
+.pkG{position:relative;background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.1),rgba(255,255,255,.03) 65%);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:38px 10px 14px;text-align:center}
+.pkG img{width:150px;height:150px;image-rendering:pixelated;display:block;margin:-14px auto -10px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.pkG .nvG{z-index:2;position:absolute;top:10px;left:12px;font-family:Burbank,Impact,sans-serif;font-size:22px;color:#fff;text-shadow:var(--sombra)}
+.pkG .dx{position:absolute;top:12px;right:12px;font-size:12px;color:var(--gris);font-weight:800}
+.pkG .shG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:#ffe36b;background:rgba(255,200,58,.15);border:1px solid rgba(255,200,58,.5);border-radius:999px;padding:2px 9px}
+.pkG .koG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:#fff;background:rgba(255,45,61,.35);border-radius:999px;padding:2px 9px}
+.pkG b{display:block;font-family:Burbank,Impact,sans-serif;font-size:24px;letter-spacing:.4px;line-height:1.05}.pkG .esp{color:var(--gris);font-size:13px;font-weight:700}
+.pkG .tps{margin-top:6px}.pkG .tp{font-size:11px;padding:2px 8px}
+.pkG.ko img{filter:grayscale(1) brightness(.5)}.pkG.ko b{text-decoration:line-through;color:var(--gris)}
+.pkG.vac{display:grid;place-items:center;min-height:230px;color:rgba(255,255,255,.18);font-size:30px;border-style:dashed}
+.eqVerPie{display:flex;gap:8px;align-items:center;padding:0 18px 16px;flex-wrap:wrap}
+@media (max-width:760px){.eqVerG{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.pkG img{width:110px;height:110px}.pkG b{font-size:19px}.pkG.vac{min-height:170px}.eqVerCab .nm b{font-size:24px}}
 /* editor (admin) */
 .eqEd{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
 .eqLst{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 260px);overflow:auto;padding-right:4px}
@@ -741,6 +760,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <p class="nota">Leemos todas. ¡Gracias por ayudarnos! 💜</p>
     <div class="pi2"><span id="msgSug"></span><button class="btn prim" type="submit" id="okSug">Enviar</button></div>
   </form></div></div>
+<div class="capa" id="cEqVer"><div class="modal eqVer"><div class="eqVerCab"><span class="eqNum" id="evNum"></span><div class="av" id="evAv"></div><div class="nm"><b id="evNom"></b><small id="evAct"></small></div><button class="btn sm" id="evPrev" title="Anterior">◀</button><button class="btn sm" id="evNext" title="Siguiente">▶</button><button class="btn sm" id="xEqVer">✕</button></div>
+  <div class="eqVerG" id="evG"></div><div class="eqVerPie" id="evPie"></div></div></div>
 <div class="capa" id="cEqEnv"><div class="modal"><div class="cab"><b>📤 Envía un equipo</b><button class="btn sm" id="xEqEnv">✕</button></div>
   <form class="buzon" id="fEqEnv" autocomplete="off">
     <label>Streamer *<select name="streamer" id="eqEnvS"></select></label>
@@ -1521,12 +1542,33 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; g.innerH
     d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
     d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x) sl.appendChild(pkSlot(x)); else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
-    const be=d.querySelector("[data-env]"); if(be) be.onclick=()=>eqEnviar(p.slug);
+    const be=d.querySelector("[data-env]"); if(be) be.onclick=e2=>{ e2.stopPropagation(); eqEnviar(p.slug); };
+    d.onclick=e2=>{ if(!e2.target.closest("button,a")) eqVer(p.slug); };
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
     g.appendChild(d); }
   if(!L.length) g.innerHTML='<div class="vacio">Nada con esa búsqueda</div>'; }
 $("#eqBusca").oninput=pintarEquipos;
 const porNum=()=>[...P.participantes].sort((a,b)=>(+a.num||9999)-(+b.num||9999)||nombre(a.slug).localeCompare(nombre(b.slug)));
+// ---- ver un equipo en grande ----
+let EQVER=null;
+function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[]}, p=P.participantes.find(x=>x.slug===slug)||{slug};
+  $("#evNum").textContent=p.num?"#"+p.num:""; const av=$("#evAv"); av.innerHTML=""; av.appendChild(avatar(slug)); $("#evNom").textContent=nombre(slug);
+  $("#evAct").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
+  const G=$("#evG"); G.innerHTML="";
+  for(let i=0;i<6;i++){ const x=e.pk[i], c=document.createElement("div");
+    if(!x){ c.className="pkG vac"; c.textContent="?"; G.appendChild(c); continue; }
+    const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG"+(x.ko?" ko":"");
+    c.innerHTML=`<span class="nvG">Nv. ${x.nv}</span><span class="dx">#${o.d}</span><img alt="" src="${pkImg(x.id,x.shiny)}"><b></b>${x.apodo?'<div class="esp"></div>':""}${pkTipos(o)}${x.shiny?'<span class="shG">✨ SHINY</span> ':""}${x.ko?'<span class="koG">💀 DEBILITADO</span>':""}`;
+    c.querySelector("b").textContent=x.apodo||o.n; if(x.apodo) c.querySelector(".esp").textContent=o.n; G.appendChild(c); }
+  const pie=$("#evPie"); pie.innerHTML=""; pie.appendChild(redK(slug,"Ver su canal")); 
+  const b=document.createElement("button"); b.className="btn sm"; b.textContent=ADM.datos?"✏ Editar equipo":"📤 Enviar actualización de este equipo";
+  b.onclick=async()=>{ $("#cEqVer").classList.remove("on"); if(ADM.datos){ ADM.eqSel=slug; ADM.vista="eq"; await ir("admin"); admPintar(); } else eqEnviar(slug); }; pie.appendChild(b);
+  $("#cEqVer").classList.add("on"); ev("equipo:"+slug); }
+const eqMover=d=>{ const L=porNum(), i=L.findIndex(p=>p.slug===EQVER); if(i<0) return; eqVer(L[(i+d+L.length)%L.length].slug); };
+$("#evPrev").onclick=()=>eqMover(-1); $("#evNext").onclick=()=>eqMover(1);
+$("#xEqVer").onclick=()=>$("#cEqVer").classList.remove("on");
+$("#cEqVer").onclick=e=>{ if(e.target.id==="cEqVer") $("#cEqVer").classList.remove("on"); };
+document.addEventListener("keydown",e=>{ if(!$("#cEqVer").classList.contains("on")) return; if(e.key==="ArrowRight") eqMover(1); else if(e.key==="ArrowLeft") eqMover(-1); });
 // ---- la comunidad envía equipos ----
 let EQENV=[], EQIMG="";
 const fechaAct=iso=>{ const d=new Date(iso); if(isNaN(d)) return ""; return d.toLocaleDateString("es",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+" ("+haceT(iso)+")"; };
