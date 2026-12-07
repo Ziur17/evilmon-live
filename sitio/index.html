@@ -562,6 +562,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqEnvF img{width:48px;height:48px;image-rendering:pixelated;cursor:pointer}.eqEnvF b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .modal .buzon .eqEnvF input{padding:6px 8px;font-size:13px}
 .eqEnvF button{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;padding:5px 7px;cursor:pointer;font-size:13px}.eqEnvF button.on{border-color:var(--oro);background:rgba(255,200,58,.18)}
+.eqEnvPrev{display:flex;align-items:center;gap:10px}.eqEnvPrev img{max-height:90px;max-width:60%;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
+.eqRec .cap{width:96px;height:54px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid rgba(255,255,255,.2)}
 .eqEnvAdd{border:1px dashed rgba(255,255,255,.25);border-radius:10px;padding:10px;text-align:center;font-weight:800;color:var(--gris);cursor:pointer;background:none}.eqEnvAdd:hover{border-color:var(--oro);color:#fff}
 .eqRecib{background:rgba(255,200,58,.07);border:1px solid rgba(255,200,58,.35);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .eqRecib h4{margin:0 0 8px;font-size:15px}
@@ -743,7 +745,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <form class="buzon" id="fEqEnv" autocomplete="off">
     <label>Streamer *<select name="streamer" id="eqEnvS"></select></label>
     <div class="eqEnvL" id="eqEnvL"></div>
-    <label>Prueba (opcional)<input name="url" maxlength="300" placeholder="Enlace a un clip, captura o tuit donde se vea el equipo"></label>
+    <p class="nota" id="eqEnvAct" style="margin:-4px 0 0"></p>
+    <label>📸 Captura del stream (opcional)<input type="file" id="eqEnvImg" accept="image/*"></label>
+    <div class="eqEnvPrev" id="eqEnvPrev" style="display:none"><img alt=""><button type="button" class="btn sm" id="eqEnvImgX">✕ Quitar</button></div>
+    <label>Enlace de prueba (opcional)<input name="url" maxlength="300" placeholder="Clip, VOD o tuit donde se vea el equipo"></label>
     <div class="dos"><label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label></div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota">Lo revisamos antes de publicarlo. ¡Gracias por ayudar! 💜</p>
@@ -1514,7 +1519,7 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; g.innerH
   $("#nEqP").textContent=Object.keys(E).length||"";
   for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
     d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
-    d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado "+haceT(e.act) : "Sin equipo todavía";
+    d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x) sl.appendChild(pkSlot(x)); else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
     const be=d.querySelector("[data-env]"); if(be) be.onclick=()=>eqEnviar(p.slug);
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
@@ -1523,9 +1528,20 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; g.innerH
 $("#eqBusca").oninput=pintarEquipos;
 const porNum=()=>[...P.participantes].sort((a,b)=>(+a.num||9999)-(+b.num||9999)||nombre(a.slug).localeCompare(nombre(b.slug)));
 // ---- la comunidad envía equipos ----
-let EQENV=[];
+let EQENV=[], EQIMG="";
+const fechaAct=iso=>{ const d=new Date(iso); if(isNaN(d)) return ""; return d.toLocaleDateString("es",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+" ("+haceT(iso)+")"; };
+// Captura: se reduce en el navegador (máx. 1600 px, WebP) antes de enviarla
+$("#eqEnvImg").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const m=$("#msgEqEnv");
+  try{ const bmp=await createImageBitmap(f); const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)); const c=document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    let q=.82, url=c.toDataURL("image/webp",q); while(url.length>1900000&&q>.3){ q-=.15; url=c.toDataURL("image/webp",q); }
+    if(!url.startsWith("data:image/webp")) url=c.toDataURL("image/jpeg",.8);
+    EQIMG=url; const pv=$("#eqEnvPrev"); pv.querySelector("img").src=url; pv.style.display=""; m.textContent=""; }
+  catch(_){ EQIMG=""; m.style.color="var(--rojo)"; m.textContent="No se pudo leer la imagen"; } };
+$("#eqEnvImgX").onclick=()=>{ EQIMG=""; $("#eqEnvImg").value=""; $("#eqEnvPrev").style.display="none"; };
 async function eqEnviar(slug){ await pkCargar(); const sel=$("#eqEnvS"); sel.innerHTML='<option value="">— Elige el streamer —</option>'+porNum().map(p=>`<option value="${p.slug}">${p.num?"#"+p.num+" ":""}${esc(nombre(p.slug))}</option>`).join("");
-  const cargar=s=>{ EQENV=JSON.parse(JSON.stringify(((EQ&&EQ.equipos||{})[s]||{}).pk||[])); eqEnvPintar(); };
+  const cargar=s=>{ const e=((EQ&&EQ.equipos||{})[s]||{}); EQENV=JSON.parse(JSON.stringify(e.pk||[])); eqEnvPintar();
+    $("#eqEnvAct").textContent= !s? "" : e.act? "Última actualización de este equipo: "+fechaAct(e.act) : "Este streamer todavía no tiene equipo."; };
+  EQIMG=""; $("#eqEnvImg").value=""; $("#eqEnvPrev").style.display="none";
   sel.value=slug||""; sel.onchange=()=>cargar(sel.value); cargar(sel.value); $("#msgEqEnv").textContent=""; $("#cEqEnv").classList.add("on"); }
 function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML="";
   EQENV.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"); f.className="eqEnvF";
@@ -1543,16 +1559,17 @@ $("#cEqEnv").onclick=e=>{ if(e.target.id==="cEqEnv") $("#cEqEnv").classList.remo
 $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEqEnv"), b=$("#okEqEnv"); const d=Object.fromEntries(new FormData(f)); d.tipo="equipo";
   const err=t=>{ m.style.color="var(--rojo)"; m.textContent=t; };
   if(!d.streamer) return err("Elige el streamer"); if(!EQENV.length) return err("Agrega al menos un Pokémon"); if(EQENV.some(x=>!(x.nv>=1))) return err("Pon el nivel de cada Pokémon");
-  d.pk=EQENV; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
+  d.pk=EQENV; if(EQIMG) d.imagen=EQIMG; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; } else err(j.error||"No se pudo enviar"); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; };
 function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const box=document.createElement("div"); box.className="eqRecib";
   box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
   for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; const usado=(ADM.eqUsados||new Set()).has(it.id);
-    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map(x=>`<span title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div><div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}<button class="btn sm bOk" data-u ${usado?"disabled":""}>${usado?"✔ En el editor":"✔ Usar"}</button><button class="btn sm bDel" data-b>🗑</button></div>`;
+    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map(x=>`<span title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div>${it.img?`<img class="cap" alt="Captura" title="Ver captura" src="${esc(it.img)}">`:""}<div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}<button class="btn sm bOk" data-u ${usado?"disabled":""}>${usado?"✔ En el editor":"✔ Usar"}</button><button class="btn sm bDel" data-b>🗑</button></div>`;
     r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · "):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
     const a=r.querySelector("a"); if(a) a.href=it.url;
+    const cp=r.querySelector(".cap"); if(cp) cp.onclick=()=>verImagen(it.img);
     r.querySelector("[data-u]").onclick=()=>usar(it);
     r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
     box.appendChild(r); }

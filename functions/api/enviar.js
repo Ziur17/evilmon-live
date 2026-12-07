@@ -28,6 +28,15 @@ export async function onRequestPost({ request, env }) {
     }).filter(Boolean).slice(0, 6);
     if (!c.pk.length) return resp({ ok: false, error: "Agrega al menos un Pokémon" }, 400);
     c.titulo = ""; c.red = ""; c.propio = false;
+    // Captura opcional del stream (se guarda aparte y se borra al borrar el envío)
+    const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (m) {
+      const bin = Uint8Array.from(atob(m[2]), ch => ch.charCodeAt(0));
+      if (bin.length > 1500000) return resp({ ok: false, error: "La captura pesa mucho" }, 400);
+      const k = "eqp-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } });
+      c.img = "/api/carta/" + k;
+    }
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
 

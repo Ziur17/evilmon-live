@@ -177,7 +177,10 @@ export async function onRequest({ request, env }) {
   const edit = {};
   for (const k of Object.keys(LIM)) if (datos[k] !== undefined) edit[k] = String(datos[k]).trim().slice(0, LIM[k]);
 
-  if (accion === "borrar") { await env.BUZON.delete(id); return resp({ ok: true }); }
+  if (accion === "borrar") {
+    const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
+    await env.BUZON.delete(id); return resp({ ok: true });
+  }
   if (accion === "hecha" && id.startsWith("sug:")) {
     const n = { ...actual, hecha: !actual.hecha }; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); return resp({ ok: true });
   }
