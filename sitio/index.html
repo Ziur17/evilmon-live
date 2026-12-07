@@ -1029,7 +1029,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
     arr.forEach((o,i)=>{ const t=document.createElement("div"); t.className="momTarj"; t.draggable=true; t._o=o;
       const id=ytId(o.url), T=((V.youtube||{}).titulos||{})[id]||{};
       if(ADM.sel.has(o)) t.classList.add("sel");
-      t.innerHTML=`<div class="tMini">${miniDe(o)}<label class="chkSel" title="Seleccionar"><input type="checkbox" ${ADM.sel.has(o)?"checked":""}></label><span class="pos">${i+1}</span><span class="asa" title="Arrastrar">⠿</span></div>
+      t.innerHTML=`<div class="tMini">${miniDe(o)}<label class="chkSel" title="Seleccionar"><input type="checkbox" ${ADM.sel.has(o)?"checked":""}></label><span class="pos" title="Orden de publicación">${arr.length-i}</span><span class="asa" title="Arrastrar">⠿</span></div>
         <div class="tCampos"><input data-k="titulo" value="${esc(o.titulo||"")}" placeholder="${esc(T.titulo||"Título del clip")}">
         <label class="chkProp"><input type="checkbox" data-kb="propietario" ${o.propietario!==false?"checked":""}> Mostrar propietario</label>
         <input data-k="propNombre" class="propN" value="${esc(o.propNombre||"")}" placeholder="${esc((T.autor||o.autor||"Nombre del canal")+" (detectado)")}" ${o.propietario===false?'style="display:none"':""}>
