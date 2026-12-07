@@ -125,7 +125,7 @@ export async function onRequest({ request, env }) {
     const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre", "formato", "mini"];
     const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {
       const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = (k === "prueba" || k === "propietario") ? !!o[k] : String(o[k]).slice(0, 300); return n; });
-    const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000) };
+    const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000), ver: 3 };
     await env.BUZON.put("momentos", JSON.stringify(m));
     return resp({ ok: true });
   }
