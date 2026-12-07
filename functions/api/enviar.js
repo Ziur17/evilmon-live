@@ -73,5 +73,13 @@ export async function onRequestPost({ request, env }) {
   const meta = { ...item }; if (meta.pk) { meta.n = meta.pk.length; delete meta.pk; }
   await env.BUZON.put(id, JSON.stringify(item), { metadata: meta });
   await caches.default.put(clave, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
+  // Estadística: se cuenta aquí (en el servidor) cada envío que llegó bien, se publique o no.
+  if (env.STATS) {
+    try {
+      const dia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); // hora de Ecuador
+      const claves = ["buzon:" + tipo]; if (c.streamer && tipo !== "sugerencia") claves.push((tipo === "equipo" ? "eqenv:" : "clipenv:") + c.streamer);
+      await env.STATS.batch(claves.map(k => env.STATS.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, ?2, 1) ON CONFLICT (dia, clave) DO UPDATE SET n = n + 1").bind(dia, k)));
+    } catch (e) {}
+  }
   return resp({ ok: true });
 }

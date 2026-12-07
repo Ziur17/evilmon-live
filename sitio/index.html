@@ -1296,7 +1296,7 @@ $("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSu
   if(String(d.usuario||"").trim()&&!d.red){ m.style.color="var(--rojo)"; m.textContent="Elige de qué red es tu usuario"; f.red.focus(); return; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; ev("buzon:sugerencia"); f.reset(); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
@@ -1306,7 +1306,7 @@ $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
   if(d.tipo!=="sugerencia"&&d.streamer){ const sl=slugDe(d.streamer); if(sl===null){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer de la lista"; f.streamer.focus(); return; } d.streamer=sl; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; ev("buzon:"+(d.tipo||"momento")); f.reset(); f.onchange(); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); f.onchange(); }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
@@ -1602,14 +1602,16 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
   const dias=Object.keys(porDia).sort();
   wrap.insertAdjacentHTML("beforeend",`
     <div class="estKs">${tarjeta(st.conectados,"🟢 Conectados ahora","var(--kick)")}${tarjeta(tot.vista,"👁 Visitas")}${tarjeta(tot.unico,"👤 Visitantes por día (suma)")}${tarjeta(tot.nuevo,"✨ Visitantes nuevos")}${tarjeta(pico,"🔥 Pico a la vez","var(--oro)")}
-      ${tarjeta(tot.kick_total,"🟩 Enviados a Kick","var(--kick)")}${tarjeta(tot.reproducciones,"▶ Clips reproducidos")}${tarjeta(tot.original,"↗ Abiertos en su red")}${tarjeta((tot["buzon:momento"]||0),"📬 Clips enviados")}${tarjeta((tot["buzon:sugerencia"]||0),"💡 Sugerencias enviadas")}
-      ${tarjeta([...(M.eufonia||[]),...(M.otros||[])].length,"⭐ Momentos publicados")}${tarjeta(d.sug.length,"💡 Sugerencias en el panel")}${tarjeta(d.pend.length,"📥 Pendientes")}${tarjeta(tot["avisos:anuncios"],"🔔 Activaron avisos")}</div>
+      ${tarjeta(tot.kick_total,"🟩 Enviados a Kick","var(--kick)")}${tarjeta(tot.reproducciones,"▶ Clips reproducidos")}${tarjeta(tot.original,"↗ Abiertos en su red")}${tarjeta((tot["buzon:momento"]||0),"📬 Clips enviados")}${tarjeta((tot["buzon:sugerencia"]||0),"💡 Sugerencias enviadas")}${tarjeta((tot["buzon:equipo"]||0),"🛡️ Equipos enviados")}
+      ${tarjeta([...(M.eufonia||[]),...(M.otros||[])].length,"⭐ Momentos publicados")}${tarjeta(d.sug.length,"💡 Sugerencias en el panel")}${tarjeta(d.pend.length,"📥 Pendientes")}${tarjeta((d.eqp||[]).length,"🛡️ Equipos por revisar")}${tarjeta(tot["avisos:anuncios"],"🔔 Activaron avisos")}</div>
     <div class="estDias"><h4>📅 Por día</h4><div class="estF estCab"><span>Día</span><b>Visitas</b><b>Únicos</b><b>Pico</b><b>A Kick</b><b>Clips</b><span style="flex:0 0 26px"></span></div>${dias.length? dias.slice().reverse().map(x=>{ const v=porDia[x]; return `<div class="estF"><span>${x}</span><b>${num(v.vista||0)}</b><b>${num(v.unico||0)}</b><b>${num(v.pico||0)}</b><b>${num(v.kick_total||0)}</b><b>${num(v.reproducciones||0)}</b><button class="estX" title="Borrar todo este día" data-dia="${x}">🗑</button></div>`; }).join("") : '<div class="estF"><span style="color:var(--gris)">Sin datos aún</span></div>'}</div>
     <div class="estGrid">
       ${tabla("🟩 Streamers más visitados (clics a su Kick)",grupo("kick:").filter(([k])=>k),nm,15,"kick:")}
       ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>{ if(!/^(yt|tt|x|ig|web):/.test(k)) return `<span style="color:var(--gris)">${esc(k)} (reparando…)</span>`; const o=clipPorId[k], url=o? o.url : urlDeId(k), tit=o? tituloClip(o) : k;
         return `<a href="${esc(url)}" target="_blank" rel="noopener" title="${esc(url)}">${esc(tit.length>52?tit.slice(0,52)+"…":tit)}</a> <small style="color:var(--gris)">${esc(({yt:"YouTube",tt:"TikTok",x:"Twitter",ig:"Instagram",web:"Web"})[k.split(":")[0]]||"")}</small>`; },15,"clip:")}
       ${tabla("⭐ Momentos por streamer",Object.entries(momStreamer).sort((a,b)=>b[1]-a[1]),nm)}
+      ${tabla("🛡️ Equipos enviados por streamer",grupo("eqenv:"),nm,15,"eqenv:")}
+      ${tabla("📬 Clips enviados por streamer",grupo("clipenv:"),nm,15,"clipenv:")}
       ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm,15,"carta:")}
       ${tabla("🌐 De dónde llegan",grupo("origen:"),null,15,"origen:")}
       ${tabla("🏷 Etiquetas exactas (?ref=)",grupo("ref:"),null,15,"ref:")}
@@ -1842,7 +1844,7 @@ $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msg
   if(!d.streamer) return err("Elige el streamer"); if(String(d.usuario||"").trim()&&!d.red) return err("Elige de qué red es tu usuario"); if(!EQENV.length) return err("Agrega al menos un Pokémon"); if(EQENV.some(x=>!(x.nv>=1))) return err("Pon el nivel de cada Pokémon");
   d.pk=EQENV; if(EQIMG) d.imagen=EQIMG; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; ev("buzon:equipo"); f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; tsReset(f); };
 function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const box=document.createElement("div"); box.className="eqRecib";
   box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4><div style="font-size:12px;color:var(--gris);margin:-4px 0 6px">➕ Agregar: suma a los que tiene · ✔ Usar como equipo: pasan a ser su equipo y los anteriores van a la PC · ♻ Reemplazar todo: borra equipo y PC</div>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
