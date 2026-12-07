@@ -1232,12 +1232,12 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
       ${tabla("▶ Clips más reproducidos",grupo("clip:"),k=>`<a href="https://${esc(k)}" target="_blank" rel="noopener">${esc(k.length>48?k.slice(0,48)+"…":k)}</a>`,15,"clip:")}
       ${tabla("⭐ Momentos por streamer",Object.entries(momStreamer).sort((a,b)=>b[1]-a[1]),nm)}
       ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm,15,"carta:")}
-      ${tabla("🌐 De dónde llegan",grupo("origen:"),15,"origen:")}
+      ${tabla("🌐 De dónde llegan",grupo("origen:"),null,15,"origen:")}
       ${tabla("🌎 Países",grupo("pais:"),k=>{ try{ return esc(new Intl.DisplayNames(["es"],{type:"region"}).of(k.toUpperCase())); }catch(e){ return esc(k); } },15,"pais:")}
       ${tabla("📱 Dispositivo",grupo("disp:"),k=>k==="movil"?"Teléfono":"Computadora",15,"disp:")}
-      ${tabla("🗂 Pestañas abiertas",grupo("pestana:"),15,"pestana:")}
-      ${tabla("🔗 Clics a redes",grupo("red:"),15,"red:")}
-      ${tabla("🖱 Botones",grupo("boton:"),15,"boton:")}
+      ${tabla("🗂 Pestañas abiertas",grupo("pestana:"),null,15,"pestana:")}
+      ${tabla("🔗 Clics a redes",grupo("red:"),null,15,"red:")}
+      ${tabla("🖱 Botones",grupo("boton:"),null,15,"boton:")}
     </div>
     <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button class="btn sm prim" id="estCopiar">📋 Copiar resumen para publicar</button><button class="btn sm" id="estJson">⬇ Descargar todo (JSON)</button>${st.activo?'<button class="btn sm bDel" id="estReset">🗑 Reiniciar todas las estadísticas</button>':""}</div>`);
   const borrar=async(datos,txt)=>{ if(!(await confirmar(txt+" No se puede deshacer.","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrarEstadistica",datos}); await admCargar(true); }catch(e){ alertaAdm("No se pudo borrar: "+e.message); } };
