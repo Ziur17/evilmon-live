@@ -1089,7 +1089,7 @@ function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let t
   else if(tipo==="instagram"||/instagram\.com/.test(u)){ tipo="instagram"; const m=u.match(/\/(?:p|reel|reels)\/([\w-]+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
   else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(u)) tipo="x";
   if(o.formato==="vertical") vertical=true; else if(o.formato==="horizontal") vertical=false;
-  const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=o.mini||ti.mini||"";
+  const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=o.mini||ti.mini||""; if(tipo==="youtube"&&/ytimg\.com/.test(mini)) mini=""; // en YouTube se usa la miniatura real (vertical en shorts) en vez del fotograma que da oEmbed
   if(tipo==="x"){ const m=u.match(/status(?:es)?\/(\d+)/); id=m&&m[1]; if(!id) tipo="otro"; }
   const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter"}[tipo]||"Ver clip";
   const prop=propietarioDe(o,tipo,ti), env=o.enviadoPor? `<span class="ired">${ICO_RED[o.red]||""}</span>Enviado por ${esc(o.enviadoPor)}` : "";
