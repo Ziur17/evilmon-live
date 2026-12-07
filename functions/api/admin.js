@@ -7,7 +7,7 @@ import { leerEstadisticas } from "./evento.js";
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
-async function autorizado(request, env) {
+export async function autorizado(request, env) {
   const dada = request.headers.get("X-Clave") || "";
   if (!env.ADMIN_CLAVE || !dada) return false;
   const a = new TextEncoder().encode(dada), b = new TextEncoder().encode(env.ADMIN_CLAVE);
@@ -62,6 +62,9 @@ export async function onRequest({ request, env }) {
       const m = await cargarMomentos(env, request.url); let cambio = false;
       for (const k of ["eufonia", "otros"]) for (const o of (m[k] || [])) { const r = ren.find(x => String(o.streamer || "").toLowerCase() === x.de); if (r) { o.streamer = r.a; cambio = true; } }
       if (cambio) { m.ver = 3; await env.BUZON.put("momentos", JSON.stringify(m)); }
+      // Equipos Pokémon: pasan al usuario nuevo
+      const eq = await env.BUZON.get("equipos", "json");
+      if (eq && eq.equipos) { let c2 = false; for (const r of ren) if (eq.equipos[r.de]) { eq.equipos[r.a] = eq.equipos[r.de]; delete eq.equipos[r.de]; c2 = true; } if (c2) await env.BUZON.put("equipos", JSON.stringify(eq)); }
     }
     return resp({ ok: true });
   }

@@ -1,6 +1,6 @@
 import { cargarParticipantes } from "../../lib/participantes.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
-const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400 };
+const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -19,6 +19,7 @@ export async function onRequestPost({ request, env }) {
     if (c.propio && !c.nombre) return resp({ ok: false, error: "Pon tu nombre o usuario para darte créditos" }, 400);
     if (!c.propio) { c.nombre = ""; c.usuario = ""; c.red = ""; c.comentario = ""; }
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
+  if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
 
   if (c.usuario && !c.usuario.startsWith("@") && c.red !== "YouTube" && c.red !== "Otra") c.usuario = "@" + c.usuario.replace(/^@+/, "");
   if (c.streamer) {

@@ -257,6 +257,14 @@ nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,
 .bIco:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
 #bAnuncios{margin-left:auto}
 .bIco .nuevo{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--rojo);border:2px solid #0c0618;animation:parpa 1.2s infinite}
+.bSug{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px 0 11px;border-radius:999px;background:rgba(255,200,58,.12);border:1px solid rgba(255,200,58,.55);color:#fff;font-weight:800;font-size:14px;white-space:nowrap;transition:.15s;cursor:pointer}
+.bSug:hover{background:rgba(255,200,58,.24);transform:translateY(-2px)}.bSug .ic{font-size:19px}
+.bSug+#bAnuncios{margin-left:6px}
+.ctaSug{display:inline-flex;align-items:center;gap:8px;margin:12px auto 0;padding:7px 16px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,200,58,.45);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.ctaSug b{color:var(--oro)}.ctaSug:hover{background:rgba(255,200,58,.18);transform:translateY(-2px)}
+.sugCat{display:flex;gap:8px}.modal .sugCat label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.15);cursor:pointer;font-size:13px}
+.sugCat label:has(input:checked){border-color:var(--oro);background:rgba(255,200,58,.15)}.modal .sugCat input{display:none}
+.admItem .catS{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,200,58,.16);color:var(--oro);margin-right:6px}
 .irKick{margin-left:6px;display:inline-flex;align-items:center;gap:8px;background:var(--kick);color:#0b0b0b;font-weight:900;font-size:14px;padding:7px 16px 7px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 0 rgba(83,252,24,.5);transition:.15s}
 .irKick:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(83,252,24,.45)}
 .irKick img{width:24px;height:24px;border-radius:50%;background:#0b0b0b}
@@ -447,6 +455,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .tab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px!important;font-size:11.5px;line-height:1.15;min-width:0;white-space:nowrap}
   .tab .n{display:none}.icM,.lgM{display:inline}.lgD{display:none}
   .tab .icM{font-size:16px}
+  .bSug{width:40px;height:40px;padding:0;justify-content:center;border-radius:12px}.bSug .tx{display:none}
+  .ctaSug{font-size:12.5px;padding:7px 12px;margin-top:10px}
   .hero{min-height:auto;padding:14px 8px 18px}
   .hero .logo{width:min(320px,82%);margin-bottom:10px}
   .hero .lema{font-size:16px;padding:6px 16px;border-radius:16px}
@@ -526,6 +536,51 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .ctaMom b{font-size:19px;white-space:nowrap}
   .fecha{margin-top:4px}
 }
+/* ===== Equipos Pokémon ===== */
+.eqAviso{display:inline-flex;gap:8px;align-items:center;margin:0 auto 10px;padding:6px 14px;border-radius:999px;background:rgba(255,200,58,.14);border:1px solid rgba(255,200,58,.5);color:var(--oro);font-weight:800;font-size:13px}
+.eqTop{text-align:center}
+.eqGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
+.eqCard{min-width:0;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.eqCard.sinEq{opacity:.55}
+.eqCab{display:flex;align-items:center;gap:10px;min-width:0}.eqCab .av{width:38px;height:38px;flex:0 0 38px}.eqCab .av img,.eqCab .av .ini{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.eqCab .nm{flex:1;min-width:0}.eqCab .nm b{display:block;font-family:Burbank,Impact,sans-serif;font-size:21px;letter-spacing:.4px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqCab .nm small{color:var(--gris);font-size:11.5px}
+.eqSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.pkS{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px 4px 6px;text-align:center;min-width:0}
+.pkS img{width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto -4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.pkS .pn{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkS .pe{font-size:10.5px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkS .nv{position:absolute;top:4px;left:5px;font-size:10.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 5px}
+.pkS .sh{position:absolute;top:3px;right:5px;font-size:13px}
+.pkS.ko img{filter:grayscale(1) brightness(.55)}.pkS.ko .pn{text-decoration:line-through;color:var(--gris)}.pkS.ko::after{content:"✖";position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:rgba(255,45,61,.75);pointer-events:none;padding-bottom:22px}
+.pkS.vac{display:grid;place-items:center;min-height:104px;color:rgba(255,255,255,.2);font-size:22px}
+.tps{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:3px}.tp{font-size:9px;font-weight:800;text-transform:uppercase;padding:1px 5px;border-radius:5px;color:#fff;letter-spacing:.3px}
+.tp.normal{background:#9a9a7a}.tp.lucha{background:#c03028}.tp.volador{background:#8f7fe8}.tp.veneno{background:#a040a0}.tp.tierra{background:#d0a850}.tp.roca{background:#b8a038}.tp.bicho{background:#98a820}.tp.fantasma{background:#705898}.tp.acero{background:#9898b8}.tp.fuego{background:#f08030}.tp.agua{background:#5890f0}.tp.planta{background:#68b840}.tp.electrico{background:#e8c020;color:#222}.tp.psiquico{background:#f85888}.tp.hielo{background:#78c8c8;color:#123}.tp.dragon{background:#7038f8}.tp.siniestro{background:#705848}.tp.hada{background:#ee99ac;color:#311}
+/* editor (admin) */
+.eqEd{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+.eqLst{display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 260px);overflow:auto;padding-right:4px}
+.eqLst button{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid transparent;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer}
+.eqLst button:hover{background:rgba(255,255,255,.1)}.eqLst button.on{border-color:var(--oro);background:rgba(255,200,58,.12)}.eqLst button.mod::after{content:"●";color:var(--oro);margin-left:auto}
+.eqLst .mi{display:flex;gap:0;margin-left:auto}.eqLst .mi img{width:22px;height:22px;image-rendering:pixelated}
+.eqLst .cnt{margin-left:auto;font-size:11px;color:var(--gris)}
+.eqPanel{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px}
+.eqPanel h3{margin:0 0 10px;font-family:Burbank,Impact,sans-serif;font-size:26px;letter-spacing:.5px;font-weight:400}
+.eqSlE{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pkE{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.pkE.arr{opacity:.4}.pkE.sobre{border-color:var(--oro)}
+.pkE .top{display:flex;align-items:center;gap:6px}.pkE .top img{width:64px;height:64px;image-rendering:pixelated;cursor:pointer;flex:0 0 64px}
+.pkE .top .q{min-width:0;flex:1}.pkE .top .q b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.pkE .top .q b:hover{color:var(--oro)}
+.pkE .asa{cursor:grab;color:var(--gris);font-size:16px;align-self:flex-start}
+.pkE .fl{display:grid;grid-template-columns:62px 1fr;gap:6px}
+.pkE input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;color:#fff;font:inherit;font-size:13px;outline:0}.pkE input:focus{border-color:var(--oro)}
+.pkE .tg{display:flex;gap:5px}.pkE .tg button{flex:1;padding:5px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.3);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.pkE .tg button.on{border-color:var(--oro);background:rgba(255,200,58,.18)}.pkE .tg button.ko.on{border-color:var(--rojo);background:rgba(255,45,61,.2)}
+.pkE.vac{display:grid;place-items:center;min-height:150px;border-style:dashed;cursor:pointer;color:var(--gris);font-weight:800}.pkE.vac:hover{border-color:var(--oro);color:#fff}
+.pkBus{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.pkBus input{background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:11px 14px;color:#fff;font:inherit;font-size:16px;outline:0}.pkBus input:focus{border-color:var(--oro)}
+.pkRes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;overflow:auto;max-height:min(60vh,520px)}
+.pkRes button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px;color:#fff;cursor:pointer;text-align:center}.pkRes button:hover,.pkRes button.sel{border-color:var(--oro);background:rgba(255,200,58,.14)}
+.pkRes img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto}.pkRes b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkRes small{color:var(--gris);font-size:10px}
+@media (max-width:900px){.eqEd{grid-template-columns:1fr}.eqLst{max-height:none;flex-direction:row;overflow-x:auto;padding-bottom:6px}.eqLst button{flex:0 0 auto}.eqLst .mi{display:none}.eqSlE{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.eqGrid{grid-template-columns:minmax(0,1fr)}.eqCard{padding:10px}.eqSlots{gap:5px}.pkS img{width:60px;height:60px}}
 </style>
 </head>
 <body class="inicio">
@@ -537,9 +592,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab" data-p="participantes"><span class="icM">👥</span>Participantes<span class="n" id="nPart"></span></button>
     <button class="tab" data-p="vivo"><span class="icM">🔴</span><span class="lgD">🔴 </span>En vivo<span class="n" id="nVivo"></span></button>
     <button class="tab" data-p="momentos"><span class="icM">⭐</span><span class="lgD">⭐ Mejores momentos</span><span class="lgM">Momentos</span></button>
+    <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none">🔒 Admin<span class="n" id="nAdm"></span></button>
   </div>
-  <button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
+  <button class="bSug" id="bSug" title="Envía tu sugerencia para mejorar la página"><span class="ic">💡</span><span class="tx">Sugerencias</span></button><button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
 </nav>
 <main>
   <section class="pag on" id="inicio">
@@ -552,6 +608,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
         <div class="stat" data-ir="vivo"><b id="sVis">–</b><span>Espectadores</span></div>
       </div>
       <a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b>Ver mejores momentos</b><small>Los clips más épicos de la serie, día a día</small></span><span class="fl">→</span></a>
+      <a class="ctaSug" id="ctaSug">💡 <span class="lgD">¿Ideas para mejorar la página?</span> <b>Envíanos tu sugerencia</b></a>
       <div class="tira" id="tira" style="display:none"><div class="cab"><b>En vivo ahora</b><a data-ir="vivo">Ver todos →</a></div><div class="tiraG" id="tiraG"></div></div>
       <div class="bajar">⌄</div>
     </div>
@@ -609,12 +666,21 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     </div>
   </section>
 
+  <section class="pag" id="equipos">
+    <div class="bloque">
+      <h2>Equipos</h2>
+      <div class="eqTop"><div class="eqAviso" id="eqAviso" style="display:none">🔒 Privado: solo tú lo ves</div></div>
+      <div class="barra"><input id="eqBusca" placeholder="🔍 Buscar participante o Pokémon…" autocomplete="off"></div>
+      <div class="eqGrid" id="eqGrid"></div>
+    </div>
+  </section>
+
   <section class="pag" id="admin">
     <div class="bloque">
       <h2>Panel privado</h2>
       <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
       <div id="admZona" style="display:none">
-        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="eq">⚔️ Equipos <b id="nEq">0</b></button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
         <div id="admLista" class="admLista"></div>
       </div>
     </div>
@@ -629,9 +695,9 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   </section>
 </main>
 <div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="buscaBar"><input id="qTodos" placeholder="🔍 Buscar por título, streamer, usuario que lo envió, etc." autocomplete="off"><select id="sTodos" title="Filtrar por streamer"><option value="">👤 Todos los streamers</option></select><select id="oTodos"><option value="nuevo">Más nuevos primero</option><option value="viejo">Más antiguos primero</option></select><label class="fechaF">Desde<input type="date" id="dDesde"></label><label class="fechaF">Hasta<input type="date" id="dHasta"></label><button class="btn sm" id="limpiarF">Limpiar</button></div><div class="todosC" id="gTodos"></div></div></div>
-<div class="capa" id="cEnviar"><div class="modal"><div class="cab"><b>📬 Buzón de la comunidad</b><button class="btn sm" id="xEnviar">✕</button></div>
+<div class="capa" id="cEnviar"><div class="modal"><div class="cab"><b>📬 Envía tu mejor momento</b><button class="btn sm" id="xEnviar">✕</button></div>
   <form class="buzon" id="fEnviar" autocomplete="off">
-    <div class="tipoB"><label><input type="radio" name="tipo" value="momento" checked> 🎬 Mejor momento</label><label><input type="radio" name="tipo" value="sugerencia"> 💡 Sugerencia</label></div>
+    <input type="hidden" name="tipo" value="momento">
     <div class="soloM"><label>Enlace del clip *<input name="url" type="url" maxlength="300" placeholder="TikTok, YouTube, Shorts, Instagram, Twitter, Kick…"></label>
     <label>Título del clip<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
     <label>Streamer del clip *<input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe para buscar en la lista"><datalist id="listaStreamers"></datalist></label>
@@ -646,6 +712,18 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <p class="nota" id="notaB">El clip será revisado antes de ser público.</p>
     <div class="pi2"><span id="msgEnviar"></span><button class="btn prim" type="submit" id="okEnviar">Enviar</button></div>
   </form></div></div>
+<div class="capa" id="cSug"><div class="modal"><div class="cab"><b>💡 Ayúdanos a mejorar la página</b><button class="btn sm" id="xSug">✕</button></div>
+  <form class="buzon" id="fSug" autocomplete="off">
+    <div class="sugCat"><label><input type="radio" name="cat" value="idea" checked>💡 Idea</label><label><input type="radio" name="cat" value="error">🐞 Algo falla</label><label><input type="radio" name="cat" value="otro">💬 Otro</label></div>
+    <label>Tu sugerencia *<textarea name="comentario" maxlength="400" rows="4" placeholder="¿Qué agregarías, cambiarías o arreglarías?"></textarea></label>
+    <div class="dos"><label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label>
+    <label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label></div>
+    <input name="web" class="trampa" tabindex="-1" autocomplete="off">
+    <p class="nota">Leemos todas. ¡Gracias por ayudarnos! 💜</p>
+    <div class="pi2"><span id="msgSug"></span><button class="btn prim" type="submit" id="okSug">Enviar</button></div>
+  </form></div></div>
+<div class="capa" id="cPk" style="z-index:76"><div class="modal ancho" style="max-width:760px"><div class="cab"><b id="pkTit">Elegir Pokémon</b><button class="btn sm" id="xPk">✕</button></div>
+  <div class="pkBus"><input id="pkQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><div class="pkRes" id="pkRes"></div></div></div></div>
 <div class="capa" id="cMasivo" style="z-index:75"><div class="modal"><div class="cab"><b id="mvTit">Editar varios</b></div>
   <div class="buzon">
     <label id="mvStreamerFila">Streamer<select id="mvStreamer"></select></label>
@@ -724,18 +802,19 @@ addEventListener("popstate",async e=>{
   const p=(e.state&&e.state.pag)||location.hash.slice(1)||"inicio", actual=pagActual(); if(p===actual) return;
   if(actual==="admin"&&admSucio()){ history.pushState({pag:"admin"},"","#admin"); if(await admSalirOk()){ navIgnorar++; history.back(); irYa(p); } return; }
   irYa(p); });
-function admSucio(){ return !!(ADM.sucio||ADM.parSucio||ADM.anuSucio); }
+function admSucio(){ return !!(ADM.sucio||ADM.parSucio||ADM.anuSucio||ADM.eqSucio); }
 // Si hay cambios sin guardar en el panel: Guardar / Descartar / Cancelar. Devuelve true si se puede seguir.
 function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
   return new Promise(ok=>{ let c=$("#cSinGuardar"); if(!c){ c=document.createElement("div"); c.className="capa"; c.id="cSinGuardar"; document.body.appendChild(c); }
-    c.innerHTML=`<div class="modal" style="max-width:440px"><div style="padding:22px;text-align:center"><div style="font-size:34px">💾</div><b style="font-size:19px;display:block;margin:6px 0">Tienes cambios sin guardar</b><p style="color:var(--gris);margin:0 0 18px">${ADM.anuSucio?"En 📣 Anuncios":ADM.parSucio?"En 👥 Participantes":"En 🗂 Momentos"}. ¿Qué hago con ellos?</p>
+    c.innerHTML=`<div class="modal" style="max-width:440px"><div style="padding:22px;text-align:center"><div style="font-size:34px">💾</div><b style="font-size:19px;display:block;margin:6px 0">Tienes cambios sin guardar</b><p style="color:var(--gris);margin:0 0 18px">${ADM.eqSucio?"En ⚔️ Equipos":ADM.anuSucio?"En 📣 Anuncios":ADM.parSucio?"En 👥 Participantes":"En 🗂 Momentos"}. ¿Qué hago con ellos?</p>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-r="no">Cancelar</button><button class="btn sm bDel" data-r="desc">↩ Descartar</button><button class="btn sm bOk" data-r="ok">💾 Guardar</button></div><div data-msg style="color:var(--rojo);font-size:13px;margin-top:10px"></div></div></div>`;
     const fin=v=>{ c.classList.remove("on"); ok(v); };
     c.querySelector('[data-r="no"]').onclick=()=>fin(false); c.onclick=e=>{ if(e.target===c) fin(false); };
-    c.querySelector('[data-r="desc"]').onclick=()=>{ ADM.sucio=false; ADM.edit=null; ADM.parSucio=false; ADM.par=null; ADM.anuSucio=false; ADM.anu=null; if(ADM.datos) admPintar(); fin(true); };
+    c.querySelector('[data-r="desc"]').onclick=()=>{ ADM.sucio=false; ADM.edit=null; ADM.parSucio=false; ADM.par=null; ADM.anuSucio=false; ADM.anu=null; ADM.eqSucio=false; ADM.eq=null; if(ADM.datos) admPintar(); fin(true); };
     c.querySelector('[data-r="ok"]').onclick=async e=>{ e.target.disabled=true; e.target.textContent="Guardando…";
       if(ADM.parSucio){ ADM.vista="par"; admPintar(); await $("#parGuardar").onclick(); }
       if(ADM.anuSucio){ ADM.vista="anu"; admPintar(); await $("#anuGuardar").onclick(); }
+      if(ADM.eqSucio){ ADM.vista="eq"; admPintar(); await eqGuardar(); }
       if(ADM.sucio){ ADM.vista="mom"; admPintar(); const g=$("#admGuardar"); await g.onclick({target:g}); }
       if(admSucio()){ e.target.disabled=false; e.target.textContent="💾 Guardar"; c.querySelector("[data-msg]").textContent="No se pudo guardar. Revisa el error e inténtalo otra vez."; return; } fin(true); };
     c.classList.add("on"); }); }
@@ -933,9 +1012,21 @@ $("#bEnviar").onclick=()=>{ const dl=$("#listaStreamers"); if(!dl.options.length
   $("#msgEnviar").textContent=""; $("#cEnviar").classList.add("on"); };
 $("#xEnviar").onclick=()=>$("#cEnviar").classList.remove("on");
 $("#cEnviar").onclick=e=>{ if(e.target.id==="cEnviar") $("#cEnviar").classList.remove("on"); };
-$("#fEnviar").onchange=()=>{ const f=$("#fEnviar"), sug=f.tipo.value==="sugerencia"; f.querySelector(".soloM").style.display=sug?"none":"";
-  $("#datosAutor").style.display= sug||f.propio.checked? "" : "none"; $("#lblCom").textContent= sug? "Tu sugerencia *" : "Comentario (opcional)";
-  f.nombre.placeholder= sug? "Opcional" : "Para darte créditos"; $("#notaB").textContent= sug? "Gracias por ayudarnos a mejorar la página." : "El clip será revisado antes de ser público."; };
+$("#fEnviar").onchange=()=>{ const f=$("#fEnviar"); $("#datosAutor").style.display= f.propio.checked? "" : "none"; };
+// ---- sugerencias (ventana aparte) ----
+const abrirSug=()=>{ $("#msgSug").textContent=""; $("#cSug").classList.add("on"); setTimeout(()=>$("#fSug").comentario.focus(),60); };
+$("#bSug").onclick=abrirSug; $("#ctaSug").onclick=abrirSug;
+$("#xSug").onclick=()=>$("#cSug").classList.remove("on");
+$("#cSug").onclick=e=>{ if(e.target.id==="cSug") $("#cSug").classList.remove("on"); };
+$("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSug"), b=$("#okSug");
+  const d=Object.fromEntries(new FormData(f)); d.tipo="sugerencia";
+  if(!String(d.comentario||"").trim()){ m.style.color="var(--rojo)"; m.textContent="Escribe tu sugerencia"; f.comentario.focus(); return; }
+  b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
+  try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; ev("buzon:sugerencia"); f.reset(); }
+    else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
+  catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
+  b.disabled=false; };
 $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEnviar"), b=$("#okEnviar");
   const d=Object.fromEntries(new FormData(f)); d.propio=!!f.propio.checked;
   if(d.tipo!=="sugerencia"&&!String(d.streamer||"").trim()){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer del clip"; f.streamer.focus(); return; }
@@ -967,7 +1058,7 @@ let ADM={vista:"pend",datos:null};
 const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":admClave()},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
 function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos) $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length; }
-async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
+async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.eqSucio) ADM.eq=null; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=await admPedir("GET"); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
   catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
     if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
   admBoton(); }
@@ -1282,17 +1373,18 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
 function alertaAdm(t){ const n=$("#confNo"); n.style.display="none"; confirmar(t,"Entendido").then(()=>n.style.display=""); }
 function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend").textContent=d.pend.length; $("#nPub").textContent=ADM.edit.eufonia.length+ADM.edit.otros.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length;
   $$(".admT").forEach(b=>b.classList.toggle("on",b.dataset.v===ADM.vista)); const L=$("#admLista"); L.innerHTML="";
-  $("#nPar").textContent=(ADM.par||d.participantes||[]).length;
+  $("#nPar").textContent=(ADM.par||d.participantes||[]).length; $("#nEq").textContent=Object.keys((ADM.eq||(EQ&&EQ.equipos)||{})).filter(k=>((ADM.eq||EQ.equipos)[k].pk||[]).length).length;
   if(ADM.vista==="mom"){ admPintarMom(L); return; }
   $("#nAnu").textContent=(ADM.anu||d.anuncios||[]).length;
   if(ADM.vista==="par"){ admPintarPar(L); return; }
   if(ADM.vista==="anu"){ admPintarAnu(L); return; }
   if(ADM.vista==="est"){ admPintarEst(L); return; }
+  if(ADM.vista==="eq"){ admPintarEq(L); return; }
   const lista=d[ADM.vista]; if(!lista.length){ L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; return; }
   for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
     if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
       el.innerHTML=`<div class="campos"><div style="font-size:15px;color:#fff;white-space:pre-wrap"></div><div class="info"></div></div><div class="acc"><button class="btn sm bOk" data-a="hecha">${it.hecha?"↩ Pendiente":"✔ Hecha"}</button><button class="btn sm bDel" data-a="borrar">🗑 Borrar</button></div>`;
-      el.querySelector(".campos div").textContent=it.comentario||""; el.querySelector(".info").textContent=`${it.nombre?("De "+it.nombre+(it.usuario?" · "+it.usuario:"")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
+      el.querySelector(".campos div").textContent=it.comentario||""; if(it.cat){ const c=document.createElement("span"); c.className="catS"; c.textContent={idea:"💡 Idea",error:"🐞 Algo falla",otro:"💬 Otro"}[it.cat]||it.cat; el.querySelector(".campos div").prepend(c); } el.querySelector(".info").textContent=`${it.nombre?("De "+it.nombre+(it.usuario?" · "+it.usuario:"")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
     else { el.className="admItem"; const pend=ADM.vista==="pend";
       const credito= pend? (it.propio? (it.usuario||it.nombre||"") : "") : (it.enviadoPor||"");
       el.innerHTML=`<div class="prev"></div><div class="campos">
@@ -1313,7 +1405,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
     L.appendChild(el); } }
 $("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
 $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
-$("#admSalir").onclick=async()=>{ if(!(await admSalirOk())) return; try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); ir("inicio"); };
+$("#admSalir").onclick=async()=>{ if(!(await admSalirOk())) return; try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); eqCargar(); ir("inicio"); };
 $("#admRec").onclick=()=>admCargar(); $("#admRapido").onclick=()=>admNuevoMomento("otros");
 $$(".admT").forEach(b=>b.onclick=async()=>{ if(b.dataset.v===ADM.vista) return; if(!(await admSalirOk())) return; ADM.vista=b.dataset.v; admPintar(); });
 // ---- horario y anuncios ----
@@ -1355,7 +1447,7 @@ pintarBotonAvisoAn();
 fetch("/api/anuncios",{cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(()=>fetch("anuncios.json",{cache:"no-store"}).then(r=>r.json())).then(j=>{ ANUNCIOS=j.anuncios||[]; const ult=ANUNCIOS[0]; if(ult&&guardado("evAnuncioVisto","")!==(ult.id||ult.fecha)) $("#dotAn").style.display=""; }).catch(()=>{});
 let MOM={otros:[]};
 function pintarHora(){ const t=Date.parse(V.actualizado||""); if(!t){ $("#act").textContent=""; return; } const m=Math.max(0,Math.round((Date.now()-t)/60000)); $("#act").textContent= m<1? "Datos actualizados hace menos de 1 min" : `Datos actualizados hace ${m} min`; }
-function pintarTodo(){ const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
+function pintarTodo(){ if(EQ) pintarEquipos(); const vivos=P.participantes.filter(p=>(V.canales[p.slug]||{}).vivo), vis=vivos.reduce((t,p)=>t+(+V.canales[p.slug].espectadores||0),0);
   $("#sVivo").textContent=vivos.length; $("#sPart").textContent=P.participantes.length; $("#sVis").textContent=num(vis);
   $("#nVivo").textContent=vivos.length; $("#nPart").textContent=P.participantes.length;
   
@@ -1369,9 +1461,96 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ const r=await fetch("/api/participantes",{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.participantes&&j.participantes.length) P.participantes=j.participantes; } }catch(e){} try{ const b=await fetch("/api/momentos",{cache:"no-store"}); if(!b.ok) throw 0; MOM=await b.json(); }catch(e){ try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e2){} }
-  const h=location.hash.slice(1); if(["participantes","vivo","momentos","admin"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos","admin","equipos"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(cargarDatos,60000); setInterval(pintarHora,30000); })();
 
+
+// ===== Equipos Pokémon =====
+let EQ=null, PKX=null, PKID={};
+async function pkCargar(){ if(PKX) return PKX; try{ PKX=await fetch("pokedex.json").then(r=>r.json()); PKX.forEach(o=>{ PKID[o.id]=o; o.q=sinTildes(o.n); }); }catch(e){ PKX=[]; } return PKX; }
+const pkImg=(id,shiny)=>`pkm/${shiny?"s":"n"}/${id}.webp`;
+const pkTipos=o=>`<div class="tps">${((o&&o.t)||[]).map(t=>`<span class="tp ${t}">${{electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}[t]||t}</span>`).join("")}</div>`;
+const haceT=iso=>{ const t=Date.parse(iso); if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"hace un momento":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; };
+async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=c;
+  try{ const r=await fetch("/api/equipos",{cache:"no-store",headers:h}); EQ= r.ok? await r.json() : null; }catch(e){ EQ=null; }
+  const tab=$("#tabEq"); if(!tab) return; tab.style.display=EQ?"":"none";
+  if(EQ){ await pkCargar(); $("#eqAviso").style.display=EQ.publico?"none":""; tab.title=EQ.publico?"":"Privado: solo lo ve el admin"; pintarEquipos(); }
+  else if(pagActual()==="equipos") ir("inicio"); }
+function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElement("div"); d.className="pkS"+(x.ko?" ko":"");
+  d.title=(x.apodo?x.apodo+" ("+o.n+")":o.n)+" · Nv. "+x.nv+(x.shiny?" · Shiny":"")+(x.ko?" · Debilitado":"");
+  d.innerHTML=`<span class="nv">Nv.${x.nv}</span>${x.shiny?'<span class="sh">✨</span>':""}<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"><div class="pn"></div><div class="pe"></div>${pkTipos(o)}`;
+  d.querySelector(".pn").textContent=x.apodo||o.n; d.querySelector(".pe").textContent=x.apodo?o.n:""; if(!x.apodo) d.querySelector(".pe").remove(); return d; }
+function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; g.innerHTML=""; const q=sinTildes($("#eqBusca").value.trim()), E=EQ.equipos||{};
+  const con=s=>((E[s]||{}).pk||[]).length;
+  let L=[...P.participantes].sort((a,b)=>(con(b.slug)>0)-(con(a.slug)>0)||nombre(a.slug).localeCompare(nombre(b.slug)));
+  if(q) L=L.filter(p=>sinTildes(nombre(p.slug)).includes(q)||p.slug.includes(q)||((E[p.slug]||{}).pk||[]).some(x=>sinTildes((PKID[x.id]||{}).n).includes(q)||sinTildes(x.apodo).includes(q)));
+  $("#nEqP").textContent=Object.keys(E).length||"";
+  for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
+    d.innerHTML=`<div class="eqCab"><div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':""}</div><div class="eqSlots"></div>`;
+    d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado "+haceT(e.act) : "Sin equipo todavía";
+    const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x) sl.appendChild(pkSlot(x)); else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
+    const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
+    g.appendChild(d); }
+  if(!L.length) g.innerHTML='<div class="vacio">Nada con esa búsqueda</div>'; }
+$("#eqBusca").oninput=pintarEquipos;
+// ---- editor (panel privado) ----
+function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equipos…</div>'; eqCargar().then(()=>{ if(ADM.vista==="eq"&&EQ) admPintar(); }); return; }
+  if(!PKX){ pkCargar().then(()=>ADM.vista==="eq"&&admPintar()); }
+  if(!ADM.eq){ ADM.eq=JSON.parse(JSON.stringify(EQ.equipos||{})); ADM.eqPub=!!EQ.publico; ADM.eqCambios=new Set(); ADM.eqSucio=false; }
+  const lista=listaStreamers(); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
+  const cab=document.createElement("div"); cab.className="parCab";
+  cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
+  L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqPanel"></div>'; L.appendChild(ed);
+  const marcar=s=>{ if(s) ADM.eqCambios.add(s); ADM.eqSucio=true; cab.querySelector("#eqGuardar").disabled=false; cab.querySelector("#eqDesc").disabled=false; pintarLst(); };
+  const pintarLst=()=>{ const lb=ed.querySelector(".eqLst"), q=sinTildes(ADM.eqBusca||""); lb.innerHTML="";
+    for(const o of lista){ if(q&&!sinTildes(o.n).includes(q)&&!o.slug.includes(q)) continue; const pk=((ADM.eq[o.slug]||{}).pk)||[];
+      const b=document.createElement("button"); b.className=(o.slug===ADM.eqSel?"on ":"")+(ADM.eqCambios.has(o.slug)?"mod":""); b.innerHTML=`<span></span>`+(pk.length&&!ADM.eqCambios.has(o.slug)?`<span class="mi">${pk.map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">`).join("")}</span>`:(!pk.length?'<span class="cnt">vacío</span>':""));
+      b.querySelector("span").textContent=o.n; b.onclick=()=>{ ADM.eqSel=o.slug; pintarLst(); pintarPanel(); }; lb.appendChild(b); } };
+  const pintarPanel=()=>{ const pn=ed.querySelector(".eqPanel"), s=ADM.eqSel; if(!s){ pn.innerHTML='<div class="vacioM">No hay participantes</div>'; return; }
+    const e=ADM.eq[s]||(ADM.eq[s]={pk:[]}), pk=e.pk;
+    pn.innerHTML=`<h3></h3><div class="eqSlE"></div><p class="nota" style="margin:10px 0 0">Arrastra ⠿ para cambiar el orden · Clic en la imagen o el nombre para cambiar de Pokémon.</p>`;
+    pn.querySelector("h3").textContent=nombre(s)+(e.act&&!ADM.eqCambios.has(s)?" · "+haceT(e.act):"");
+    const g=pn.querySelector(".eqSlE");
+    pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"; c.draggable=false; c.dataset.i=i;
+      c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div></div>
+        <div class="fl"><input type="number" min="1" max="100" data-k="nv" title="Nivel" placeholder="Nv."><input data-k="apodo" maxlength="24" placeholder="Apodo (opcional)"></div>
+        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="ko" class="ko ${x.ko?"on":""}">💀 Debilitado</button><button data-t="del" title="Quitar">🗑</button></div>`;
+      c.querySelector("b").textContent=o.n; c.querySelector('[data-k="nv"]').value=x.nv; c.querySelector('[data-k="apodo"]').value=x.apodo||"";
+      c.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{ const k=inp.dataset.k; if(k==="nv"){ const v=Math.trunc(+inp.value); if(v>=1&&v<=100) x.nv=v; } else { const v=inp.value.trim(); if(v) x.apodo=v; else delete x.apodo; } marcar(s); });
+      c.querySelector('[data-k="nv"]').onblur=e2=>{ e2.target.value=x.nv; };
+      const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
+      c.querySelector("img").onclick=cambiar; c.querySelector("b").onclick=cambiar;
+      c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ const t=b.dataset.t; if(t==="del"){ pk.splice(i,1); } else { if(x[t]) delete x[t]; else x[t]=true; } marcar(s); pintarPanel(); });
+      const asa=c.querySelector(".asa"); asa.onmousedown=()=>c.draggable=true; asa.ontouchstart=()=>c.draggable=true; c.onmouseup=()=>c.draggable=false;
+      c.ondragstart=ev2=>{ ADM.eqArr=i; c.classList.add("arr"); ev2.dataTransfer.effectAllowed="move"; try{ ev2.dataTransfer.setData("text/plain",String(i)); }catch(_){} };
+      c.ondragend=()=>{ c.draggable=false; c.classList.remove("arr"); g.querySelectorAll(".sobre").forEach(z=>z.classList.remove("sobre")); };
+      c.ondragover=ev2=>{ ev2.preventDefault(); c.classList.add("sobre"); }; c.ondragleave=()=>c.classList.remove("sobre");
+      c.ondrop=ev2=>{ ev2.preventDefault(); const de=ADM.eqArr; if(de==null||de===i) return; const [m]=pk.splice(de,1); pk.splice(i,0,m); ADM.eqArr=null; marcar(s); pintarPanel(); };
+      g.appendChild(c); });
+    if(pk.length<6){ const v=document.createElement("div"); v.className="pkE vac"; v.textContent="➕ Agregar Pokémon"; v.onclick=()=>pkElegir("Agregar a "+nombre(s)).then(id=>{ if(id){ pk.push({id,nv:5}); marcar(s); pintarPanel(); setTimeout(()=>{ const ins=ed.querySelectorAll('.eqSlE [data-k="nv"]'); const u=ins[ins.length-1]; if(u){ u.focus(); u.select(); } },30); } }); g.appendChild(v); } };
+  cab.querySelector("#eqLB").oninput=e=>{ ADM.eqBusca=e.target.value; pintarLst(); };
+  cab.querySelector("#eqPub").onclick=async()=>{ const nuevo=!ADM.eqPub;
+    if(!(await confirmar(nuevo?"¿Hacer pública la pestaña Equipos? Todos los visitantes la verán.":"¿Volver a ponerla privada? Solo la verás tú.", nuevo?"Sí, hacer pública":"Sí, privada"))) return;
+    ADM.eqPub=nuevo; await eqGuardar(true); };
+  cab.querySelector("#eqGuardar").onclick=()=>eqGuardar();
+  cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqSucio=false; admPintar(); };
+  pintarLst(); pintarPanel(); }
+async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=true; b.textContent="Guardando…"; }
+  const cambios={}; for(const s of (ADM.eqCambios||[])) cambios[s]=((ADM.eq[s]||{}).pk||[]);
+  try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":admClave()},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
+    EQ=j; ADM.eq=null; ADM.eqSucio=false; $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
+  catch(e){ if(b){ b.disabled=false; b.textContent="💾 Guardar cambios"; } await confirmar("No se pudo guardar: "+e.message,"Ok"); } }
+// ---- buscador de Pokémon ----
+function pkElegir(titulo){ return new Promise(async ok=>{ await pkCargar(); const c=$("#cPk"), q=$("#pkQ"), R=$("#pkRes"); $("#pkTit").textContent=titulo||"Elegir Pokémon"; q.value=""; let res=[], sel=0;
+    const fin=v=>{ c.classList.remove("on"); c.onclick=null; q.onkeydown=null; ok(v); };
+    const pintar=()=>{ const t=sinTildes(q.value.trim()), n=+t.replace(/^#/,"");
+      res= !t? PKX.slice(0,60) : PKX.filter(o=>o.q.includes(t)||(n&&o.d===n)).sort((a,b)=>(!a.q.startsWith(t))-(!b.q.startsWith(t))||a.d-b.d||a.id-b.id).slice(0,60);
+      sel=0; R.innerHTML= res.length? "" : '<div class="vacioM">No hay ningún Pokémon con ese nombre</div>';
+      res.forEach((o,i)=>{ const b=document.createElement("button"); if(i===0&&t) b.className="sel"; b.innerHTML=`<img loading="lazy" alt="" src="${pkImg(o.id)}"><b></b><small>#${o.d}</small>`; b.querySelector("b").textContent=o.n; b.onclick=()=>fin(o.id); R.appendChild(b); }); };
+    q.oninput=pintar; q.onkeydown=e=>{ if(e.key==="Enter"&&res[sel]){ e.preventDefault(); fin(res[sel].id); } };
+    $("#xPk").onclick=()=>fin(null); c.onclick=e=>{ if(e.target===c) fin(null); };
+    pintar(); c.classList.add("on"); setTimeout(()=>q.focus(),50); }); }
 // ===== Visor de imágenes (zoom con rueda, doble clic/toque, pellizco y arrastre) =====
 const VZ={e:1,x:0,y:0};
 function vzAplicar(){ $("#visorImg").style.transform=`translate(${VZ.x}px,${VZ.y}px) scale(${VZ.e})`; }
@@ -1428,7 +1607,7 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) retu
   if(t.closest(".tab")) ev("pestana:"+t.closest(".tab").dataset.p);
   if(t.closest(".ctaMom")) ev("boton:ver_momentos");
   if(t.closest("#bAnuncios")) ev("boton:anuncios"); if(t.closest("#bHorario")) ev("boton:horario");
-  if(t.closest(".verTodos")) ev("boton:ver_todos"); if(t.closest("#bEnviar,.bEnviarM")) ev("boton:abrir_buzon");
+  if(t.closest(".verTodos")) ev("boton:ver_todos"); if(t.closest("#bEnviar,.bEnviarM")) ev("boton:abrir_buzon"); if(t.closest("#bSug,#ctaSug")) ev("boton:abrir_sugerencias");
   if(t.closest(".cartaL")) ev("carta:"+((t.closest(".part")||{}).dataset||{}).slug);
 },true);
 </script>
