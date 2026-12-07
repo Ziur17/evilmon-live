@@ -597,6 +597,34 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .horAdm select option{background:#1a0f2e}
 @media (max-width:760px){.srv{margin-top:8px}.srvPre{padding:8px 12px 10px;border-radius:16px}.cd{gap:5px}.cd div{min-width:52px;padding:5px 4px 4px}.cd b{font-size:28px}.cd span{font-size:8.5px}.cd i{display:none}
   .srvPill{padding:6px 14px 6px 11px;gap:8px}.srvPill b{font-size:18px}.srvPill span{font-size:12.5px}.srvSub{font-size:11.5px;padding:0 6px}}
+/* ===== Pokédex, ficha y tipos ===== */
+.eqSub{display:flex;gap:6px;justify-content:center;margin:0 auto 10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.eqSub button{border:0;background:none;color:#fff;font-weight:800;font-size:14px;padding:7px 16px;border-radius:999px;cursor:pointer}.eqSub button.on{background:linear-gradient(135deg,var(--rojo),var(--naranja))}
+.sv{display:none}.sv.on{display:block}
+.barra select{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:11px;padding:10px 12px;color:#fff;font:inherit;outline:0}.barra select option{background:#1a0f2e}
+.dexG{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.dexG button{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:6px 4px 8px;color:#fff;cursor:pointer;text-align:center;transition:.12s}.dexG button:hover{border-color:var(--oro);transform:translateY(-2px)}
+.dexG img{width:80px;height:80px;image-rendering:pixelated;display:block;margin:0 auto -4px}.dexG b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dexG small{color:var(--gris);font-size:10.5px}
+.tipSel{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}.tipSel .tp{font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;opacity:.45;border:2px solid transparent}.tipSel .tp.on{opacity:1;border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.25)}
+.mults{display:grid;gap:8px;max-width:760px;margin:0 auto}.mult{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.35);border-radius:12px;padding:9px 12px}.mult>b{flex:0 0 120px;font-size:13px}.mult>div{display:flex;flex-wrap:wrap;gap:4px}.mult .tp{font-size:11px;padding:3px 8px}
+.mult.x4>b{color:#ff4d5e}.mult.x2>b{color:#ff9a4d}.mult.xm>b{color:#7fdc6a}.mult.x0>b{color:#9fb4ff}
+.modal.fic{max-width:880px;width:94vw}.ficC{overflow:auto;padding:0 18px 18px}
+.ficH{display:flex;gap:16px;align-items:center;padding:14px 0}.ficH .im{position:relative;flex:0 0 150px;height:150px;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);border-radius:50%}
+.ficH .im img{width:150px;height:150px;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}.ficH .im button{position:absolute;bottom:0;right:0;font-size:12px}
+.ficH h3{margin:0;font-family:Burbank,Impact,sans-serif;font-size:34px;font-weight:400;letter-spacing:.6px;line-height:1}.ficH .dx{color:var(--gris);font-weight:800;font-size:13px}.ficH .tps{justify-content:flex-start;margin-top:6px}.ficH .tp{font-size:12px;padding:3px 10px}
+.ficH p{margin:8px 0 0;color:#e6dcf7;font-size:14px;line-height:1.4}
+.ficS{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.ficB{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}
+.ficB h4{margin:0 0 8px;font-size:14px;color:var(--oro);letter-spacing:.3px}
+.st{display:grid;grid-template-columns:86px 34px 1fr;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}.st b{text-align:right}.st i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--naranja),var(--oro))}.st i.bajo{background:linear-gradient(90deg,#ff4d5e,#ff8a4d)}.st i.alto{background:linear-gradient(90deg,#53fc18,#a6ff6b)}
+.hb{display:flex;flex-wrap:wrap;gap:6px}.hb span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}.hb span.oc{border:1px dashed var(--oro)}
+.evo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.evo .pk{background:none;border:0;color:#fff;cursor:pointer;text-align:center;padding:2px 4px;border-radius:10px}.evo .pk:hover{background:rgba(255,255,255,.08)}.evo .pk img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto -4px}.evo .pk b{font-size:12px}.evo .pk.yo b{color:var(--oro)}
+.evo .fl{font-size:11px;color:var(--gris);text-align:center;max-width:120px;line-height:1.2}.evo .fl::before{content:"➜";display:block;font-size:18px;color:#fff}
+.evoRam{display:flex;flex-direction:column;gap:4px}.evoRow{display:flex;align-items:center;gap:6px}
+.spw{display:flex;flex-direction:column;gap:6px}.spw div{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}.spw .rz{flex:0 0 auto;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1)}
+.rz.Común{background:#2f7a2f}.rz.Poco{background:#2f5e8c}.rz.Raro{background:#7a4ab0}.rz.Muy{background:#b0782a}
+.ficPie{color:var(--gris);font-size:11.5px;text-align:center;margin-top:12px}
+.pkS,.pkG{cursor:pointer}
+@media (max-width:760px){.eqSub button{padding:7px 11px;font-size:13px}.ficH{flex-direction:column;text-align:center}.ficH .tps{justify-content:center}.ficH .im{flex-basis:auto;width:130px;height:130px}.ficH .im img{width:130px;height:130px}.mult>b{flex-basis:84px}.dexG{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.dexG img{width:66px;height:66px}}
 /* ===== Equipos Pokémon ===== */
 .eqAviso{display:inline-flex;gap:8px;align-items:center;margin:0 auto 10px;padding:6px 14px;border-radius:999px;background:rgba(255,200,58,.14);border:1px solid rgba(255,200,58,.5);color:var(--oro);font-weight:800;font-size:13px}
 .eqTop{text-align:center}
@@ -775,11 +803,26 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 
   <section class="pag" id="equipos">
     <div class="bloque">
+      <div class="eqSub"><button class="on" data-sv="eq">⚔️ Equipos</button><button data-sv="dex">📖 Pokédex</button><button data-sv="tip">🔥 Tipos</button></div>
+      <div class="sv on" id="sv_eq">
       <h2>Equipos</h2>
       <div class="eqTop"><div class="eqAviso" id="eqAviso" style="display:none">🔒 Privado: solo tú lo ves</div></div>
       <div class="barra"><input id="eqBusca" placeholder="🔍 Buscar participante o Pokémon…" autocomplete="off"></div>
       <div class="eqEnvCta"><button class="btn prim bEnviar" id="bEnvEq">📤 Envía el equipo de tu streamer favorito</button></div>
       <div class="eqGrid" id="eqGrid"></div>
+      </div>
+      <div class="sv" id="sv_dex">
+        <h2>Pokédex</h2>
+        <div class="barra"><input id="dexQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><select id="dexT"><option value="">Todos los tipos</option></select></div>
+        <div class="dexG" id="dexG"></div><div style="text-align:center;margin-top:12px"><button class="btn" id="dexMas" style="display:none">Ver más</button></div>
+        <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
+      </div>
+      <div class="sv" id="sv_tip">
+        <h2>Tipos</h2>
+        <p class="nota" style="text-align:center;margin:-4px 0 12px">Elige uno o dos tipos para ver sus debilidades y resistencias.</p>
+        <div class="tipSel" id="tipSel"></div>
+        <div id="tipRes"></div>
+      </div>
     </div>
   </section>
 
@@ -833,6 +876,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 <div class="ts"></div>
     <div class="pi2"><span id="msgSug"></span><button class="btn prim" type="submit" id="okSug">Enviar</button></div>
   </form></div></div>
+<div class="capa" id="cFic" style="z-index:74"><div class="modal fic"><div class="cab"><b id="ficTit">Pokédex</b><button class="btn sm" id="xFic">✕</button></div><div class="ficC" id="ficC"></div></div></div>
 <div class="capa" id="cEqVer"><div class="modal eqVer"><div class="eqVerCab"><span class="eqNum" id="evNum"></span><div class="av" id="evAv"></div><div class="nm"><b id="evNom"></b><small id="evAct"></small></div><button class="btn sm" id="evPrev" title="Anterior">◀</button><button class="btn sm" id="evNext" title="Siguiente">▶</button><button class="btn sm" id="xEqVer">✕</button></div>
   <div class="eqVerG" id="evG"></div><div class="eqVerPie" id="evPie"></div></div></div>
 <div class="capa" id="cEqEnv"><div class="modal"><div class="cab"><b>📤 Envía un equipo</b><button class="btn sm" id="xEqEnv">✕</button></div>
@@ -1660,7 +1704,7 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagAc
   for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
     d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
     d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
-    const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x) sl.appendChild(pkSlot(x)); else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
+    const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x){ const ps=pkSlot(x); ps.title+=" · Toca para ver su ficha"; ps.onclick=ev2=>{ ev2.stopPropagation(); ficha(x.id); }; sl.appendChild(ps); } else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
     const be=d.querySelector("[data-env]"); if(be) be.onclick=e2=>{ e2.stopPropagation(); eqEnviar(p.slug); };
     d.onclick=e2=>{ if(!e2.target.closest("button,a")) eqVer(p.slug); };
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
@@ -1678,7 +1722,7 @@ function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[
     if(!x){ c.className="pkG vac"; c.textContent="?"; G.appendChild(c); continue; }
     const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG"+(x.ko?" ko":"");
     c.innerHTML=`<span class="nvG">Nv. ${x.nv}</span><span class="dx">#${o.d}</span><img alt="" src="${pkImg(x.id,x.shiny)}"><b></b>${x.apodo?'<div class="esp"></div>':""}${pkTipos(o)}${x.shiny?'<span class="shG">✨ SHINY</span> ':""}${x.ko?'<span class="koG">💀 DEBILITADO</span>':""}`;
-    c.querySelector("b").textContent=x.apodo||o.n; if(x.apodo) c.querySelector(".esp").textContent=o.n; G.appendChild(c); }
+    c.querySelector("b").textContent=x.apodo||o.n; if(x.apodo) c.querySelector(".esp").textContent=o.n; c.title="Ver ficha de "+o.n; c.onclick=()=>ficha(x.id); G.appendChild(c); }
   const pie=$("#evPie"); pie.innerHTML=""; pie.appendChild(redK(slug,"Ver su canal")); 
   const b=document.createElement("button"); b.className="btn sm"; b.textContent=ADM.datos?"✏ Editar equipo":"📤 Enviar actualización de este equipo";
   b.onclick=async()=>{ $("#cEqVer").classList.remove("on"); if(ADM.datos){ ADM.eqSel=slug; ADM.vista="eq"; await ir("admin"); admPintar(); } else eqEnviar(slug); }; pie.appendChild(b);
@@ -1851,6 +1895,74 @@ function admPintarHor(L){ const h={...(ADM.datos.horario||HOR||{})};
   w.querySelector("#horGuardar").onclick=async()=>{ const d={}; w.querySelectorAll("[data-k]").forEach(i=>d[i.dataset.k]=i.value); const m=w.querySelector("#horMsg");
     try{ const j=await admPedir("POST",{accion:"guardarHorario",datos:d}); ADM.datos.horario=j.horario; HOR=j.horario; SRVK=""; pintarSrv(); m.style.color="var(--kick)"; m.textContent="✔ Guardado"; }
     catch(e){ m.style.color="var(--rojo)"; m.textContent=e.message; } }; }
+
+// ===== Pokédex (datos de Cobblemon), ficha y tabla de tipos =====
+const TIPOS=["normal","fuego","agua","planta","electrico","hielo","lucha","veneno","tierra","volador","psiquico","bicho","roca","fantasma","dragon","siniestro","acero","hada"];
+const TIPO_ES={electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}, tipoN=t=>TIPO_ES[t]||t;
+const EN2ES={normal:"normal",fire:"fuego",water:"agua",grass:"planta",electric:"electrico",ice:"hielo",fighting:"lucha",poison:"veneno",ground:"tierra",flying:"volador",psychic:"psiquico",bug:"bicho",rock:"roca",ghost:"fantasma",dragon:"dragon",dark:"siniestro",steel:"acero",fairy:"hada"};
+// atacante -> {defensor: multiplicador} (solo lo distinto de 1)
+const EF={normal:{roca:.5,fantasma:0,acero:.5},fuego:{fuego:.5,agua:.5,planta:2,hielo:2,bicho:2,roca:.5,dragon:.5,acero:2},agua:{fuego:2,agua:.5,planta:.5,tierra:2,roca:2,dragon:.5},
+ planta:{fuego:.5,agua:2,planta:.5,veneno:.5,tierra:2,volador:.5,bicho:.5,roca:2,dragon:.5,acero:.5},electrico:{agua:2,planta:.5,electrico:.5,tierra:0,volador:2,dragon:.5},
+ hielo:{fuego:.5,agua:.5,planta:2,hielo:.5,tierra:2,volador:2,dragon:2,acero:.5},lucha:{normal:2,hielo:2,veneno:.5,volador:.5,psiquico:.5,bicho:.5,roca:2,fantasma:0,siniestro:2,acero:2,hada:.5},
+ veneno:{planta:2,veneno:.5,tierra:.5,roca:.5,fantasma:.5,acero:0,hada:2},tierra:{fuego:2,planta:.5,electrico:2,veneno:2,volador:0,bicho:.5,roca:2,acero:2},
+ volador:{planta:2,electrico:.5,lucha:2,bicho:2,roca:.5,acero:.5},psiquico:{lucha:2,veneno:2,psiquico:.5,siniestro:0,acero:.5},bicho:{fuego:.5,planta:2,lucha:.5,veneno:.5,volador:.5,psiquico:2,fantasma:.5,siniestro:2,acero:.5,hada:.5},
+ roca:{fuego:2,hielo:2,lucha:.5,tierra:.5,volador:2,bicho:2,acero:.5},fantasma:{normal:0,psiquico:2,fantasma:2,siniestro:.5},dragon:{dragon:2,acero:.5,hada:0},
+ siniestro:{lucha:.5,psiquico:2,fantasma:2,siniestro:.5,hada:.5},acero:{fuego:.5,agua:.5,electrico:.5,hielo:2,roca:2,acero:.5,hada:2},hada:{fuego:.5,lucha:2,veneno:.5,dragon:2,siniestro:2,acero:.5}};
+const multDef=ts=>{ const r={}; for(const a of TIPOS){ let m=1; for(const d of ts) m*=((EF[a]||{})[d]??1); r[a]=m; } return r; };
+const chipT=t=>`<span class="tp ${t}">${tipoN(t)}</span>`;
+function bloqueMult(ts){ const m=multDef(ts), g=(f,cls,tit)=>{ const L=TIPOS.filter(t=>f(m[t])); return L.length? `<div class="mult ${cls}"><b>${tit}</b><div>${L.map(chipT).join("")}</div></div>` : ""; };
+  return `<div class="mults">${g(v=>v===4,"x4","Muy débil ×4")}${g(v=>v===2,"x2","Débil ×2")}${g(v=>v===.5,"xm","Resiste ×½")}${g(v=>v===.25,"xm","Resiste ×¼")}${g(v=>v===0,"x0","Inmune ×0")}</div>`; }
+let CDEX=null; async function cdexCargar(){ if(CDEX) return CDEX; try{ CDEX=await fetch("cobbledex.json").then(r=>r.json()); CDEX.porK={}; for(const [n,e] of Object.entries(CDEX.dex)){ e.d=+n; CDEX.porK[e.k]=e; } }catch(e){ CDEX={dex:{},porK:{}}; } return CDEX; }
+const ASP_DE={alolan:"de Alola",galarian:"de Galar",hisuian:"de Hisui",paldean:"de Paldea"};
+const aspDe=nombre=>{ for(const [a,t] of Object.entries(ASP_DE)) if(String(nombre).includes(t)) return a; return ""; };
+const idDe=(d,asp)=>{ if(!asp) return d; const f=PKX.find(o=>o.d===d&&String(o.n).includes(ASP_DE[asp])); return f? f.id : d; };
+async function ficha(id){ await Promise.all([pkCargar(),cdexCargar()]); const o=PKID[id]||PKID[+id]; if(!o) return; const e=CDEX.dex[o.d]; const asp=aspDe(o.n), fo=(e&&e.fo&&asp&&e.fo[asp])||{};
+  const t=(o.t&&o.t.length)? o.t : (fo.t||e&&e.t||[]).map(x=>EN2ES[x]||x), st=fo.s||(e&&e.s)||[], hab=fo.h||(e&&e.h)||[], sp=fo.sp||(e&&e.sp)||[];
+  let shiny=false; const C=$("#ficC"); $("#ficTit").textContent="Pokédex · #"+o.d;
+  const tot=st.reduce((a,b)=>a+b,0), NOM=["PS","Ataque","Defensa","At. Esp.","Def. Esp.","Velocidad"];
+  const stH=st.map((v,i)=>`<div class="st"><span>${NOM[i]}</span><b>${v}</b><i class="${v<60?"bajo":v>=110?"alto":""}" style="width:${Math.min(100,v/180*100)}%"></i></div>`).join("")+`<div class="st"><span><b>Total</b></span><b>${tot}</b><span></span></div>`;
+  const spH= sp.length? sp.map(x=>`<div><span class="rz ${String(x.r).split(" ")[0]}">${esc(x.r)}</span><span>${esc(x.b.join(", ")||"Cualquier lugar")} · Nv. ${esc(x.nv)}${x.c&&x.c.length? " · "+esc(x.c.join(", ")) : ""}</span></div>`).join("") : '<div style="color:var(--gris)">No aparece en estado salvaje (se consigue evolucionando u otros métodos).</div>';
+  const cr=e&&e.cr, dif= cr==null? "" : cr>=190?"Fácil":cr>=90?"Normal":cr>=45?"Difícil":"Muy difícil";
+  C.innerHTML=`<div class="ficH"><div class="im"><img id="ficImg" alt="" src="${pkImg(o.id)}"><button class="btn sm" id="ficSh">✨</button></div><div><span class="dx">#${o.d}${e&&!e.im?" · sin modelo en Cobblemon":""}</span><h3></h3><div class="tps">${t.map(chipT).join("")}</div><p></p></div></div>
+    <div class="ficS">
+      <div class="ficB"><h4>📊 Estadísticas base</h4>${stH}</div>
+      <div class="ficB"><h4>🛡 Debilidades</h4>${bloqueMult(t)}</div>
+      <div class="ficB"><h4>✨ Habilidades</h4><div class="hb">${hab.map(h=>h.startsWith("*")? `<span class="oc" title="Habilidad oculta">${esc(h.slice(1))} (oculta)</span>` : `<span>${esc(h)}</span>`).join("")||"—"}</div>
+        ${cr!=null?`<h4 style="margin-top:12px">🎯 Captura</h4><div style="font-size:13px">${dif} <span style="color:var(--gris)">(ratio ${cr})</span></div>`:""}
+        ${e&&e.dr&&e.dr.length?`<h4 style="margin-top:12px">🎁 Objetos que suelta</h4><div class="hb">${e.dr.map(x=>`<span>${esc(x.i)} ${x.p!=null?"· "+x.p+"%":""}</span>`).join("")}</div>`:""}</div>
+      <div class="ficB"><h4>🧬 Evolución</h4><div id="ficEvo"></div></div>
+      <div class="ficB" style="grid-column:1/-1"><h4>📍 Dónde aparece</h4><div class="spw">${spH}</div></div>
+    </div><div class="ficPie">Datos de ${esc(CDEX.v||"Cobblemon")} base. El servidor de EvilMon puede tener cambios.</div>`;
+  C.querySelector("h3").textContent=o.n; C.querySelector(".ficH p").textContent= asp? "" : ((e&&e.de)||""); // las formas regionales no traen descripción propia
+  C.querySelector("#ficSh").onclick=()=>{ shiny=!shiny; $("#ficImg").src=pkImg(o.id,shiny); };
+  ficEvo(e,asp,o.id); $("#cFic").classList.add("on"); $("#ficC").scrollTop=0; ev("pokedex:"+o.d); }
+function ficEvo(e,asp,idYo){ const box=$("#ficEvo"); if(!e){ box.textContent="—"; return; }
+  const nodo=(k,a)=>{ const x=CDEX.porK[k]; if(!x) return null; const f=a&&x.fo&&x.fo[a]; return {x,a,ev:(f&&f.ev)||x.ev||[],pre:f&&f.pre!==undefined? f.pre : x.pre}; };
+  let raiz=nodo(e.k,asp), guard=0; while(raiz&&raiz.pre&&guard++<5){ const p=nodo(String(raiz.pre).split(" ")[0],raiz.a); if(!p) break; raiz=p; }
+  const pk=n=>{ const id=idDe(n.x.d,n.a), nm=(PKID[id]||{}).n||n.x.n; return `<button class="pk${id===idYo?" yo":""}" data-id="${id}"><img loading="lazy" alt="" src="${pkImg(id)}"><b>${esc(nm)}</b></button>`; };
+  const rama=(n,prof)=>{ if(!n||prof>4) return ""; const hijos=n.ev.map(v=>({v,h:nodo(v.a,v.asp||n.a)})).filter(z=>z.h);
+    if(!hijos.length) return pk(n);
+    return `<div class="evoRow">${pk(n)}<div class="evoRam">${hijos.map(z=>`<div class="evoRow"><span class="fl">${esc(z.v.c)}</span>${rama(z.h,prof+1)}</div>`).join("")}</div></div>`; };
+  const h=rama(raiz,0); box.innerHTML= raiz&&raiz.ev.length? `<div class="evo">${h}</div>` : `<div class="evo">${h}</div><div style="color:var(--gris);font-size:12.5px;margin-top:4px">No evoluciona.</div>`;
+  box.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>ficha(+b.dataset.id)); }
+$("#xFic").onclick=()=>$("#cFic").classList.remove("on"); $("#cFic").onclick=e=>{ if(e.target.id==="cFic") $("#cFic").classList.remove("on"); };
+// sub-pestañas de Equipos
+let DEX_N=120;
+$$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); ev("seccion:"+b.dataset.sv); });
+async function pintarDex(){ await pkCargar(); const sel=$("#dexT"); if(sel.options.length<2) TIPOS.forEach(t=>{ const op=document.createElement("option"); op.value=t; op.textContent=tipoN(t)[0].toUpperCase()+tipoN(t).slice(1); sel.appendChild(op); });
+  const q=sinTildes($("#dexQ").value.trim()), tp=sel.value, n=+q.replace(/^#/,"");
+  const L=PKX.filter(o=>(!q||o.q.includes(q)||(n&&o.d===n))&&(!tp||(o.t||[]).includes(tp)));
+  const G=$("#dexG"); G.innerHTML=""; L.slice(0,DEX_N).forEach(o=>{ const b=document.createElement("button"); b.innerHTML=`<img loading="lazy" alt="" src="${pkImg(o.id)}"><b></b><small>#${o.d}</small>${pkTipos(o)}`; b.querySelector("b").textContent=o.n; b.onclick=()=>ficha(o.id); G.appendChild(b); });
+  if(!L.length) G.innerHTML='<div class="vacio">Ningún Pokémon con esa búsqueda</div>'; $("#dexMas").style.display=L.length>DEX_N?"":"none"; }
+$("#dexQ").oninput=()=>{ DEX_N=120; pintarDex(); }; $("#dexT").onchange=()=>{ DEX_N=120; pintarDex(); }; $("#dexMas").onclick=()=>{ DEX_N+=120; pintarDex(); };
+let TIP_SEL=["fuego"];
+function pintarTipos(){ const S=$("#tipSel"); S.innerHTML=TIPOS.map(t=>`<span class="tp ${t}${TIP_SEL.includes(t)?" on":""}" data-t="${t}">${tipoN(t)}</span>`).join("");
+  S.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>{ const t=x.dataset.t; if(TIP_SEL.includes(t)) TIP_SEL=TIP_SEL.filter(y=>y!==t); else { TIP_SEL.push(t); if(TIP_SEL.length>2) TIP_SEL.shift(); } pintarTipos(); });
+  const R=$("#tipRes"); if(!TIP_SEL.length){ R.innerHTML='<div class="vacio">Elige un tipo</div>'; return; }
+  let h=`<h3 style="text-align:center;margin:0 0 8px">🛡 Si te atacan (defensa de ${TIP_SEL.map(tipoN).join(" + ")})</h3>`+bloqueMult(TIP_SEL);
+  if(TIP_SEL.length===1){ const a=TIP_SEL[0], m=EF[a]||{}, g=(f,cls,tit)=>{ const L=TIPOS.filter(t=>f(m[t]??1)); return L.length? `<div class="mult ${cls}"><b>${tit}</b><div>${L.map(chipT).join("")}</div></div>` : ""; };
+    h+=`<h3 style="text-align:center;margin:18px 0 8px">⚔️ Si atacas con ${tipoN(a)}</h3><div class="mults">${g(v=>v===2,"x2","Súper eficaz ×2")}${g(v=>v===.5,"xm","Poco eficaz ×½")}${g(v=>v===0,"x0","No afecta ×0")}</div>`; }
+  R.innerHTML=h; }
 // ===== Visor de imágenes (zoom con rueda, doble clic/toque, pellizco y arrastre) =====
 const VZ={e:1,x:0,y:0};
 function vzAplicar(){ $("#visorImg").style.transform=`translate(${VZ.x}px,${VZ.y}px) scale(${VZ.e})`; }
