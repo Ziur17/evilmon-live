@@ -957,6 +957,12 @@ const xUrl=h=>"https://x.com/"+h, kUrl=s=>"https://kick.com/"+s;
 const nombre=s=>{ const p=P&&P.participantes&&P.participantes.find(x=>x.slug===s); return (p&&p.nombre)||(V.canales[s]&&V.canales[s].nombre)||s; };
 const urlRed=(red,v)=>{ v=String(v||"").trim(); if(!v) return ""; if(/^https?:\/\//i.test(v)) return v; v=v.replace(/^@/,"");
   return {x:"https://x.com/",youtube:"https://www.youtube.com/@",tiktok:"https://www.tiktok.com/@",instagram:"https://www.instagram.com/"}[red]+v; };
+// Una sola red (además de Kick), en este orden: Twitter > YouTube > TikTok > Instagram
+function redUna(p){ if(p.x) return redX(p.x,true,true);
+  if(p.youtube) return enlace(urlRed("youtube",p.youtube),"red sm solo",YT,"YouTube");
+  if(p.tiktok) return enlace(urlRed("tiktok",p.tiktok),"red sm solo",'<img src="ico_tt.png" alt="TikTok">',"TikTok");
+  if(p.instagram) return enlace(urlRed("instagram",p.instagram),"red sm solo",'<img src="ico_ig.png" alt="Instagram" style="border-radius:24%">',"Instagram");
+  return null; }
 function redesDe(p){ const r=document.createElement("div"); r.className="redes"; r.appendChild(redK(p.slug,"Kick",true,true));
   if(p.x) r.appendChild(enlace(urlRed("x",p.x),"red sm solo",'<img src="ico_x.png" alt="Twitter">',"Twitter"));
   if(p.youtube) r.appendChild(enlace(urlRed("youtube",p.youtube),"red sm solo",YT,"YouTube"));
@@ -1027,14 +1033,14 @@ function pintarVivo(){ const gv=$("#gridV"), go=$("#gridO"); gv.innerHTML=""; go
     const m=d.querySelector(".mini"); m.href=kUrl(p.slug); if(v.miniatura) m.style.backgroundImage=`url("${v.miniatura}")`;
     d.querySelector(".vis").textContent="👁 "+num(v.espectadores); const t0=fechaKick(v.inicio); d.querySelector(".dur").textContent= t0? "⏱ "+dur(Date.now()-t0) : "";
     d.querySelector(".cu").prepend(avLink(p.slug)); d.querySelector(".nom").textContent=nombre(p.slug); d.querySelector(".tt").textContent=v.titulo||""; d.querySelector(".cat").textContent=v.categoria||"";
-    const r=d.querySelector(".redes"); r.appendChild(redK(p.slug,"Ver en Kick")); r.appendChild(enlace(kUrl(p.slug)+"/clips","btn sm","✂ Clips")); if(p.x) r.appendChild(redX(p.x,true,true));
+    const r=d.querySelector(".redes"); r.appendChild(redK(p.slug,"Ver en Kick")); r.appendChild(enlace(kUrl(p.slug)+"/clips","btn sm","✂ Clips")); { const ru=redUna(p); if(ru) r.appendChild(ru); }
     gv.appendChild(d); }
   if(!vivos.length) gv.innerHTML='<div class="vacio">Nadie de tu lista está en vivo ahora mismo.</div>';
   const off=vis.filter(p=>!(V.canales[p.slug]||{}).vivo).sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug)));
   $("#offT").textContent=`Desconectados (${off.length})`; $("#offT").style.display=off.length?"":"none";
   for(const p of off){ const d=document.createElement("div"); d.className="off"; d.appendChild(avLink(p.slug));
     const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n);
-    const r=document.createElement("div"); r.className="redes"; r.appendChild(enlace(kUrl(p.slug)+"/clips","btn sm","✂ Clips")); if(p.x) r.appendChild(redX(p.x,true,true));
+    const r=document.createElement("div"); r.className="redes"; r.appendChild(enlace(kUrl(p.slug)+"/clips","btn sm","✂ Clips")); { const ru=redUna(p); if(ru) r.appendChild(ru); }
     d.appendChild(r); go.appendChild(d); }
   $("#bElegir").textContent= OCULTOS.size? `⚙ Elegir canales (${P.participantes.length-OCULTOS.size})` : "⚙ Elegir canales"; }
 
