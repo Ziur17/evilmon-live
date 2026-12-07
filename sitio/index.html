@@ -99,6 +99,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .admItem select{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:9px 11px;color:#fff;font:inherit;outline:0}
 .admItem select option{background:#1a0f2e}
 .admItem .cred{display:flex;gap:8px}.admItem .cred input{flex:1;min-width:0}
+.irOrig{position:absolute;right:8px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 6px;border-radius:999px;background:rgba(8,4,16,.82);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:14px;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,transform .15s}
+.irOrig:hover{background:var(--naranja,#ff8a00);transform:scale(1.08)}.irOrig img,.irOrig svg{width:16px;height:16px;object-fit:contain}.irOrig b{font-size:14px;line-height:1}
+.vert .irOrig{height:26px;padding:0 7px 0 5px}
 .stB{cursor:pointer;position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;z-index:3;box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.6);background:#1a1030;transition:transform .15s}
 .stB:hover{transform:scale(1.15)}.stB img,.stB .ini{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
 .vert .stB{width:30px;height:30px}
@@ -839,6 +842,9 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer
     d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo,url);
   } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span><img class="logoX" src="ico_x.png" alt="" style="${tipo==="x"?"":"display:none"}"></a><div class="tx"></div>`; d.querySelector("a").href=url; }
   d.querySelector(".tx").textContent=titulo||"";
+  if(url){ const r={youtube:"YouTube",tiktok:"TikTok",x:"Twitter",instagram:"Instagram"}[tipo]||"la página original", o=document.createElement("span");
+    o.className="irOrig"; o.title="Ver en "+r; o.setAttribute("role","link"); o.innerHTML=`${ico}<b>↗</b>`;
+    o.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(url,"_blank","noopener"); }; d.querySelector(".vid").appendChild(o); }
   if(streamer){ const b=document.createElement("span"); b.className="stB"; b.title=nombre(streamer)+" · ir a su Kick"; b.appendChild(avatar(streamer)); b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(kUrl(streamer),"_blank","noopener"); }; d.querySelector(".vid").appendChild(b); }
   if(pieIzq||pieDer){ const p=document.createElement("div"); p.className="pie2"; p.innerHTML=`<span class="izq">${pieIzq||""}</span><span class="der">${pieDer||""}</span>`; d.querySelector(".tx").appendChild(p); }
   else if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
