@@ -90,6 +90,12 @@ export async function onRequest({ request, env }) {
       } catch (e) { r.aviso = "No se pudo leer " + r.red; }
     }
     if (!r.usuario) { const m = url.match(/tiktok\.com\/@([\w.]+)/); if (m) r.usuario = "@" + m[1]; }
+    if (r.miniatura && r.red === "tiktok" && env.BUZON) {
+      try {
+        const im = await fetch(r.miniatura);
+        if (im.ok) { const buf = await im.arrayBuffer(); if (buf.byteLength < 1500000) { const k = "mini-" + Date.now().toString(36); await env.BUZON.put("carta:" + k, buf, { metadata: { tipo: im.headers.get("content-type") || "image/jpeg" } }); r.miniatura = "/api/carta/" + k; } }
+      } catch (e) {}
+    }
     return resp({ ok: true, ...r });
   }
   if (accion === "subirCarta") {
@@ -102,7 +108,7 @@ export async function onRequest({ request, env }) {
     return resp({ ok: true, url: "/api/carta/" + slug + "?v=" + Date.now() });
   }
   if (accion === "guardarMomentos") {
-    const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre"];
+    const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre", "formato", "mini"];
     const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {
       const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = (k === "prueba" || k === "propietario") ? !!o[k] : String(o[k]).slice(0, 300); return n; });
     const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000) };

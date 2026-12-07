@@ -111,6 +111,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .verBox{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:96vw}
 .verCab{display:flex;align-items:center;gap:12px;width:100%;color:#fff;font-weight:800;font-size:16px}.verCab b{flex:1;text-shadow:var(--sombra)}
 .marco{width:min(92vw,calc(82vh*16/9),1600px);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.marco.tw{width:min(560px,94vw);height:min(86vh,900px);aspect-ratio:auto;background:#000;overflow:auto}
 .marco.vert{width:auto;height:min(84vh,calc(92vw*16/9));aspect-ratio:9/16}
 .ctaMom{display:inline-flex;align-items:center;gap:16px;margin:26px auto 4px;padding:14px 26px 14px 18px;border-radius:999px;cursor:pointer;text-align:left;color:#fff;text-decoration:none;background:linear-gradient(90deg,rgba(255,61,61,.95),rgba(255,138,0,.95));box-shadow:0 8px 30px rgba(255,90,30,.45);animation:ctaPulso 2.4s ease-in-out infinite;transition:transform .2s}
 .ctaMom:hover{transform:translateY(-3px) scale(1.03)}.ctaMom .ico{font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.25)}
@@ -221,7 +222,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mom .tx{padding:10px 12px 12px;font-weight:700;font-size:14px;line-height:1.35}
 .mom .tx small{display:block;color:var(--gris);font-weight:500;font-size:12px;margin-top:3px}
 .mom.enl .vid{display:grid;place-items:center;background:linear-gradient(160deg,#1d1035,#0d0718)}
-.mom.enl .vid img{width:64px;height:64px;border-radius:50%}
+.mom.enl .vid>img.logoX{width:64px;height:64px;border-radius:50%}
 .vacioM{grid-column:1/-1;text-align:center;color:var(--gris);padding:30px 10px;font-size:15px}
 .bFondo{position:fixed;right:16px;bottom:16px;z-index:30;display:none;align-items:center;gap:8px;background:rgba(10,5,22,.8);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:999px;cursor:pointer;transition:.15s}
 .bFondo:hover{border-color:rgba(255,255,255,.5)}
@@ -637,6 +638,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <label id="mvStreamerFila">Streamer<select id="mvStreamer"></select></label>
     <label>Propietario del video<select id="mvProp"><option value="=">— No cambiar —</option><option value="si">Mostrar propietario</option><option value="no">Ocultar propietario</option></select></label>
     <label>Enviado por<input id="mvEnv" placeholder="— No cambiar — (escribe @usuario para cambiarlo)"></label>
+    <label>Formato<select id="mvFormato"><option value="=">— No cambiar —</option><option value="">Automático</option><option value="horizontal">🎬 Video (horizontal)</option><option value="vertical">📱 Short (vertical)</option></select></label>
     <label>Red de quien lo envió<select id="mvRed"><option value="=">— No cambiar —</option><option>Twitter</option><option>TikTok</option><option>Kick</option><option>YouTube</option><option>Instagram</option><option>Otra</option></select></label>
     <label class="chk"><input type="checkbox" id="mvEnvBorrar"> Quitar "Enviado por" de todos</label>
     <p class="nota">Solo se cambia lo que elijas. Se aplica al guardar.</p>
@@ -831,20 +833,20 @@ const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w
 function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer,streamer}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":"");
   const ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[tipo]||"";
   const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER",instagram:"INSTAGRAM"}[tipo]||"ENLACE";
-  if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
-    const grande= !mini&&tipo!=="youtube"? `<img class="logoG" src="${tipo==="tiktok"?"ico_tt.png":"ico_ig.png"}" alt="">` : "";
+  if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"||tipo==="x"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="x"? "background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),transparent 60%),#0b0b10" : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
+    const grande= !mini&&tipo!=="youtube"? `<img class="logoG" src="${tipo==="tiktok"?"ico_tt.png":tipo==="x"?"ico_x.png":"ico_ig.png"}" alt="">` : "";
     d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span>${grande}<div class="pl"><i></i></div></div><div class="tx"></div>`;
     d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo,url);
-  } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span>${ico}</a><div class="tx"></div>`; d.querySelector("a").href=url; }
+  } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span><img class="logoX" src="ico_x.png" alt="" style="${tipo==="x"?"":"display:none"}"></a><div class="tx"></div>`; d.querySelector("a").href=url; }
   d.querySelector(".tx").textContent=titulo||"";
   if(streamer){ const b=document.createElement("span"); b.className="stB"; b.title=nombre(streamer)+" · ir a su Kick"; b.appendChild(avatar(streamer)); b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(kUrl(streamer),"_blank","noopener"); }; d.querySelector(".vid").appendChild(b); }
   if(pieIzq||pieDer){ const p=document.createElement("div"); p.className="pie2"; p.innerHTML=`<span class="izq">${pieIzq||""}</span><span class="der">${pieDer||""}</span>`; d.querySelector(".tx").appendChild(p); }
   else if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
   return d; }
-function abrirReproductor(tipo,id,vertical,titulo,url){ const src= tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0` : `https://www.instagram.com/p/${id}/embed/`;
-  const m=$("#marcoVer"); m.className="marco"+(vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`;
+function abrirReproductor(tipo,id,vertical,titulo,url){ const src= tipo==="x"? `https://platform.twitter.com/embed/Tweet.html?id=${id}&theme=dark&dnt=true&lang=es` : tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0` : `https://www.instagram.com/p/${id}/embed/`;
+  const m=$("#marcoVer"); m.className="marco"+(tipo==="x"?" tw":vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`;
   $("#tVer").textContent=titulo||"";
-  const red={youtube:["YouTube",YT],tiktok:["TikTok",'<img src="ico_tt.png" alt="">'],instagram:["Instagram",'<img src="ico_ig.png" alt="" style="border-radius:24%">']}[tipo]||["la página",""];
+  const red={x:["Twitter",'<img src="ico_x.png" alt="">'],youtube:["YouTube",YT],tiktok:["TikTok",'<img src="ico_tt.png" alt="">'],instagram:["Instagram",'<img src="ico_ig.png" alt="" style="border-radius:24%">']}[tipo]||["la página",""];
   const real=url||(tipo==="youtube"?"https://www.youtube.com/watch?v="+id:tipo==="tiktok"?"https://www.tiktok.com/video/"+id:"https://www.instagram.com/p/"+id+"/");
   const b=$("#irVer"); b.href=real; b.innerHTML=`${red[1]}<span>Ver en ${red[0]}</span><b>↗</b>`;
   $("#cVer").classList.add("on"); }
@@ -865,7 +867,9 @@ function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let t
   else if(tipo==="tiktok"||/tiktok\.com/.test(u)){ tipo="tiktok"; const m=u.match(/video\/(\d+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
   else if(tipo==="instagram"||/instagram\.com/.test(u)){ tipo="instagram"; const m=u.match(/\/(?:p|reel|reels)\/([\w-]+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
   else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(u)) tipo="x";
-  const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=ti.mini||"";
+  if(o.formato==="vertical") vertical=true; else if(o.formato==="horizontal") vertical=false;
+  const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=o.mini||ti.mini||"";
+  if(tipo==="x"){ const m=u.match(/status(?:es)?\/(\d+)/); id=m&&m[1]; if(!id) tipo="otro"; }
   const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter"}[tipo]||"Ver clip";
   const prop=propietarioDe(o,tipo,ti), env=o.enviadoPor? `<span class="ired">${ICO_RED[o.red]||""}</span>Enviado por ${esc(o.enviadoPor)}` : "";
   const streamer=o.streamer? slugDe(o.streamer)||"" : "";
@@ -930,10 +934,10 @@ $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
 function editarVarios(n,conStreamer){ return new Promise(ok=>{ const c=$("#cMasivo");
   $("#mvTit").textContent=`✏ Editar ${n} clip${n===1?"":"s"} a la vez`; $("#mvStreamerFila").style.display=conStreamer?"":"none";
   const sel=$("#mvStreamer"); sel.innerHTML='<option value="=">— No cambiar —</option><option value="">— Sin streamer —</option>'+listaStreamers().map(x=>`<option value="${x.slug}">${esc(x.n)}</option>`).join("");
-  $("#mvProp").value="="; $("#mvEnv").value=""; $("#mvEnvBorrar").checked=false; $("#mvRed").value="=";
+  $("#mvProp").value="="; $("#mvEnv").value=""; $("#mvEnvBorrar").checked=false; $("#mvRed").value="="; $("#mvFormato").value="=";
   const fin=v=>{ c.classList.remove("on"); ok(v); };
   $("#mvNo").onclick=()=>fin(null); c.onclick=e=>{ if(e.target===c) fin(null); };
-  $("#mvSi").onclick=()=>fin({streamer:sel.value, prop:$("#mvProp").value, env:$("#mvEnv").value.trim(), envBorrar:$("#mvEnvBorrar").checked, red:$("#mvRed").value});
+  $("#mvSi").onclick=()=>fin({streamer:sel.value, prop:$("#mvProp").value, env:$("#mvEnv").value.trim(), envBorrar:$("#mvEnvBorrar").checked, red:$("#mvRed").value, formato:$("#mvFormato").value});
   c.classList.add("on"); }); }
 function confirmar(texto,siTxt){ return new Promise(ok=>{ const c=$("#cConf"); $("#confTxt").textContent=texto; $("#confSi").textContent=siTxt||"Sí, borrar";
   const fin=v=>{ c.classList.remove("on"); $("#confSi").onclick=$("#confNo").onclick=c.onclick=null; ok(v); };
@@ -961,7 +965,7 @@ function admMomCopia(){ const m=ADM.datos.momentos||{eufonia:[],otros:[],ocultos
   ADM.sel=new Set(); ADM.edit={eufonia:[...nuevos,...JSON.parse(JSON.stringify(m.eufonia||[]))], otros:JSON.parse(JSON.stringify(m.otros||[])), ocultos:[...oc]}; ADM.sucio=false; }
 function miniDe(o){ const id=ytId(o.url); if(id) return `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">`;
   if(/tiktok/.test(o.url)) return '<img src="ico_tt.png" alt="" class="ic">'; if(/instagram/.test(o.url)) return '<img src="ico_ig.png" alt="" class="ic">'; if(/(x|twitter)\.com/.test(o.url)) return '<img src="ico_x.png" alt="" class="ic">'; return "🔗"; }
-const esVert=o=>/shorts\/|tiktok\.com|instagram\.com/.test(String(o.url||""));
+const esVert=o=>o.formato==="vertical"||(o.formato!=="horizontal"&&/shorts\/|tiktok\.com|instagram\.com/.test(String(o.url||"")));
 function admTexto(o){ const T=((V.youtube||{}).titulos)||{}, id=ytId(o.url), ti=T[id]||{}; return sinTildes([o.titulo,ti.titulo,o.enviadoPor,ti.autor,o.autor,o.url,o.streamer&&slugDe(o.streamer)?nombre(slugDe(o.streamer)):o.streamer].join(" ")); }
 function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
   const cab=document.createElement("div"); cab.className="momCab";
@@ -993,7 +997,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
     if(!marc.length) return;
     if(a==="editar"){ const r=await editarVarios(marc.length, sec==="otros"); if(!r) return;
       for(const o of marc){ if(r.streamer!=="=") o.streamer=r.streamer; if(r.prop!=="=") o.propietario= r.prop==="si";
-        if(r.envBorrar){ delete o.enviadoPor; } else if(r.env) o.enviadoPor=r.env; if(r.red!=="=") o.red=r.red; }
+        if(r.envBorrar){ delete o.enviadoPor; } else if(r.env) o.enviadoPor=r.env; if(r.red!=="=") o.red=r.red; if(r.formato!=="="){ if(r.formato) o.formato=r.formato; else delete o.formato; } }
       ADM.sucio=true; admPintar(); return; }
     if(a==="borrar"){ if(!(await confirmar(`¿Quitar ${marc.length} clip${marc.length===1?"":"s"} de la página? Se aplica al guardar.`,"Sí, quitar"))) return;
       for(const o of marc){ const id=ytId(o.url); if(o.auto&&id) ADM.edit.ocultos.push(id); } ADM.edit[sec]=lista.filter(o=>!ADM.sel.has(o)); ADM.sel=new Set(); }
@@ -1098,6 +1102,8 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
     <label>Pega el enlace (YouTube, TikTok, Twitter, Instagram…)<div style="display:flex;gap:8px"><input data-f="url" placeholder="https://..." style="flex:1"><button class="btn sm prim" data-det style="white-space:nowrap">🔍 Detectar</button></div></label>
     <div class="detPrev" data-prev style="display:none"></div>
     <label>Sección<select data-f="sec"><option value="otros">Otros mejores momentos</option><option value="eufonia">Eufonia Studio (solo videos)</option></select></label>
+    <div style="display:flex;gap:8px"><label style="flex:1">Formato<select data-f="formato"><option value="">Automático</option><option value="horizontal">🎬 Video (horizontal)</option><option value="vertical">📱 Short (vertical)</option></select></label>
+      <label style="flex:1">Miniatura<div style="display:flex;gap:6px"><button class="btn sm" data-mini type="button" style="flex:1">🖼 Subir o pegar (Ctrl+V)</button></div></label></div>
     <label>Título<input data-f="titulo" maxlength="120"></label>
     <label>Streamer<select data-f="streamer"><option value="">— Sin streamer —</option>${listaStreamers().map(x=>`<option value="${x.slug}">${esc(x.n)}</option>`).join("")}</select></label>
     <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">Propietario del clip<input data-f="propNombre" placeholder="@usuario o nombre"></label><label style="flex-direction:row;align-items:center;gap:6px;white-space:nowrap;padding-bottom:12px"><input type="checkbox" data-f="propietario" style="width:auto"> Mostrar</label></div>
@@ -1107,13 +1113,23 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
   const v=k=>c.querySelector(`[data-f="${k}"]`), msg=t=>{ const m=c.querySelector("[data-msg]"); m.style.color="var(--rojo)"; m.textContent=t||""; };
   v("sec").value=sec0==="eufonia"?"eufonia":"otros";
   c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>c.classList.remove("on")); c.onclick=e=>{ if(e.target===c) c.classList.remove("on"); };
-  let ultimo="";
+  let ultimo="", mini="";
+  const pintarMini=()=>{ const b=c.querySelector("[data-mini]"); b.innerHTML= mini? `<img src="${esc(mini)}" style="height:22px;border-radius:4px;vertical-align:middle"> Cambiar` : "🖼 Subir o pegar (Ctrl+V)"; const im=c.querySelector(".detMini"); if(im&&mini) im.src=mini; };
+  const subirMini=async file=>{ const b=c.querySelector("[data-mini]"); b.textContent="Subiendo…";
+    try{ const img=await createImageBitmap(file), k=Math.min(1,720/Math.max(img.width,img.height)), cv=document.createElement("canvas"); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k); cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      if(!v("formato").value) v("formato").value= cv.height>cv.width? "vertical" : "horizontal";
+      const r=await admPedir("POST",{accion:"subirCarta",datos:{slug:"mini-"+Date.now().toString(36),imagen:cv.toDataURL("image/webp",0.82)}}); mini=r.url; pintarMini(); msg(""); }
+    catch(e){ msg("No se pudo subir la miniatura: "+e.message); pintarMini(); } };
+  c.querySelector("[data-mini]").onclick=()=>{ const fi=document.createElement("input"); fi.type="file"; fi.accept="image/*"; fi.onchange=()=>{ if(fi.files[0]) subirMini(fi.files[0]); }; fi.click(); };
+  c.addEventListener("paste",e=>{ const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); subirMini(it.getAsFile()); } });
   const detectar=async()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)||url===ultimo) return; ultimo=url;
     const b=c.querySelector("[data-det]"), pv=c.querySelector("[data-prev]"); b.disabled=true; b.textContent="Detectando…"; msg("");
     try{ const r=await admPedir("POST",{accion:"detectar",datos:{url}});
       if(r.titulo) v("titulo").value=r.titulo.slice(0,120);
       const prop=r.usuario||r.autor||""; if(prop){ v("propNombre").value=prop; v("propietario").checked=true; }
       if(r.vertical||r.red!=="youtube") v("sec").value="otros";
+      v("formato").value= r.red==="twitter"||r.red==="web"||r.red==="kick"? "" : (r.vertical?"vertical":"horizontal");
+      if(r.miniatura){ mini=r.miniatura; pintarMini(); }
       const sug=sugerirStreamer([r.titulo,r.autor,r.usuario].join(" ")); if(sug) v("streamer").value=sug;
       const ico={youtube:YT,tiktok:'<img src="ico_tt.png" alt="">',twitter:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[r.red]||"🔗";
       pv.style.display=""; pv.innerHTML=`${r.miniatura?`<img class="detMini${r.vertical?" v":""}" src="${esc(r.miniatura)}" alt="" onerror="this.remove()">`:""}<div><div class="detRed">${ico} ${RED_NOM[r.red]||"Enlace"}${r.vertical?" · vertical":""}</div><b>${esc(r.titulo||"(sin título: escríbelo abajo)")}</b><span>${esc(prop||"")}</span>${sug?`<span>👤 Streamer detectado: ${esc(nombre(sug))}</span>`:""}${r.aviso?`<span style="color:var(--oro)">⚠ ${esc(r.aviso)}</span>`:""}</div>`;
@@ -1123,9 +1139,10 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
   c.querySelector("[data-det]").onclick=()=>{ ultimo=""; detectar(); };
   v("url").addEventListener("paste",()=>setTimeout(detectar,50)); v("url").addEventListener("change",detectar);
   const agregar=()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)){ msg("Pon un enlace válido"); return null; }
-    let sec=v("sec").value; if(sec==="eufonia"&&/shorts\/|tiktok\.com|instagram\.com/i.test(url)) sec="otros";
+    let sec=v("sec").value; if(sec==="eufonia"&&(v("formato").value==="vertical"||(!v("formato").value&&/shorts\/|tiktok\.com|instagram\.com/i.test(url)))) sec="otros";
     const lista=ADM.edit[sec]; if(ADM.edit.eufonia.some(o=>o.url===url)||ADM.edit.otros.some(o=>o.url===url)){ msg("Ese enlace ya está publicado"); return null; }
-    const o={url,fecha:(v("fecha").value||hoyLocal())+"T12:00:00Z"}; for(const k of ["titulo","streamer","enviadoPor","red","propNombre"]){ const x=v(k).value.trim(); if(x) o[k]=x; }
+    const o={url,fecha:(v("fecha").value||hoyLocal())+"T12:00:00Z"}; for(const k of ["titulo","streamer","enviadoPor","red","propNombre","formato"]){ const x=v(k).value.trim(); if(x) o[k]=x; }
+    if(mini) o.mini=mini;
     if(o.enviadoPor&&!o.enviadoPor.startsWith("@")&&o.red&&o.red!=="YouTube") o.enviadoPor="@"+o.enviadoPor;
     o.propietario=v("propietario").checked; if(!o.propietario) delete o.propNombre;
     lista.unshift(o); ADM.sucio=true; return o; };
