@@ -639,6 +639,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .shG{display:flex;flex-wrap:wrap;gap:6px}.shG div{text-align:center;width:76px;cursor:pointer}.shG img{width:60px;height:60px;image-rendering:pixelated;display:block;margin:0 auto}.shG small{font-size:10.5px;color:var(--gris);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dexG .rzB{display:inline-block;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:999px;margin-top:3px}
 @media (max-width:760px){.cmpG{grid-template-columns:1fr 1fr;gap:8px}.cmpPk{grid-template-columns:40px 1fr;padding:4px}.cmpPk img{width:40px;height:40px}.cmpPk small{font-size:10px}.cmpSel select{min-width:140px;flex:1}.estNum{grid-template-columns:repeat(2,1fr)}.estNum b{font-size:26px}}
+.kickV{position:relative;overflow:hidden}.kBlur{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(18px) brightness(.45) saturate(1.3);z-index:0}.kickV>*:not(.kBlur){z-index:1}
 /* ===== Equipos Pokémon ===== */
 .eqAviso{display:inline-flex;gap:8px;align-items:center;margin:0 auto 10px;padding:6px 14px;border-radius:999px;background:rgba(255,200,58,.14);border:1px solid rgba(255,200,58,.5);color:var(--oro);font-weight:800;font-size:13px}
 .eqTop{text-align:center}
@@ -1152,16 +1153,22 @@ function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.
   VIVOS_ANTES=ahora; }
 
 const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
+const KMINI={}; const kickMini=id=>KMINI[id]||(KMINI[id]=fetch("/api/kickclip?id="+encodeURIComponent(id)).then(r=>r.json()).catch(()=>null));
 function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer,streamer}){ const d=document.createElement("div"); d.className="mom"+(vertical?" vert":""); d._url=url;
-  const ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[tipo]||"";
-  const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER",instagram:"INSTAGRAM"}[tipo]||"ENLACE";
+  let ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[tipo]||"";
+  const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER",instagram:"INSTAGRAM",kick:"KICK"}[tipo]||"ENLACE";
+  if(tipo==="kick") ico='<img src="ico_kick.png" alt="" style="border-radius:50%">';
   if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"||tipo==="x"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="x"? "background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),transparent 60%),#0b0b10" : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
     const grande= !mini&&tipo!=="youtube"? `<img class="logoG" src="${tipo==="tiktok"?"ico_tt.png":tipo==="x"?"ico_x.png":"ico_ig.png"}" alt="">` : "";
     d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span>${grande}<div class="pl"><i></i></div></div><div class="tx"></div>`;
     d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo,url);
+  } else if(tipo==="kick"){ // Clip de Kick: portada con estilo de Kick y, si Kick la da, la miniatura real
+    d.className+=" enl"; const fo=streamer&&(V.canales[streamer]||{}).foto;
+    d.innerHTML=`<a class="vid kickV" target="_blank" rel="noopener" style="background:radial-gradient(circle at 50% 40%,rgba(83,252,24,.28),transparent 62%),#0b0f0b">${fo?`<span class="kBlur" style="background-image:url('${fo}')"></span>`:""}<span class="et">${ico}${et}</span><img class="logoG" src="ico_kick.png" alt="" style="border-radius:22%"><div class="pl"><i></i></div></a><div class="tx"></div>`; d.querySelector("a").href=url;
+    if(id) kickMini(id).then(k=>{ if(k&&k.thumb){ const a=d.querySelector(".vid"); a.style.background=`#000 url("${k.thumb}") center/cover`; const b=a.querySelector(".kBlur"); if(b) b.remove(); const lg=a.querySelector(".logoG"); if(lg) lg.remove(); if(!titulo||titulo==="Clip de Kick") d.querySelector(".tx").firstChild&&(d.querySelector(".tx").firstChild.textContent=k.titulo||titulo); } });
   } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span><img class="logoX" src="ico_x.png" alt="" style="${tipo==="x"?"":"display:none"}"></a><div class="tx"></div>`; d.querySelector("a").href=url; }
   d.querySelector(".tx").textContent=titulo||"";
-  if(url){ const r={youtube:"YouTube",tiktok:"TikTok",x:"Twitter",instagram:"Instagram"}[tipo]||"la página original", o=document.createElement("span");
+  if(url){ const r={youtube:"YouTube",tiktok:"TikTok",x:"Twitter",instagram:"Instagram",kick:"Kick"}[tipo]||"la página original", o=document.createElement("span");
     o.className="irOrig"; o.title="Ver en "+r; o.setAttribute("role","link"); o.innerHTML=`${ico}<b>↗</b>`;
     o.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(url,"_blank","noopener"); }; d.querySelector(".vid").appendChild(o); }
   if(streamer){ const b=document.createElement("span"); b.className="stB"; b.title=nombre(streamer)+" · ir a su Kick"; b.appendChild(avatar(streamer)); b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(kUrl(streamer),"_blank","noopener"); }; d.querySelector(".vid").appendChild(b); }
@@ -1192,10 +1199,11 @@ function tarjetaDe(o,porDefecto){ const TIT=((V.youtube||{}).titulos)||{}; let t
   else if(tipo==="tiktok"||/tiktok\.com/.test(u)){ tipo="tiktok"; const m=u.match(/video\/(\d+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
   else if(tipo==="instagram"||/instagram\.com/.test(u)){ tipo="instagram"; const m=u.match(/\/(?:p|reel|reels)\/([\w-]+)/); id=m&&m[1]; vertical=true; if(!id) tipo="otro"; }
   else if(tipo==="x"||tipo==="twitter"||/(x|twitter)\.com/.test(u)) tipo="x";
+  else if(/kick\.com/.test(u)){ const m=u.match(/kick\.com\/([\w-]+)\/clips?\/(clip_\w+)/)||u.match(/kick\.com\/([\w-]+)\?clip=(clip_\w+)/); tipo="kick"; id=m&&m[2]; if(m&&!o.streamer&&slugDe(m[1])) o={...o,streamer:m[1]}; }
   if(o.formato==="vertical") vertical=true; else if(o.formato==="horizontal") vertical=false;
   const ti=(tipo==="tiktok"? TIT["tt:"+id] : TIT[id])||{}; mini=o.mini||ti.mini||""; if(tipo==="youtube"&&/ytimg\.com/.test(mini)) mini=""; // en YouTube se usa la miniatura real (vertical en shorts) en vez del fotograma que da oEmbed
   if(tipo==="x"){ const m=u.match(/status(?:es)?\/(\d+)/); id=m&&m[1]; if(!id) tipo="otro"; }
-  const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter"}[tipo]||"Ver clip";
+  const nom={youtube:vertical?"Short de YouTube":"Video de YouTube",tiktok:"Clip de TikTok",instagram:"Publicación de Instagram",x:"Publicación de Twitter",kick:"Clip de Kick"}[tipo]||"Ver clip";
   const prop=propietarioDe(o,tipo,ti), env=o.enviadoPor? `<span class="ired">${ICO_RED[o.red]||""}</span>Enviado por ${esc(o.enviadoPor)}` : "";
   const streamer=o.streamer? slugDe(o.streamer)||"" : "";
   if(prop||env) return tarjetaVideo({tipo,id,url:u,titulo:o.titulo||ti.titulo||porDefecto||nom,vertical,mini,pieIzq:prop,pieDer:env,streamer});
