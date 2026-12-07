@@ -2,6 +2,7 @@ import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { leerEstadisticas } from "./evento.js";
+import { cargarHorario } from "../../lib/horario.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
 // GET  -> lista pendientes, publicados y sugerencias
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
@@ -31,9 +32,9 @@ export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, eqp, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
+    const [pend, sug, eqp, horario, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
-    return resp({ ok: true, pend, sug, eqp, momentos, participantes, anuncios, stats });
+    return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, stats });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {} } = await request.json().catch(() => ({}));
@@ -67,6 +68,15 @@ export async function onRequest({ request, env }) {
       if (eq && eq.equipos) { let c2 = false; for (const r of ren) if (eq.equipos[r.de]) { eq.equipos[r.a] = eq.equipos[r.de]; delete eq.equipos[r.de]; c2 = true; } if (c2) await env.BUZON.put("equipos", JSON.stringify(eq)); }
     }
     return resp({ ok: true });
+  }
+  if (accion === "guardarHorario") {
+    const hora = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || "")) ? String(v) : "";
+    const fecha = v => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(v || "")) ? String(v) : "";
+    const h = { inicio: fecha(datos.inicio), abre: hora(datos.abre), cierra: hora(datos.cierra), fin: fecha(datos.fin),
+      forzar: ["", "abierto", "cerrado"].includes(datos.forzar) ? datos.forzar : "", nota: String(datos.nota || "").trim().slice(0, 120) };
+    if (!h.abre || !h.cierra) return resp({ ok: false, error: "Pon la hora de apertura y de cierre" }, 400);
+    await env.BUZON.put("horario", JSON.stringify(h));
+    return resp({ ok: true, horario: h });
   }
   if (accion === "guardarAnuncios") {
     const lista = (Array.isArray(datos.anuncios) ? datos.anuncios : []).slice(0, 200).map(o => ({

@@ -536,6 +536,34 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .ctaMom b{font-size:19px;white-space:nowrap}
   .fecha{margin-top:4px}
 }
+/* ===== Estado del server / cuenta regresiva ===== */
+.srv{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px;cursor:pointer}
+.srvPre{display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(10,5,22,.62);border:1px solid rgba(255,200,58,.45);backdrop-filter:blur(8px);border-radius:20px;padding:10px 22px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.srvPre .t{font-weight:900;color:var(--oro);letter-spacing:1.5px;font-size:clamp(12px,1vw,16px);text-shadow:var(--sombra)}
+.cd{display:flex;gap:8px;align-items:flex-start}
+.cd div{min-width:64px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,rgba(255,61,61,.9),rgba(255,122,26,.9));border-radius:12px;padding:6px 6px 5px;box-shadow:0 6px 18px rgba(255,80,30,.35)}
+.cd b{font-family:Burbank,Impact,sans-serif;font-size:clamp(28px,2.6vw,44px);line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.cd span{font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase;opacity:.9}
+.cd i{font-family:Burbank,Impact,sans-serif;font-style:normal;font-size:30px;color:var(--oro);align-self:center;margin-top:-10px}
+.srvPill{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:7px 18px 7px 14px;background:rgba(10,5,22,.7);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35);border:1.5px solid}
+.srvPill .dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px}
+.srvPill b{font-family:Burbank,Impact,sans-serif;font-size:clamp(19px,1.5vw,26px);letter-spacing:.8px;line-height:1}
+.srvPill span{font-weight:800;font-size:clamp(13px,1vw,16px);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.srvPill.on{border-color:rgba(83,252,24,.75)}.srvPill.on b{color:var(--kick)}.srvPill.on .dot{background:var(--kick);box-shadow:0 0 0 0 rgba(83,252,24,.7);animation:srvLat 1.6s infinite}
+.srvPill.off{border-color:rgba(255,45,61,.7)}.srvPill.off b{color:#ff5a66}.srvPill.off .dot{background:var(--rojo)}
+.srvPill.fin{border-color:rgba(255,200,58,.6)}.srvPill.fin b{color:var(--oro)}
+@keyframes srvLat{0%{box-shadow:0 0 0 0 rgba(83,252,24,.7)}70%{box-shadow:0 0 0 10px rgba(83,252,24,0)}100%{box-shadow:0 0 0 0 rgba(83,252,24,0)}}
+.srvSub{font-size:12.5px;color:#e6dcf7;font-weight:600;text-shadow:var(--sombra);text-align:center}
+.srvSub .tuH::before{content:" · "}@media (max-width:760px){.srvSub .tuH{display:block}.srvSub .tuH::before{content:""}}
+.srvNota{font-size:13px;font-weight:800;color:var(--oro);text-shadow:var(--sombra)}
+#bHorario.on::after,#bHorario.off::after{content:"";position:absolute;bottom:-3px;right:-3px;width:11px;height:11px;border-radius:50%;border:2px solid #0c0618}
+#bHorario.on::after{background:var(--kick)}#bHorario.off::after{background:var(--rojo)}
+.horAdm{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:900px}
+.horAdm label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:#e6dcf7}
+.horAdm input,.horAdm select{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 11px;color:#fff;font:inherit;outline:0;color-scheme:dark}
+.horAdm select option{background:#1a0f2e}
+@media (max-width:760px){.srv{margin-top:8px}.srvPre{padding:8px 12px 10px;border-radius:16px}.cd{gap:5px}.cd div{min-width:52px;padding:5px 4px 4px}.cd b{font-size:28px}.cd span{font-size:8.5px}.cd i{display:none}
+  .srvPill{padding:6px 14px 6px 11px;gap:8px}.srvPill b{font-size:18px}.srvPill span{font-size:12.5px}.srvSub{font-size:11.5px;padding:0 6px}}
 /* ===== Equipos Pokémon ===== */
 .eqAviso{display:inline-flex;gap:8px;align-items:center;margin:0 auto 10px;padding:6px 14px;border-radius:999px;background:rgba(255,200,58,.14);border:1px solid rgba(255,200,58,.5);color:var(--oro);font-weight:800;font-size:13px}
 .eqTop{text-align:center}
@@ -546,11 +574,11 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqCab{display:flex;align-items:center;gap:10px;min-width:0}.eqCab .av{width:38px;height:38px;flex:0 0 38px}.eqCab .av img,.eqCab .av .ini{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .eqCab .nm{flex:1;min-width:0}.eqCab .nm b{display:block;font-family:Burbank,Impact,sans-serif;font-size:21px;letter-spacing:.4px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqCab .nm small{color:var(--gris);font-size:11.5px}
 .eqSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.pkS{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px 4px 6px;text-align:center;min-width:0}
-.pkS img{width:72px;height:72px;image-rendering:pixelated;display:block;margin:0 auto -4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.pkS{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 4px 6px;text-align:center;min-width:0}
+.pkS img{width:72px;height:72px;image-rendering:pixelated;display:block;margin:-8px auto -4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .pkS .pn{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkS .pe{font-size:10.5px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pkS .nv{position:absolute;top:4px;left:5px;font-size:10.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 5px}
-.pkS .sh{position:absolute;top:3px;right:5px;font-size:13px}
+.pkS .nv{z-index:2;position:absolute;top:4px;left:5px;font-size:10.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 5px}
+.pkS .sh{z-index:2;position:absolute;top:3px;right:5px;font-size:13px}
 .pkS.ko img{filter:grayscale(1) brightness(.55)}.pkS.ko .pn{text-decoration:line-through;color:var(--gris)}.pkS.ko::after{content:"✖";position:absolute;inset:0;display:grid;place-items:center;font-size:46px;color:rgba(255,45,61,.75);pointer-events:none;padding-bottom:22px}
 .pkS.vac{display:grid;place-items:center;min-height:104px;color:rgba(255,255,255,.2);font-size:22px}
 .tps{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:3px}.tp{font-size:9px;font-weight:800;text-transform:uppercase;padding:1px 5px;border-radius:5px;color:#fff;letter-spacing:.3px}
@@ -617,6 +645,15 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .pkRes button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px;color:#fff;cursor:pointer;text-align:center}.pkRes button:hover,.pkRes button.sel{border-color:var(--oro);background:rgba(255,200,58,.14)}
 .pkRes img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto}.pkRes b{display:block;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pkRes small{color:var(--gris);font-size:10px}
 @media (max-width:900px){.eqEd{grid-template-columns:1fr}.eqLst{max-height:none;flex-direction:row;overflow-x:auto;padding-bottom:6px}.eqLst button{flex:0 0 auto}.eqLst .mi{display:none}.eqSlE{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .eqEnvCta .btn{white-space:normal;text-align:center;justify-content:center;font-size:15px;padding:11px 16px;max-width:100%;line-height:1.2}
+  .eqCab{gap:7px}.eqCab .nm b{font-size:19px}.eqCab .nm small{font-size:10.5px;display:block;line-height:1.25}
+  .eqVerCab{padding:10px 10px;gap:6px}.eqVerCab .nm{flex:1 1 0;min-width:0}.eqVerCab .btn.sm{padding:5px 8px}.eqVerCab .nm b{font-size:23px}.eqVerCab .nm small{font-size:11px;line-height:1.25;display:block}.eqVerCab .av img,.eqVerCab .av .ini{width:42px;height:42px}.eqVerCab .eqNum{font-size:21px}
+  .eqVerPie{padding:0 12px 12px}.eqVerPie .btn{white-space:normal}
+  .admTabs{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.admTabs>*{flex:0 0 auto}
+  .eqSlE{grid-template-columns:1fr!important}
+  .tab{overflow:hidden;text-overflow:ellipsis}
+}
 @media (max-width:560px){.eqGrid{grid-template-columns:minmax(0,1fr)}.eqCard{padding:10px}.eqSlots{gap:5px}.pkS img{width:60px;height:60px}}
 </style>
 </head>
@@ -626,11 +663,11 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <div class="marca" data-ir="inicio" title="Inicio"><img src="cob_ico.webp" alt="Inicio"></div>
   <div class="tabs">
     <button class="tab on" data-p="inicio"><span class="icM">🏠</span>Inicio</button>
-    <button class="tab" data-p="participantes"><span class="icM">👥</span>Participantes<span class="n" id="nPart"></span></button>
+    <button class="tab" data-p="participantes"><span class="icM">👥</span><span class="lgD">Participantes</span><span class="lgM">Jugadores</span><span class="n" id="nPart"></span></button>
     <button class="tab" data-p="vivo"><span class="icM">🔴</span><span class="lgD">🔴 </span>En vivo<span class="n" id="nVivo"></span></button>
     <button class="tab" data-p="momentos"><span class="icM">⭐</span><span class="lgD">⭐ Mejores momentos</span><span class="lgM">Momentos</span></button>
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
-    <button class="tab" data-p="admin" id="tabAdmin" style="display:none">🔒 Admin<span class="n" id="nAdm"></span></button>
+    <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
   </div>
   <button class="bSug" id="bSug" title="Envía tu sugerencia para mejorar la página"><span class="ic">💡</span><span class="tx">Sugerencias</span></button><button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
 </nav>
@@ -638,7 +675,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <section class="pag on" id="inicio">
     <div class="hero">
       <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="evilmon_logo2.webp" alt="EvilMon"></a>
-      <div class="fecha">📅 Inicio: 7 de diciembre</div>
+      <div class="srv" id="srv"><div class="fecha">📅 Inicio: 7 de diciembre</div></div>
       <div class="stats">
         <div class="stat vivo" data-ir="vivo"><b id="sVivo">–</b><span><i class="lgD">En vivo ahora</i><i class="lgM">En vivo</i></span></div>
         <div class="stat" data-ir="participantes"><b id="sPart">–</b><span>Participantes</span></div>
@@ -718,7 +755,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2>Panel privado</h2>
       <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
       <div id="admZona" style="display:none">
-        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="eq">⚔️ Equipos <b id="nEq">0</b></button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="eq">⚔️ Equipos <b id="nEq">0</b></button><button class="admT" data-v="hor">⏰ Horario</button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
         <div id="admLista" class="admLista"></div>
       </div>
     </div>
@@ -1433,6 +1470,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
   if(ADM.vista==="anu"){ admPintarAnu(L); return; }
   if(ADM.vista==="est"){ admPintarEst(L); return; }
   if(ADM.vista==="eq"){ admPintarEq(L); return; }
+  if(ADM.vista==="hor"){ admPintarHor(L); return; }
   const lista=d[ADM.vista]; if(!lista.length){ L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; return; }
   for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
     if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
@@ -1676,6 +1714,55 @@ function pkElegir(titulo){ return new Promise(async ok=>{ await pkCargar(); cons
     q.oninput=pintar; q.onkeydown=e=>{ if(e.key==="Enter"&&res[sel]){ e.preventDefault(); fin(res[sel].id); } };
     $("#xPk").onclick=()=>fin(null); c.onclick=e=>{ if(e.target===c) fin(null); };
     pintar(); c.classList.add("on"); setTimeout(()=>q.focus(),50); }); }
+
+// ===== Estado del server: cuenta regresiva / abierto / cerrado (horas de Ecuador, UTC-5) =====
+let HOR=null;
+const EC=5*3600e3, ecMs=t=>{ const m=String(t||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m? Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5])+EC : NaN; };
+const hm=t=>String(t||"0:0").split(":").map(Number);
+function srvEstado(now){ const h=HOR; if(!h) return null; const ini=ecMs(h.inicio), fin=ecMs(h.fin);
+  if(h.forzar==="abierto") return {k:"on"}; if(h.forzar==="cerrado") return {k:"off"};
+  if(fin&&now>=fin) return {k:"fin"};
+  if(ini&&now<ini) return {k:"pre",t:ini};
+  const [ah,am]=hm(h.abre), [ch,cm]=hm(h.cierra), e=new Date(now-EC); let prox=null;
+  for(let d=-1; d<=2; d++){ const base=Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate()+d)+EC;
+    const a=base+(ah*60+am)*60e3; let c=base+(ch*60+cm)*60e3; if(c<=a) c+=864e5;
+    if(now>=a&&now<c) return {k:"on",t:c};
+    if(a>now&&(!prox||a<prox)&&(!ini||a>=ini)) prox=a; }
+  return {k:"off",t:prox}; }
+const dos=n=>String(n).padStart(2,"0");
+function falta(ms){ const s=Math.max(0,Math.floor(ms/1000)); return {d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}; }
+const relojTxt=ms=>{ const f=falta(ms); return (f.d? f.d+"d ":"")+dos(f.h)+":"+dos(f.m)+":"+dos(f.s); };
+const horaLocal=ms=>new Date(ms).toLocaleTimeString("es",{hour:"numeric",minute:"2-digit",hour12:true});
+function horarioTxt(){ const h=HOR, [ah,am]=hm(h.abre), [ch,cm]=hm(h.cierra), base=Date.UTC(2026,0,1)+EC, a=base+(ah*60+am)*60e3, c=base+(ch*60+cm)*60e3;
+  const fmtEC=ms=>new Date(ms-EC).toLocaleTimeString("es",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"UTC"});
+  const ec=`${fmtEC(a)} – ${fmtEC(c)} hora Ecuador`, tz=new Date().getTimezoneOffset()===300;
+  return tz? ec : `${ec}<span class="tuH">${horaLocal(a)} – ${horaLocal(c)} tu hora</span>`; }
+let SRVK="";
+function pintarSrv(){ const box=$("#srv"); if(!box||!HOR) return; const now=Date.now(), st=srvEstado(now); if(!st) return;
+  const b=$("#bHorario"); if(b){ b.classList.toggle("on",st.k==="on"); b.classList.toggle("off",st.k==="off"); }
+  if(SRVK!==st.k){ SRVK=st.k; const nota=HOR.nota?`<div class="srvNota"></div>`:"";
+    if(st.k==="pre") box.innerHTML=`<div class="srvPre"><span class="t">⏳ LA SERIE EMPIEZA EN</span><div class="cd"><div><b id="cdD">0</b><span>días</span></div><i>:</i><div><b id="cdH">00</b><span>horas</span></div><i>:</i><div><b id="cdM">00</b><span>min</span></div><i>:</i><div><b id="cdS">00</b><span>seg</span></div></div></div><div class="srvSub" id="srvSub"></div>${nota}`;
+    else if(st.k==="fin") box.innerHTML=`<div class="srvPill fin"><b>🏁 LA SERIE TERMINÓ</b></div>${nota}`;
+    else box.innerHTML=`<div class="srvPill ${st.k}"><i class="dot"></i><b>${st.k==="on"?"SERVER ABIERTO":"SERVER CERRADO"}</b><span id="srvT"></span></div><div class="srvSub" id="srvSub"></div>${nota}`;
+    const n=box.querySelector(".srvNota"); if(n) n.textContent="📢 "+HOR.nota; }
+  if(st.k==="pre"){ const f=falta(st.t-now); $("#cdD").textContent=f.d; $("#cdH").textContent=dos(f.h); $("#cdM").textContent=dos(f.m); $("#cdS").textContent=dos(f.s);
+    $("#cdD").parentNode.style.display=f.d?"":"none"; $("#cdD").parentNode.nextElementSibling.style.display=f.d?"":"none";
+    const sub="Abre el "+new Date(st.t).toLocaleDateString("es",{day:"numeric",month:"long"})+" · "+horarioTxt(); if($("#srvSub").innerHTML!==sub) $("#srvSub").innerHTML=sub; }
+  else if(st.k!=="fin"){ $("#srvT").textContent= st.t? (st.k==="on"?"Cierra en ":"Abre en ")+relojTxt(st.t-now) : (HOR.forzar? "" : ""); const sub=HOR.forzar? "" : horarioTxt(); if($("#srvSub").innerHTML!==sub) $("#srvSub").innerHTML=sub; } }
+async function cargarHorario(){ try{ const r=await fetch("/api/horario",{cache:"no-store"}); if(r.ok){ HOR=await r.json(); SRVK=""; pintarSrv(); } }catch(e){} }
+$("#srv").onclick=()=>$("#bHorario").click();
+setInterval(pintarSrv,1000); setInterval(cargarHorario,5*60e3); cargarHorario();
+function admPintarHor(L){ const h={...(ADM.datos.horario||HOR||{})};
+  const w=document.createElement("div"); w.innerHTML=`<p class="nota" style="margin:0 0 12px">Todas las horas en <b>hora de Ecuador</b>. La página las convierte sola a la hora de cada visitante.</p>
+    <div class="horAdm"><label>🚀 Inicio de la serie<input type="datetime-local" data-k="inicio"></label><label>🟢 Abre cada día<input type="time" data-k="abre"></label><label>🔴 Cierra cada día<input type="time" data-k="cierra"></label>
+    <label>🏁 Fin de la serie (opcional)<input type="datetime-local" data-k="fin"></label>
+    <label>Estado<select data-k="forzar"><option value="">⏱ Automático (según el horario)</option><option value="abierto">🟢 Forzar ABIERTO</option><option value="cerrado">🔴 Forzar CERRADO</option></select></label>
+    <label>📢 Aviso corto (opcional)<input data-k="nota" maxlength="120" placeholder="Ej: Hoy abre más tarde"></label></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:14px"><button class="btn prim" id="horGuardar">💾 Guardar horario</button><span id="horMsg" style="font-size:13px"></span></div>`;
+  L.appendChild(w); w.querySelectorAll("[data-k]").forEach(i=>i.value=h[i.dataset.k]||"");
+  w.querySelector("#horGuardar").onclick=async()=>{ const d={}; w.querySelectorAll("[data-k]").forEach(i=>d[i.dataset.k]=i.value); const m=w.querySelector("#horMsg");
+    try{ const j=await admPedir("POST",{accion:"guardarHorario",datos:d}); ADM.datos.horario=j.horario; HOR=j.horario; SRVK=""; pintarSrv(); m.style.color="var(--kick)"; m.textContent="✔ Guardado"; }
+    catch(e){ m.style.color="var(--rojo)"; m.textContent=e.message; } }; }
 // ===== Visor de imágenes (zoom con rueda, doble clic/toque, pellizco y arrastre) =====
 const VZ={e:1,x:0,y:0};
 function vzAplicar(){ $("#visorImg").style.transform=`translate(${VZ.x}px,${VZ.y}px) scale(${VZ.e})`; }
