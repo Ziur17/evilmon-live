@@ -1234,6 +1234,7 @@ function admPintarEst(L){ const st=(ADM.datos||{}).stats||{}, M=ADM.datos.moment
       ${tabla("⭐ Momentos por streamer",Object.entries(momStreamer).sort((a,b)=>b[1]-a[1]),nm)}
       ${tabla("🃏 Cartas más clicadas",grupo("carta:").filter(([k])=>k&&k!=="undefined"),nm,15,"carta:")}
       ${tabla("🌐 De dónde llegan",grupo("origen:"),null,15,"origen:")}
+      ${tabla("🏷 Etiquetas exactas (?ref=)",grupo("ref:"),null,15,"ref:")}
       ${tabla("🌎 Países",grupo("pais:"),k=>{ try{ return esc(new Intl.DisplayNames(["es"],{type:"region"}).of(k.toUpperCase())); }catch(e){ return esc(k); } },15,"pais:")}
       ${tabla("📱 Dispositivo",grupo("disp:"),k=>k==="movil"?"Teléfono":"Computadora",15,"disp:")}
       ${tabla("🗂 Pestañas abiertas",grupo("pestana:"),null,15,"pestana:")}
@@ -1397,7 +1398,8 @@ setInterval(()=>{ if(!document.hidden&&location.hash!=="#admin") enviarEv(true);
   try{ if(localStorage.getItem("evDia")!==hoy){ localStorage.setItem("evDia",hoy); ev("unico"); } if(!localStorage.getItem("evVino")){ localStorage.setItem("evVino","1"); ev("nuevo"); } }catch(e){}
   const q=new URLSearchParams(location.search).get("ref"), r=document.referrer? (()=>{ try{ return new URL(document.referrer).hostname.replace(/^www\.|^m\.|^mobile\./,""); }catch(e){ return ""; } })() : "";
   const o= q || (!r||r===location.hostname? "directo" : /t\.co$|twitter|x\.com/.test(r)? "twitter" : /tiktok/.test(r)? "tiktok" : /instagram/.test(r)? "instagram" : /youtube|youtu\.be/.test(r)? "youtube" : /kick/.test(r)? "kick" : /google/.test(r)? "google" : /facebook|fb\./.test(r)? "facebook" : /discord/.test(r)? "discord" : r);
-  ev("origen:"+o); enviarEv(); })();
+  const red=t=>{ t=String(t||"").toLowerCase(); return /tiktok|^tt/.test(t)? "tiktok" : /twitter|tweet|^tw|^x\d*$|^x[-_]|t\.co/.test(t)? "twitter" : /insta|^ig/.test(t)? "instagram" : /youtube|^yt|youtu/.test(t)? "youtube" : /kick/.test(t)? "kick" : /face|^fb/.test(t)? "facebook" : /discord|^dc/.test(t)? "discord" : /whats|^wa/.test(t)? "whatsapp" : /google/.test(t)? "google" : t.replace(/[\d_\-.]+$/,"")||t; };
+  ev("origen:"+red(o)); if(q) ev("ref:"+String(q).toLowerCase()); enviarEv(); })();
 // clics: enlaces a Kick y redes, reproducciones, botones
 document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) return;
   const a=t.closest("a[href]"); if(a){ const h=a.href||"";
