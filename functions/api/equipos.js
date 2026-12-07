@@ -17,13 +17,15 @@ export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   const leerKV = async () => (await env.BUZON.get("equipos", "json")) || vacio();
   if (request.method === "GET") {
-    if (request.headers.get("X-Clave") && await autorizado(request, env)) return resp({ ok: true, ...(await leerKV()) });
+    if (request.headers.get("X-Clave") && (await autorizado(request, env, { contar: false })) === true) return resp({ ok: true, ...(await leerKV()) });
     const pub = await conCache("equipos", 30, leerKV);
     if (pub.publico) return resp({ ok: true, ...pub }, 200, "public, max-age=20");
     return resp({ ok: false, privado: true }, 404);
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
-  if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
+  const aut = await autorizado(request, env);
+  if (aut === "bloqueado") return resp({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
+  if (aut !== true) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   const b = await request.json().catch(() => ({}));
   const datos = await leerKV();
   const ahora = new Date().toISOString();

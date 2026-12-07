@@ -9,6 +9,16 @@ export async function onRequestPost({ request, env }) {
   let d;
   try { d = await request.json(); } catch (e) { return resp({ ok: false, error: "Datos inválidos" }, 400); }
   if (d.web) return resp({ ok: true }); // trampa para bots
+  // "No soy un robot" (Cloudflare Turnstile). Solo se exige cuando el secreto TURNSTILE_SECRET está configurado.
+  if (env.TURNSTILE_SECRET) {
+    let ok = false;
+    try {
+      const f = new FormData(); f.append("secret", env.TURNSTILE_SECRET); f.append("response", String(d.ts || "")); f.append("remoteip", request.headers.get("CF-Connecting-IP") || "");
+      const v = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f })).json();
+      ok = !!v.success;
+    } catch (e) { ok = false; }
+    if (!ok) return resp({ ok: false, error: "Confirma que no eres un robot e inténtalo otra vez" }, 400);
+  }
   const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : "momento";
   const c = {};
   for (const k of Object.keys(MAX)) c[k] = limpiar(d[k], MAX[k]);

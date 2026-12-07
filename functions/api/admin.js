@@ -9,14 +9,23 @@ import { borrarCache } from "../../lib/cache.js";
 // POST {accion, id, datos} -> aprobar | borrar | editar | hecha
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
-export async function autorizado(request, env) {
-  const dada = request.headers.get("X-Clave") || "";
+// Bloqueo: 5 contraseñas incorrectas desde la misma IP -> 15 minutos sin poder intentar (ni con la correcta).
+const MAX_FALLOS = 5, BLOQUEO_SEG = 15 * 60;
+const claveIntentos = request => new Request("https://cache.evilmonlive.local/intentos/" + encodeURIComponent(request.headers.get("CF-Connecting-IP") || "x"));
+async function fallos(request) { try { const r = await caches.default.match(claveIntentos(request)); return r ? (Number(await r.text()) || 0) : 0; } catch (e) { return 0; } }
+// Devuelve true (correcta), false (incorrecta) o "bloqueado". Con {contar:false} no suma fallos (p. ej. al leer equipos).
+export async function autorizado(request, env, { contar = true } = {}) {
+  let dada = request.headers.get("X-Clave") || "";
+  try { dada = decodeURIComponent(dada); } catch (e) {} // la página la envía codificada (así funcionan tildes y ñ)
   if (!env.ADMIN_CLAVE || !dada) return false;
+  const n = await fallos(request);
+  if (n >= MAX_FALLOS) return "bloqueado";
   const a = new TextEncoder().encode(dada), b = new TextEncoder().encode(env.ADMIN_CLAVE);
-  if (a.length !== b.length) { await new Promise(r => setTimeout(r, 400)); return false; }
-  let x = 0; for (let i = 0; i < a.length; i++) x |= a[i] ^ b[i];
-  if (x) await new Promise(r => setTimeout(r, 400));
-  return x === 0;
+  let x = a.length ^ b.length; for (let i = 0; i < Math.min(a.length, b.length); i++) x |= a[i] ^ b[i];
+  if (x === 0) { if (n) { try { await caches.default.delete(claveIntentos(request)); } catch (e) {} } return true; }
+  await new Promise(r => setTimeout(r, 400));
+  if (contar) { try { await caches.default.put(claveIntentos(request), new Response(String(n + 1), { headers: { "Cache-Control": "max-age=" + BLOQUEO_SEG } })); } catch (e) {} }
+  return false;
 }
 async function listar(env, prefix) {
   const out = []; let cursor;
@@ -31,7 +40,9 @@ const LIM = { url: 300, titulo: 120, streamer: 40, enviadoPor: 80, red: 20 };
 
 export async function onRequest({ request, env }) {
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
-  if (!(await autorizado(request, env))) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
+  const aut = await autorizado(request, env);
+  if (aut === "bloqueado") return resp({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
+  if (aut !== true) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
     const [pend, sug, eqp, horario, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
