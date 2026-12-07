@@ -1,7 +1,7 @@
 name: Publicar página
+# Copia vieja en GitHub Pages (la página real es evilmonlive.com en Cloudflare Pages).
+# Apagada a pedido de Jhonatan: ya no corre en cada cambio (fallaba y mandaba correos). Se puede lanzar a mano desde Actions.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
