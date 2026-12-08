@@ -2,7 +2,7 @@ import { cargarParticipantes } from "../../lib/participantes.js";
 import { eqlogRegistrar } from "../../lib/eqlog.js";
 import { avisarAdmin } from "../../lib/push.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
-const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
+const MAX = { url: 300, titulo: 200, autorPub: 60, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     } catch (e) { ok = false; }
     if (!ok) return resp({ ok: false, error: "Confirma que no eres un robot e inténtalo otra vez" }, 400);
   }
-  const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : "momento";
+  const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : d.tipo === "publicacion" ? "publicacion" : "momento";
   const c = {};
   for (const k of Object.keys(MAX)) c[k] = limpiar(d[k], MAX[k]);
   c.propio = !!d.propio;
@@ -53,7 +53,21 @@ export async function onRequestPost({ request, env, waitUntil }) {
       await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } });
       c.img = "/api/carta/" + k;
     }
+  } else if (tipo === "publicacion") {
+    // Publicación (fan art, meme…): una imagen subida o las fotos del tuit (solo de pbs.twimg.com). Quedan en KV como carta:pub-… para no copiarlas al publicar.
+    if (c.url && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "El enlace no es válido" }, 400);
+    c.titulo = c.titulo.slice(0, 200); c.propio = false; c.imgs = [];
+    if (await caches.default.match(new Request("https://buzon.local/limite/" + encodeURIComponent(request.headers.get("CF-Connecting-IP") || "x")))) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
+    const guardar = async (bin, tipoImg, w, h) => { const k = "pub-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: tipoImg } }); c.imgs.push({ img: "/api/carta/" + k, w: Math.max(1, Math.min(5000, Math.trunc(+w) || 1)), h: Math.max(1, Math.min(5000, Math.trunc(+h) || 1)) }); };
+    const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (m) { const bin = Uint8Array.from(atob(m[2]), ch => ch.charCodeAt(0)); if (bin.length > 2000000) return resp({ ok: false, error: "La imagen pesa mucho" }, 400); await guardar(bin, m[1], d.w, d.h); }
+    else for (const f of (Array.isArray(d.fotos) ? d.fotos : []).slice(0, 4)) {
+      const u = String((f && f.url) || ""); if (!/^https:\/\/pbs\.twimg\.com\/[\w/.-]+(\?[\w=&.-]*)?$/.test(u)) continue;
+      try { const x = await fetch(u); if (!x.ok) continue; const bin = new Uint8Array(await x.arrayBuffer()); if (bin.length > 6000000) continue; await guardar(bin, (x.headers.get("content-type") || "image/jpeg").split(";")[0], f.w, f.h); } catch (e) {}
+    }
+    if (!c.imgs.length) return resp({ ok: false, error: "Agrega la imagen (pégala con Ctrl+V o súbela)" }, 400);
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
+  if (tipo !== "publicacion") delete c.autorPub;
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
   if (tipo !== "momento" || !c.autorClip) delete c.autorClip;
 
@@ -67,7 +81,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       if (!ok) return resp({ ok: false, error: "Elige el streamer de la lista" }, 400);
       c.streamer = s;
       // varios streamers en un clip (máx. 10): solo los que están en la lista
-      if (tipo === "momento" && Array.isArray(d.streamers)) {
+      if ((tipo === "momento" || tipo === "publicacion") && Array.isArray(d.streamers)) {
         const ss = [...new Set([s, ...d.streamers.map(x => String(x || "").toLowerCase().trim())])].filter(x => lista.some(p => p.slug === x)).slice(0, 10);
         if (ss.length > 1) c.streamers = ss;
       }
@@ -77,7 +91,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const clave = new Request("https://buzon.local/limite/" + encodeURIComponent(ip));
   if (await caches.default.match(clave)) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
 
-  const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
+  const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : tipo === "publicacion" ? "pubp:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
   const item = { tipo, ...c, fecha: new Date().toISOString(), hecha: false };
   // La metadata de KV admite ~1 KB: si no cabe, se acorta el comentario.
   while (new TextEncoder().encode(JSON.stringify({ ...item, pk: undefined })).length > 1000 && item.comentario) item.comentario = item.comentario.slice(0, Math.max(0, item.comentario.length - 60));
@@ -90,7 +104,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (env.STATS) {
     try {
       const dia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); // hora de Ecuador
-      const claves = ["buzon:" + tipo]; if (c.streamer && tipo !== "sugerencia") for (const sx of (c.streamers || [c.streamer])) claves.push((tipo === "equipo" ? "eqenv:" : "clipenv:") + sx);
+      const claves = ["buzon:" + tipo]; if (c.streamer && tipo !== "sugerencia" && tipo !== "publicacion") for (const sx of (c.streamers || [c.streamer])) claves.push((tipo === "equipo" ? "eqenv:" : "clipenv:") + sx);
       await env.STATS.batch(claves.map(k => env.STATS.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, ?2, 1) ON CONFLICT (dia, clave) DO UPDATE SET n = n + 1").bind(dia, k)));
     } catch (e) {}
   }
@@ -98,6 +112,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const quien = c.usuario || c.nombre || "Alguien", para = (c.streamers || [c.streamer]).filter(Boolean).join(", ");
     const msg = tipo === "equipo" ? { titulo: "🛡️ Actualización de equipo", cuerpo: "Para " + (c.streamer ? c.streamer[0].toUpperCase() + c.streamer.slice(1) : "un participante"), url: "/#admin", tag: "equipo" }
+      : tipo === "publicacion" ? { titulo: "🖼 Nueva publicación", cuerpo: (c.autorPub ? "De " + c.autorPub : "Enviada por un fan") + (c.titulo ? " · " + c.titulo.slice(0, 80) : ""), url: "/#admin", tag: "publicacion" }
       : tipo === "sugerencia" ? { titulo: "💡 Nueva sugerencia" + (c.cat === "error" ? " (error)" : ""), cuerpo: `${quien}: ${(c.comentario || "").slice(0, 140)}`, url: "/#admin", tag: "sugerencia" }
       : { titulo: "🎬 Clip nuevo" + (para ? " de " + para : ""), cuerpo: `De ${quien}${c.titulo ? " · " + c.titulo : ""}`, url: "/#admin", tag: "clip" };
     const tarea = avisarAdmin(env, tipo === "momento" ? "clip" : tipo, msg);

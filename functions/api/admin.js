@@ -49,7 +49,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (aut === "bloqueado") return resp({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
   if (aut !== true) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, eqp, horario, momentos, participantes, anuncios, publicaciones] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url), cargarPublicaciones(env)]);
+    const [pend, sug, eqp, pubp, horario, momentos, participantes, anuncios, publicaciones] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), listar(env, "pubp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url), cargarPublicaciones(env)]);
     // Equipos enviados: la lista de Pokémon está en el valor, no en la metadata
     await Promise.all(eqp.map(async it => { if (!it.pk) { try { const v = await env.BUZON.get(it.id, "json"); if (v && v.pk) it.pk = v.pk; } catch (e) {} } }));
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
@@ -57,7 +57,7 @@ export async function onRequest({ request, env, waitUntil }) {
     // Los equipos que llegaron antes de existir el historial se anotan una sola vez
     const ya = new Set(eqlog.map(x => x.id)), faltan = eqp.filter(it => !ya.has(it.id));
     if (faltan.length) { for (const it of faltan.slice(0, 50)) await eqlogRegistrar(env, it.id, it); eqlog = await eqlogLeer(env); }
-    return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, publicaciones, stats, eqlog });
+    return resp({ ok: true, pend, sug, eqp, pubp, horario, momentos, participantes, anuncios, publicaciones, stats, eqlog });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {}, uso } = await request.json().catch(() => ({}));
@@ -269,7 +269,7 @@ export async function onRequest({ request, env, waitUntil }) {
     await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");
     return resp({ ok: true });
   }
-  if (!id || !/^(env|pub|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
+  if (!id || !/^(env|pub|pubp|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
   const actual = (await env.BUZON.getWithMetadata(id, "json")).value;
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
   const edit = {};
@@ -280,6 +280,8 @@ export async function onRequest({ request, env, waitUntil }) {
 
   if (accion === "borrar") {
     const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
+    // Publicación enviada: al borrarla se borran sus imágenes, salvo que se haya publicado (conservar: true)
+    if (id.startsWith("pubp:") && !datos.conservar) for (const x of ((actual && actual.imgs) || [])) { const u = String(x.img || ""); if (u.startsWith("/api/carta/pub-")) await env.BUZON.delete("carta:" + u.slice(11)); }
     await env.BUZON.delete(id);
     if (id.startsWith("eqp:")) { if (uso === "borrado") await eqlogBorrar(env, id); else await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado"); }
     return resp({ ok: true });
