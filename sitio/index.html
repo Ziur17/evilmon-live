@@ -175,6 +175,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .encAcc{display:flex;gap:8px;align-items:center;width:100%;justify-content:flex-end}.encAcc [data-msg]{flex:1;color:var(--rojo);font-size:13px}
 .envStrs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.envStrs:empty{display:none}.envAyuda{display:block;color:var(--gris);font-size:11.5px;margin-top:3px;font-weight:500}
 .strSel{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.strSel select{flex:1 1 150px;min-width:0}
+.stPkM{max-width:min(96vw,860px);width:100%;max-height:90vh;display:flex;flex-direction:column}
+.stPkB{display:flex;gap:8px;padding:12px 16px 8px;flex-wrap:wrap}.stPkB input{flex:1 1 220px;font-size:15px;padding:10px 14px;border-radius:12px}
+.stPkE{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 6px}.stPkE button{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}.stPkE button.on,.stPkE button:focus-visible{border-color:var(--oro);background:rgba(255,200,58,.15);outline:none}
+.stPkG{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:6px 16px 14px;overflow:auto;min-height:120px}
+.stPk{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:2px solid transparent;color:#fff;cursor:pointer;font:inherit;transition:background .12s,transform .12s}
+.stPk:hover{background:rgba(255,255,255,.09);transform:translateY(-2px)}.stPk:focus-visible,.stPk.foco{outline:none;border-color:rgba(255,255,255,.55)}
+.stPk.on{border-color:var(--oro);background:rgba(255,200,58,.12)}.stPk.on::after{content:"✔";position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--oro);color:#111;font-size:13px;font-weight:900;display:grid;place-items:center}
+.stPk .av{width:64px;height:64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.12)}.stPk .av img,.stPk .av .ini{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;border-radius:50%}
+.stPk b{font-size:13px;line-height:1.15;text-align:center;word-break:break-word}.stPk .n{position:absolute;top:6px;left:8px;font-size:10.5px;font-weight:800;color:var(--gris)}.stPk .c{font-size:11px;color:var(--gris)}
+.stPkV{grid-column:1/-1;text-align:center;color:var(--gris);padding:24px}
+.stPkP{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid rgba(255,255,255,.08)}.stPkP span{flex:1;color:var(--gris);font-size:13px}
+@media (max-width:560px){.stPkG{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.stPk .av{width:52px;height:52px}}
+.envElegir{border:1px dashed rgba(255,255,255,.28);border-radius:12px;padding:11px;background:rgba(0,0,0,.2);color:#fff;font:inherit;font-weight:800;cursor:pointer;text-align:center}.envElegir:hover{border-color:var(--oro)}
+.detInfo{font-size:12.5px;color:var(--gris);margin:-4px 0 0}.detInfo b{color:#fff}
 .strChip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:2px 4px 2px 3px;font-size:12px;font-weight:700}
 .strChip.pri{border-color:rgba(255,200,58,.5)}.strChip img,.strChip .ini{width:20px;height:20px;border-radius:50%;object-fit:cover;font-size:9px}
 .strChip button{border:0;background:none;color:var(--gris);cursor:pointer;font-size:11px;padding:0 3px}.strChip button:hover{color:var(--rojo)}
@@ -716,11 +730,17 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqEnvCta{display:flex;justify-content:center;margin:-4px 0 14px}
 .eqCab .bEnvEq{padding:5px 8px}
 .eqEnvL{display:flex;flex-direction:column;gap:6px}
-.eqEnvF{display:grid;grid-template-columns:48px minmax(0,1fr) 64px minmax(0,1fr) auto auto;gap:6px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:4px 6px}
+.eqEnvF{display:grid;grid-template-columns:48px minmax(0,1fr) 64px minmax(0,1fr) auto auto auto;gap:6px;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:4px 6px}
 .eqEnvF img{width:48px;height:48px;image-rendering:pixelated;cursor:pointer}.eqEnvF b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .modal .buzon .eqEnvF input{padding:6px 8px;font-size:13px}
 .eqEnvF button{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;padding:5px 7px;cursor:pointer;font-size:13px}.eqEnvF button.on{border-color:var(--oro);background:rgba(255,200,58,.18)}
 .ts{display:flex;justify-content:center;min-height:0}.ts:not(:empty){min-height:65px}
+.opc{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#c9ced8;font-size:10.5px;font-weight:800;font-style:normal;letter-spacing:.05em;text-transform:uppercase;vertical-align:2px}
+.opcSep{display:flex;align-items:center;gap:10px;margin:6px 0 -2px;color:#c9ced8;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.opcSep::before,.opcSep::after{content:"";flex:1;border-top:1px dashed rgba(255,255,255,.22)}
+.capLbl{font-size:13.5px;font-weight:700;margin-bottom:-4px}
+.eqEnvCap{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;border:2px dashed rgba(255,255,255,.22);border-radius:12px;padding:12px;background:rgba(0,0,0,.2);color:#fff;cursor:pointer;font:inherit}.eqEnvCap b{color:var(--oro);font-size:15px}.eqEnvCap small{color:var(--gris)}.eqEnvCap:hover{border-color:var(--oro)}
+.eqEnvSec{display:flex;align-items:center;gap:8px;margin:4px 0 -2px;font-weight:800;font-size:13px}.eqEnvSec small{color:var(--gris);font-weight:600}
+.eqEnvF.sw{outline:2px solid var(--oro)}.eqEnvF button.mv{font-size:12px;white-space:nowrap}
 .eqEnvPrev{display:flex;align-items:center;gap:10px}.eqEnvPrev img{max-height:90px;max-width:60%;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
 .eqRec .cap{width:96px;height:54px;object-fit:cover;border-radius:6px;cursor:zoom-in;border:1px solid rgba(255,255,255,.2)}
 .eqEnvAdd{border:1px dashed rgba(255,255,255,.25);border-radius:10px;padding:10px;text-align:center;font-weight:800;color:var(--gris);cursor:pointer;background:none}.eqEnvAdd:hover{border-color:var(--oro);color:#fff}
@@ -730,7 +750,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqRec .who{min-width:150px}.eqRec .who b{display:block}.eqRec .who small{color:var(--gris);font-size:11.5px}
 .eqRec .sp{display:flex;gap:2px;flex:1;min-width:200px;flex-wrap:wrap}.eqRec .sp span{position:relative;text-align:center;font-size:10px;color:var(--gris)}.eqRec .sp img{width:44px;height:44px;image-rendering:pixelated;display:block}
 .eqRec .acc{display:flex;gap:6px}
-@media (max-width:560px){.eqEnvF{grid-template-columns:44px minmax(0,1fr) 56px auto auto}.eqEnvF .ap{grid-column:2/4}}
+@media (max-width:560px){.eqEnvF{grid-template-columns:44px minmax(0,1fr) auto auto}.eqEnvF>img{grid-row:1/3}.eqEnvF>b{grid-column:2;grid-row:1}.eqEnvF input[type=number]{grid-column:3;grid-row:1;width:100%}.eqEnvF [data-sh]{grid-column:4;grid-row:1}.eqEnvF .ap{grid-column:2;grid-row:2}.eqEnvF .mv{grid-column:3;grid-row:2;font-size:11.5px;padding:5px 6px}.eqEnvF [data-del]{grid-column:4;grid-row:2}}
 .eqCard{cursor:pointer;transition:.15s}.eqCard:hover{border-color:rgba(255,200,58,.5);transform:translateY(-2px)}
 .eqVer{max-width:980px}
 .eqVerCab{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.1)}
@@ -984,14 +1004,15 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <form class="buzon" id="fEnviar" autocomplete="off">
     <input type="hidden" name="tipo" value="momento">
     <div class="soloM"><label>Enlace del clip *<input name="url" type="url" maxlength="300" placeholder="TikTok, YouTube, Shorts, Instagram, Twitter, Kick…"></label>
-    <label>Título del clip<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
-    <label>Streamers del clip *<span class="envStrs" id="envStrs"></span><input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe para buscar en la lista" autocomplete="off"><datalist id="listaStreamers"></datalist><small class="envAyuda">¿Salen varios? Elige uno y luego escribe el siguiente.</small></label>
+    <p class="detInfo" id="detInfo" style="display:none"></p><input type="hidden" name="autorClip">
+    <label><span>Título del clip <i class="opc">Opcional</i></span><input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
+    <div><div class="capLbl" style="margin-bottom:6px">Streamers del clip *</div><span class="envStrs" id="envStrs"></span><input type="hidden" name="streamer"><datalist id="listaStreamers"></datalist><button type="button" class="envElegir" id="envElegir" style="width:100%">➕ Elegir streamer</button><small class="envAyuda">Puedes elegir varios si salen juntos.</small></div>
     <label class="chk"><input type="checkbox" name="propio" id="chkPropio"> Yo hice este clip</label></div>
     <div class="datosAutor" id="datosAutor">
       <div class="dos"><label>Tu nombre *<input name="nombre" maxlength="60" placeholder="Para darte créditos"></label>
       <label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario"></label></div>
       <label>Red de tu usuario<select name="red"><option>Twitter</option><option>TikTok</option><option>Kick</option><option>YouTube</option><option>Instagram</option><option>Otra</option></select></label>
-      <label><span id="lblCom">Comentario (opcional)</span><textarea name="comentario" maxlength="400" rows="3" placeholder="Algo que debamos saber"></textarea></label>
+      <label><span id="lblCom">Comentario <i class="opc">Opcional</i></span><textarea name="comentario" maxlength="400" rows="3" placeholder="Algo que debamos saber"></textarea></label>
     </div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota" id="notaB">El clip será revisado antes de ser público.</p>
@@ -1002,8 +1023,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <form class="buzon" id="fSug" autocomplete="off">
     <div class="sugCat"><label><input type="radio" name="cat" value="idea" checked>💡 Idea</label><label><input type="radio" name="cat" value="error">🐞 Algo falla</label><label><input type="radio" name="cat" value="otro">💬 Otro</label></div>
     <label>Tu sugerencia *<textarea name="comentario" maxlength="400" rows="4" placeholder="¿Qué agregarías, cambiarías o arreglarías?"></textarea></label>
-    <label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label>
-    <div class="dos"><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label>
+    <label><span>Tu nombre <i class="opc">Opcional</i></span><input name="nombre" maxlength="60" placeholder="Para saber quién la envió"></label>
+    <div class="dos"><label><span>Tu usuario <i class="opc">Opcional</i></span><input name="usuario" maxlength="60" placeholder="@usuario"></label>
     <label>Red<select name="red"><option value="">— Elige —</option><option>Twitter</option><option>Kick</option><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Twitch</option><option>Discord</option><option>Otra</option></select></label></div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota">Leemos todas. ¡Gracias por ayudarnos! 💜</p>
@@ -1019,11 +1040,13 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <label>Streamer *<select name="streamer" id="eqEnvS"></select></label>
     <div class="eqEnvL" id="eqEnvL"></div>
     <p class="nota" id="eqEnvAct" style="margin:-4px 0 0"></p>
-    <label>📸 Captura del stream (opcional)<input type="file" id="eqEnvImg" accept="image/*"></label>
-    <div class="eqEnvPrev" id="eqEnvPrev" style="display:none"><img alt=""><button type="button" class="btn sm" id="eqEnvImgX">✕ Quitar</button></div>
-    <label>Enlace de prueba (opcional)<input name="url" maxlength="300" placeholder="Clip, VOD o tuit donde se vea el equipo"></label>
-    <label>Tu nombre<input name="nombre" maxlength="60" placeholder="Opcional"></label>
-    <div class="dos"><label>Tu usuario<input name="usuario" maxlength="60" placeholder="@usuario (opcional)"></label>
+    <div class="opcSep"><span>Opcional</span></div>
+    <div class="capLbl">📸 Captura del stream <i class="opc">Opcional</i></div>
+    <button type="button" class="eqEnvCap" id="eqEnvCap"><b>📋 Pega con Ctrl+V</b><small>o toca aquí para subir un archivo</small></button>
+    <div class="eqEnvPrev" id="eqEnvPrev" style="display:none"><img alt=""><button type="button" class="btn sm" id="eqEnvImgC">✂ Cambiar</button><button type="button" class="btn sm" id="eqEnvImgX">✕ Quitar</button></div>
+    <label><span>Enlace de prueba <i class="opc">Opcional</i></span><input name="url" maxlength="300" placeholder="Clip, VOD o tuit donde se vea el equipo"></label>
+    <label><span>Tu nombre <i class="opc">Opcional</i></span><input name="nombre" maxlength="60" placeholder="Para darte créditos"></label>
+    <div class="dos"><label><span>Tu usuario <i class="opc">Opcional</i></span><input name="usuario" maxlength="60" placeholder="@usuario"></label>
     <label>Red<select name="red"><option value="">— Elige —</option><option>Twitter</option><option>Kick</option><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Twitch</option><option>Discord</option><option>Otra</option></select></label></div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
     <p class="nota">Lo revisamos antes de publicarlo. ¡Gracias por ayudar! 💜</p>
@@ -1425,7 +1448,22 @@ $("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSu
   b.disabled=false; tsReset(f); };
 // Varios streamers en el envío: al elegir uno de la lista pasa a una etiqueta y el campo queda libre para otro (hasta 10)
 const ENV_STR=[]; function pintarEnvStr(){ const B=$("#envStrs"); B.innerHTML=""; ENV_STR.forEach(sl=>{ const ch=document.createElement("span"); ch.className="strChip"; ch.appendChild(avatar(sl)); ch.append(nombre(sl)); const x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.title="Quitar"; x.onclick=()=>{ ENV_STR.splice(ENV_STR.indexOf(sl),1); pintarEnvStr(); }; ch.appendChild(x); B.appendChild(ch); });
-  const i=$("#fEnviar").streamer; i.placeholder= ENV_STR.length? "➕ Agregar otro streamer (opcional)" : "Escribe para buscar en la lista"; }
+  $("#envElegir").textContent= ENV_STR.length? "➕ Agregar o quitar streamers" : "➕ Elegir streamer"; }
+$("#envElegir").onclick=async()=>{ const r=await elegirStreamers({multi:true,sel:ENV_STR,max:10,titulo:"¿Quién sale en el clip?"}); if(!r) return; const nuevo=[...ENV_STR.filter(x=>r.includes(x)),...r.filter(x=>!ENV_STR.includes(x))]; ENV_STR.length=0; ENV_STR.push(...nuevo.slice(0,10)); pintarEnvStr(); };
+// Al pegar el enlace: título, cuenta que subió el clip y streamer (si se reconoce)
+let DET_ULT=""; async function detectarEnvio(){ const f=$("#fEnviar"), url=f.url.value.trim(), info=$("#detInfo"); if(!/^https?:\/\/\S+\.\S+/.test(url)||url===DET_ULT) return; DET_ULT=url;
+  info.style.display=""; info.textContent="🔍 Leyendo el enlace…"; f.autorClip.value="";
+  let r={}; try{ r=await fetch("/api/detectar?url="+encodeURIComponent(url)).then(x=>x.json()); }catch(e){}
+  if(r.red==="tiktok"&&!r.titulo){ try{ const j=await fetch("https://www.tiktok.com/oembed?url="+encodeURIComponent(url)).then(x=>x.ok?x.json():null); if(j){ r.titulo=j.title||""; r.autor=j.author_name||""; if(j.author_unique_id) r.usuario="@"+j.author_unique_id; } }catch(e){} }
+  if(f.url.value.trim()!==url) return;
+  const cuenta=r.usuario||r.autor||(r.canal?"kick.com/"+r.canal:""); f.autorClip.value=String(cuenta).slice(0,60);
+  if(r.titulo&&!f.titulo.value.trim()) f.titulo.value=r.titulo.replace(/\s*#\S+/g,"").trim().slice(0,120)||r.titulo.slice(0,120);
+  let sug= r.canal&&P.participantes.some(p=>p.slug===r.canal)? r.canal : sugerirStreamer([r.titulo,r.autor,r.usuario].join(" "));
+  const nuevoStr= sug&&!ENV_STR.length; if(nuevoStr){ ENV_STR.push(sug); pintarEnvStr(); }
+  const red={youtube:"YouTube",tiktok:"TikTok",twitter:"Twitter",instagram:"Instagram",kick:"Kick"}[r.red]||"";
+  info.innerHTML= cuenta? `📤 Subido por <b></b>${red?" en "+red:""}${nuevoStr?" · streamer detectado: <b></b>":""}` : (r.titulo? "✔ Título detectado" : "");
+  const bs=info.querySelectorAll("b"); if(bs[0]) bs[0].textContent=cuenta; if(bs[1]) bs[1].textContent=nombre(sug); if(!info.innerHTML) info.style.display="none"; }
+$("#fEnviar").url.addEventListener("paste",()=>setTimeout(detectarEnvio,50)); $("#fEnviar").url.addEventListener("change",detectarEnvio);
 function tomarEnvStr(){ const i=$("#fEnviar").streamer, sl=slugDe(i.value); if(sl&&!ENV_STR.includes(sl)&&ENV_STR.length<10){ ENV_STR.push(sl); i.value=""; pintarEnvStr(); return true; } return false; }
 $("#fEnviar").streamer.addEventListener("input",()=>{ if(slugDe($("#fEnviar").streamer.value)) tomarEnvStr(); });
 $("#fEnviar").streamer.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tomarEnvStr(); } });
@@ -1436,7 +1474,7 @@ $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
     d.streamers=[...ENV_STR]; d.streamer=ENV_STR[0]; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); ENV_STR.length=0; pintarEnvStr(); f.onchange(); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); ENV_STR.length=0; pintarEnvStr(); f.onchange(); DET_ULT=""; $("#detInfo").style.display="none"; }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
@@ -1475,10 +1513,59 @@ function selStreamers(o,alCambiar){ const box=document.createElement("div"); box
   const pintar=()=>{ const L=strsDe(o); box.innerHTML="";
     L.forEach((s,i)=>{ const ch=document.createElement("span"); ch.className="strChip"+(i<2?" pri":""); ch.title= i<2? "Sale en la miniatura" : ""; ch.appendChild(avatar(s)); ch.append(nombre(s)); const x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.title="Quitar";
       x.onclick=()=>{ o.streamers=L.filter(z=>z!==s); o.streamer=o.streamers[0]||""; if(!o.streamer) delete o.streamer; alCambiar(); pintar(); }; ch.appendChild(x); box.appendChild(ch); });
-    const sel=document.createElement("select"); sel.innerHTML=`<option value="">${L.length?"➕ Agregar otro streamer":"— Sin streamer · ➕ agregar —"}</option>`+listaStreamers().filter(x=>!L.includes(x.slug)).map(x=>`<option value="${x.slug}">${esc(x.n)}</option>`).join("");
-    sel.onchange=()=>{ if(!sel.value) return; o.streamers=[...L,sel.value].slice(0,60); o.streamer=o.streamers[0]; alCambiar(); pintar(); };
+    const sel=document.createElement("button"); sel.type="button"; sel.className="btn sm strAdd"; sel.textContent= L.length? "➕ Agregar / quitar" : "➕ Elegir streamers";
+    sel.onclick=async()=>{ const r=await elegirStreamers({multi:true,sel:L,max:60,titulo:"Streamers del momento"}); if(!r) return; const nuevo=[...L.filter(x=>r.includes(x)),...r.filter(x=>!L.includes(x))].slice(0,60);
+      o.streamers=nuevo; o.streamer=nuevo[0]||""; if(!o.streamer) delete o.streamer; alCambiar(); pintar(); };
     box.appendChild(sel); };
   pintar(); return box; }
+
+// ===== Selector de streamers (ventana con fotos de perfil). Reemplaza la lista nativa en todos lados =====
+// opc: {titulo, multi, sel:[valores], max, opciones:[{v,t}] (si no, todos los participantes)}. Devuelve valor | [valores] | null (cancelado)
+function elegirStreamers(opc={}){ return new Promise(ok=>{ const slugs=new Set(P.participantes.map(p=>p.slug)), numDe=Object.fromEntries(P.participantes.map(p=>[p.slug,p.num]));
+  const ops=(opc.opciones||porNum().map(p=>({v:p.slug,t:nombre(p.slug)}))).map(o=>{ let t=String(o.t||"").trim(), cnt=""; const m=t.match(/^#\d+\s+/); if(m) t=t.slice(m[0].length); const k=t.match(/\s*\((\d+)\)$/); if(k){ cnt=k[1]; t=t.slice(0,-k[0].length); } return {v:o.v,t,cnt}; });
+  const esS=o=>slugs.has(o.v), sel=new Set(opc.sel||[]), max=opc.max||60;
+  const c=document.createElement("div"); c.className="capa on"; c.style.zIndex=95;
+  c.innerHTML=`<div class="modal stPkM"><div class="cab"><b>${esc(opc.titulo||(opc.multi?"Elige los streamers":"Elige un streamer"))}</b><button class="btn sm" data-x>✕</button></div>
+    <div class="stPkB"><input type="search" placeholder="🔍 Buscar streamer…" autocomplete="off"></div><div class="stPkE"></div><div class="stPkG"></div>
+    ${opc.multi?`<div class="stPkP"><span></span><button class="btn sm" data-x>Cancelar</button><button class="btn sm prim" data-ok>✔ Listo</button></div>`:""}</div>`;
+  document.body.appendChild(c);
+  const q=c.querySelector("input"), G=c.querySelector(".stPkG"), E=c.querySelector(".stPkE"); let foco=-1;
+  const fin=v=>{ removeEventListener("keydown",tecla,true); c.remove(); ok(v); };
+  const cuenta=()=>{ const sp=c.querySelector(".stPkP span"); if(sp) sp.textContent= sel.size? `${sel.size} elegido${sel.size>1?"s":""}${sel.size>=max?" (máximo)":""}` : "Toca para elegir (puedes elegir varios)"; };
+  const tocar=o=>{ if(!opc.multi) return fin(o.v); if(sel.has(o.v)) sel.delete(o.v); else if(sel.size<max) sel.add(o.v); pintar(); };
+  const pintar=()=>{ const t=sinTildes(q.value).trim(); E.innerHTML=""; G.innerHTML="";
+    ops.filter(o=>!esS(o)&&!t).forEach(o=>{ const b=document.createElement("button"); b.type="button"; b.textContent=o.t; if(!opc.multi&&opc.actual===o.v) b.className="on"; b.onclick=()=>tocar(o); E.appendChild(b); });
+    const vis=ops.filter(o=>esS(o)&&(!t||sinTildes(o.t+" "+o.v).includes(t)));
+    vis.forEach((o,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="stPk"+((opc.multi?sel.has(o.v):opc.actual===o.v)?" on":"")+(i===foco?" foco":""); b.dataset.i=i;
+      const av=document.createElement("div"); av.className="av"; av.appendChild(avatar(o.v)); b.appendChild(av);
+      const n=document.createElement("b"); n.textContent=o.t; b.appendChild(n);
+      if(numDe[o.v]){ const s=document.createElement("span"); s.className="n"; s.textContent="#"+numDe[o.v]; b.appendChild(s); }
+      if(o.cnt){ const s=document.createElement("span"); s.className="c"; s.textContent=o.cnt+" clip"+(o.cnt==1?"":"s"); b.appendChild(s); }
+      b.onclick=()=>tocar(o); G.appendChild(b); });
+    if(!vis.length) G.innerHTML=`<div class="stPkV">No hay streamers con “${esc(q.value)}”</div>`;
+    G._vis=vis; cuenta(); };
+  const mover=d=>{ const bs=[...G.querySelectorAll(".stPk")]; if(!bs.length) return; let i=foco<0?0:foco;
+    if(d==="L") i--; else if(d==="R") i++; else { const cols=Math.max(1,bs.filter(b=>b.offsetTop===bs[0].offsetTop).length); i+= d==="D"? cols : -cols; }
+    foco=Math.max(0,Math.min(bs.length-1,i)); bs.forEach((b,k)=>b.classList.toggle("foco",k===foco)); bs[foco].scrollIntoView({block:"nearest"}); };
+  const tecla=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); fin(null); return; }
+    const m={ArrowDown:"D",ArrowUp:"U",ArrowLeft:"L",ArrowRight:"R"}[e.key];
+    if(m&&!(e.target===q&&(m==="L"||m==="R"))){ e.preventDefault(); mover(m); return; }
+    if(e.key==="Enter"){ e.preventDefault(); if(opc.multi&&(e.ctrlKey||e.metaKey)) return fin([...sel]); const v=G._vis||[]; const o=v[foco>=0?foco:0]; if(o&&(foco>=0||v.length===1||!opc.multi)) tocar(o); else if(opc.multi) fin([...sel]); } };
+  addEventListener("keydown",tecla,true);
+  q.oninput=()=>{ foco=q.value.trim()?0:-1; pintar(); };
+  c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>fin(null)); c.onclick=e=>{ if(e.target===c) fin(null); };
+  const okb=c.querySelector("[data-ok]"); if(okb) okb.onclick=()=>fin([...sel]);
+  pintar(); setTimeout(()=>{ if(matchMedia("(pointer:fine)").matches) q.focus(); const on=G.querySelector(".stPk.on"); if(on&&!opc.multi) on.scrollIntoView({block:"center"}); },30); }); }
+// Cualquier <select> cuyas opciones son streamers abre este selector en vez de la lista nativa (mismo valor y evento "change": nada más cambia)
+function esSelStr(el){ if(!el||el.tagName!=="SELECT"||el.disabled||el.multiple||typeof P==="undefined"||!P||!P.participantes) return false; if(el._esStr!==undefined&&el._esStrN===el.options.length) return el._esStr;
+  const sl=new Set(P.participantes.map(p=>p.slug)); let n=0; for(const o of el.options) if(sl.has(o.value)) n++; el._esStrN=el.options.length; return el._esStr= n>=3; }
+async function abrirSelStr(el){ const label=el.closest("label"), tit=label? (label.childNodes[0]&&label.childNodes[0].nodeType===3? label.childNodes[0].textContent.trim() : "") : "";
+  const v=await elegirStreamers({titulo:tit? tit.replace(/\s*\*$/,"") : (el.title||"Elige un streamer"), actual:el.value, opciones:[...el.options].map(o=>({v:o.value,t:o.textContent}))});
+  if(v===null||v===el.value) return; el.value=v; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); }
+addEventListener("mousedown",e=>{ const el=e.target.closest&&e.target.closest("select"); if(e.button===0&&esSelStr(el)){ e.preventDefault(); el.focus(); abrirSelStr(el); } },true);
+{ let tx=null; addEventListener("touchstart",e=>{ const el=e.target.closest&&e.target.closest("select"); tx= esSelStr(el)? {el,x:e.touches[0].clientX,y:e.touches[0].clientY} : null; },{capture:true,passive:true});
+  addEventListener("touchend",e=>{ if(!tx) return; const t=e.changedTouches[0], d=Math.hypot(t.clientX-tx.x,t.clientY-tx.y), el=tx.el; tx=null; if(d<12){ e.preventDefault(); abrirSelStr(el); } },{capture:true,passive:false}); }
+addEventListener("keydown",e=>{ const el=e.target; if((e.key==="Enter"||e.key===" "||(e.altKey&&e.key==="ArrowDown"))&&esSelStr(el)){ e.preventDefault(); abrirSelStr(el); } },true);
 function admSelStreamer(val){ const opts=listaStreamers().map(o=>`<option value="${o.slug}"${o.slug===val?" selected":""}>${esc(o.n)}</option>`).join("");
   return `<label>Streamer<select data-k="streamer"><option value="">— Sin streamer —</option>${opts}</select></label>`; }
 function admSelRed(val){ return `<select data-k="red" class="admRed">${["Twitter","TikTok","Kick","YouTube","Instagram","Otra"].map(r=>`<option${r===val?" selected":""}>${r}</option>`).join("")}</select>`; }
@@ -1488,10 +1575,12 @@ function admMomCopia(){ const m=ADM.datos.momentos||{eufonia:[],otros:[],ocultos
   ADM.sel=new Set(); ADM.edit={eufonia:[...nuevos,...JSON.parse(JSON.stringify(m.eufonia||[]))], otros:JSON.parse(JSON.stringify(m.otros||[])), ocultos:[...oc]}; ADM.sucio=false; }
 // ===== Ventana para poner miniatura: pegar (Ctrl+V), subir o arrastrar, y encuadrar =====
 // Devuelve {url, formato} ya subida, o null si se cancela.
-function encuadrarMini(formato){ return new Promise(ok=>{ formato= formato==="horizontal"? "horizontal" : "vertical";
+// opc: {formatos, titulo, local:true (devuelve la imagen sin subirla), archivo (imagen ya pegada)}
+const ENC_FMT={vertical:["📱 Short (vertical)",9/16],horizontal:["🎬 Video (horizontal)",16/9],libre:["🖼 Original",0],ancha:["▭ Horizontal",16/9],cuadrada:["⬜ Cuadrada",1],alta:["▯ Vertical",9/16]};
+function encuadrarMini(formato,opc={}){ return new Promise(ok=>{ const FS=opc.formatos||["vertical","horizontal"]; if(!FS.includes(formato)) formato=FS[0];
   const c=document.createElement("div"); c.className="capa on"; c.style.zIndex=90;
-  c.innerHTML=`<div class="modal encM"><div class="cab"><b>🖼 Miniatura</b><button class="btn sm" data-x>✕</button></div>
-    <div class="encB"><div class="encFmt"><button data-f="vertical">📱 Short (vertical)</button><button data-f="horizontal">🎬 Video (horizontal)</button></div>
+  c.innerHTML=`<div class="modal encM"><div class="cab"><b>${opc.titulo||"🖼 Miniatura"}</b><button class="btn sm" data-x>✕</button></div>
+    <div class="encB"><div class="encFmt">${FS.map(f=>`<button type="button" data-f="${f}">${ENC_FMT[f][0]}</button>`).join("")}</div>
     <div class="encZona"><div class="encVacio"><b>Presiona Ctrl+V</b> para pegar la imagen<small>o arrástrala aquí</small><button class="btn sm" data-sub>📁 Subir archivo</button></div>
       <div class="encMarco" style="display:none"><img alt="" draggable="false"></div></div>
     <div class="encCtl" style="display:none"><span>🔍</span><input type="range" min="1" max="4" step="0.01" value="1" data-z><button class="btn sm" data-sub>Cambiar imagen</button></div>
@@ -1501,7 +1590,8 @@ function encuadrarMini(formato){ return new Promise(ok=>{ formato= formato==="ho
   const $c=q=>c.querySelector(q), marco=$c(".encMarco"), img=marco.querySelector("img"), zr=$c("[data-z]"), inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
   let iw=0, ih=0, W=0, H=0, s0=1, z=1, x=0, y=0, cargada=false;
   const fin=v=>{ removeEventListener("paste",pega); removeEventListener("keydown",tecla); c.remove(); ok(v); };
-  const medir=()=>{ const vert=formato==="vertical"; H= vert? Math.min(innerHeight*0.55,460) : Math.min(innerHeight*0.45,300); W= vert? H*9/16 : H*16/9; if(W>innerWidth*0.82){ W=innerWidth*0.82; H= vert? W*16/9 : W*9/16; } marco.style.width=W+"px"; marco.style.height=H+"px"; };
+  const medir=()=>{ const r=ENC_FMT[formato][1]||(cargada? iw/ih : 16/9), mw=Math.min(innerWidth*0.82,660), mh= r<1? Math.min(innerHeight*0.55,460) : Math.min(innerHeight*0.5,380);
+    W=mh*r; H=mh; if(W>mw){ W=mw; H=W/r; } marco.style.width=W+"px"; marco.style.height=H+"px"; };
   const limitar=()=>{ const s=s0*z; x=Math.min(0,Math.max(W-iw*s,x)); y=Math.min(0,Math.max(H-ih*s,y)); };
   const pintar=()=>{ const s=s0*z; limitar(); Object.assign(img.style,{width:iw*s+"px",height:ih*s+"px",transform:`translate(${x}px,${y}px)`}); };
   const encajar=()=>{ medir(); if(!cargada) return; s0=Math.max(W/iw,H/ih); z=1; zr.value=1; const s=s0; x=(W-iw*s)/2; y=(H-ih*s)/2; pintar(); };
@@ -1512,7 +1602,7 @@ function encuadrarMini(formato){ return new Promise(ok=>{ formato= formato==="ho
   const tecla=e=>{ if(e.key==="Escape") fin(null); if(e.key==="Enter"&&cargada) $c("[data-ok]").click(); };
   addEventListener("paste",pega); addEventListener("keydown",tecla);
   const fmt=()=>{ c.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===formato)); encajar(); };
-  c.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ formato=b.dataset.f; fmt(); }); fmt();
+  c.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ formato=b.dataset.f; fmt(); }); fmt(); if(opc.archivo) cargar(opc.archivo);
   c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>fin(null)); c.onclick=e=>{ if(e.target===c) fin(null); };
   c.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>inp.click()); inp.onchange=()=>cargar(inp.files[0]);
   const zona=$c(".encZona"); zona.ondragover=e=>{ e.preventDefault(); zona.classList.add("sobre"); }; zona.ondragleave=()=>zona.classList.remove("sobre");
@@ -1521,7 +1611,11 @@ function encuadrarMini(formato){ return new Promise(ok=>{ formato= formato==="ho
   marco.onwheel=e=>{ e.preventDefault(); const r=marco.getBoundingClientRect(); zoom(z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top); };
   marco.onpointerdown=e=>{ if(!cargada) return; marco.setPointerCapture(e.pointerId); const x0=e.clientX-x, y0=e.clientY-y; marco.classList.add("mov");
     marco.onpointermove=ev=>{ x=ev.clientX-x0; y=ev.clientY-y0; pintar(); }; marco.onpointerup=marco.onpointercancel=()=>{ marco.onpointermove=null; marco.classList.remove("mov"); }; };
-  $c("[data-ok]").onclick=async()=>{ const b=$c("[data-ok]"); b.disabled=true; b.textContent="Subiendo…";
+  $c("[data-ok]").onclick=async()=>{ const b=$c("[data-ok]"); b.disabled=true; b.textContent= opc.local? "Listo…" : "Subiendo…";
+    if(opc.local){ try{ const s=s0*z, lado=Math.min(1600,Math.max(W,H)/s), k=lado/Math.max(W,H), OW=Math.round(W*k), OH=Math.round(H*k), cv=document.createElement("canvas"); cv.width=OW; cv.height=OH;
+        const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(img,x*k,y*k,iw*s*k,ih*s*k);
+        let q=.82, url=cv.toDataURL("image/webp",q); while(url.length>1900000&&q>.3){ q-=.15; url=cv.toDataURL("image/webp",q); } if(!url.startsWith("data:image/webp")) url=cv.toDataURL("image/jpeg",.8);
+        fin({url,formato}); }catch(err){ b.disabled=false; b.textContent="✔ Aceptar"; $c("[data-msg]").textContent="No se pudo leer la imagen"; } return; }
     try{ const OW= formato==="vertical"? 720 : 1280, OH= formato==="vertical"? 1280 : 720, k=OW/W, s=s0*z, cv=document.createElement("canvas"); cv.width=OW; cv.height=OH;
       const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.fillStyle="#000"; g.fillRect(0,0,OW,OH); g.drawImage(img,x*k,y*k,iw*s*k,ih*s*k);
       const r=await admPedir("POST",{accion:"subirCarta",datos:{slug:"mini-"+Date.now().toString(36),imagen:cv.toDataURL("image/webp",0.85)}}); fin({url:r.url,formato}); }
@@ -1870,7 +1964,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
         <div class="acc">${pend?'<button class="btn sm bOk" data-a="aprobar">✔ Publicar</button>':'<button class="btn sm" data-a="editar">✏ Guardar cambios</button>'}<button class="btn sm bDel" data-a="borrar">🗑 ${pend?"Borrar":"Quitar"}</button></div>`;
       el.querySelector(".enl .u").textContent=it.url; el.querySelector(".enl a").href=it.url;
       const prop= pend? (it.propio? "✔ Es propietario del clip" : "✖ No es propietario del clip")+(it.nombre?` · ${it.nombre}`:"") : "";
-      el.querySelector(".info").textContent=[prop, pend&&it.comentario? "Comentario: "+it.comentario : "", f].filter(Boolean).join(" · ");
+      el.querySelector(".info").textContent=[it.autorClip? "📤 Subido por "+it.autorClip : "", prop, pend&&it.comentario? "Comentario: "+it.comentario : "", f].filter(Boolean).join(" · ");
       if(it.streamer&&!slugDe(it.streamer)) el.querySelector(".info").textContent+=` · ⚠ Streamer escrito: "${it.streamer}" (no está en la lista)`;
       el.querySelector(".prev").appendChild(tarjetaDe({url:it.url,titulo:it.titulo}));
       { const ss=el.querySelector(".strSel"); if(ss) ss.replaceWith(selStreamers(it,()=>{})); } }
@@ -2013,36 +2107,51 @@ let EQENV=[], EQIMG="";
 const actHTML=iso=>{ const d=new Date(iso); if(isNaN(d)) return ""; return `<span class="actF">Actualizado: ${d.toLocaleDateString("es",{day:"numeric",month:"short"}).replace(".","")}, ${d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}</span><span class="actH">${esc(haceT(iso))}</span>`; };
 const fechaAct=iso=>{ const d=new Date(iso); if(isNaN(d)) return ""; return d.toLocaleDateString("es",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+" ("+haceT(iso)+")"; };
 // Captura: se reduce en el navegador (máx. 1600 px, WebP) antes de enviarla
-$("#eqEnvImg").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const m=$("#msgEqEnv");
-  try{ const bmp=await createImageBitmap(f); const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)); const c=document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-    let q=.82, url=c.toDataURL("image/webp",q); while(url.length>1900000&&q>.3){ q-=.15; url=c.toDataURL("image/webp",q); }
-    if(!url.startsWith("data:image/webp")) url=c.toDataURL("image/jpeg",.8);
-    EQIMG=url; const pv=$("#eqEnvPrev"); pv.querySelector("img").src=url; pv.style.display=""; m.textContent=""; }
-  catch(_){ EQIMG=""; m.style.color="var(--rojo)"; m.textContent="No se pudo leer la imagen"; } };
-$("#eqEnvImgX").onclick=()=>{ EQIMG=""; $("#eqEnvImg").value=""; $("#eqEnvPrev").style.display="none"; };
+// Captura: Ctrl+V (con el formulario abierto) o subir archivo → ventana para elegir la forma (original, horizontal, cuadrada, vertical) y encuadrar
+let EQCAP=null, EQFMT="libre";
+async function eqCaptura(archivo){ if(document.querySelector(".encM")) return;
+  const r=await encuadrarMini(EQFMT,{formatos:["libre","ancha","cuadrada","alta"],titulo:"📸 Captura del stream",local:true,archivo}); if(!r) return;
+  EQIMG=r.url; EQFMT=r.formato; const pv=$("#eqEnvPrev"); pv.querySelector("img").src=r.url; pv.style.display=""; $("#eqEnvCap").style.display="none"; $("#msgEqEnv").textContent=""; }
+$("#eqEnvCap").onclick=()=>eqCaptura(null); $("#eqEnvImgC").onclick=()=>eqCaptura(null);
+addEventListener("paste",e=>{ if(!$("#cEqEnv").classList.contains("on")||document.querySelector(".encM")||$("#cPk").classList.contains("on")) return;
+  const it=[...((e.clipboardData||{}).items||[])].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); eqCaptura(it.getAsFile()); } });
+$("#eqEnvImgX").onclick=()=>{ EQIMG=""; $("#eqEnvPrev").style.display="none"; $("#eqEnvCap").style.display=""; };
 async function eqEnviar(slug){ await pkCargar(); const sel=$("#eqEnvS"); sel.innerHTML='<option value="">— Elige el streamer —</option>'+porNum().map(p=>`<option value="${p.slug}">${p.num?"#"+p.num+" ":""}${esc(nombre(p.slug))}</option>`).join("");
-  const cargar=s=>{ const e=((EQ&&EQ.equipos||{})[s]||{}); EQENV=JSON.parse(JSON.stringify([...(e.pk||[]),...(e.pc||[])])); eqEnvPintar();
+  const cargar=s=>{ const e=((EQ&&EQ.equipos||{})[s]||{}); EQENV=JSON.parse(JSON.stringify([...(e.pk||[]),...(e.pc||[])])); EQNEQ=Math.min(6,(e.pk||[]).length); if(!(e.pc||[]).length) EQNEQ=Math.min(6,EQENV.length); EQSW=null; eqEnvPintar();
     $("#eqEnvAct").textContent= !s? "" : e.act? "Última actualización de este equipo: "+fechaAct(e.act) : "Este streamer todavía no tiene equipo."; };
-  EQIMG=""; $("#eqEnvImg").value=""; $("#eqEnvPrev").style.display="none";
+  $("#eqEnvImgX").onclick();
   sel.value=slug||""; sel.onchange=()=>cargar(sel.value); cargar(sel.value); $("#msgEqEnv").textContent=""; $("#cEqEnv").classList.add("on"); tsPoner($("#fEqEnv")); }
-function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML="";
-  EQENV.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"); f.className="eqEnvF";
-    f.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar"><b title="Cambiar"></b><input type="number" min="1" max="100" placeholder="Nv." title="Nivel"><input class="ap" maxlength="24" placeholder="Apodo"><button type="button" class="${x.shiny?"on":""}" title="Shiny">✨</button><button type="button" title="Quitar">🗑</button>`;
+// EQENV = [equipo..., PC...]; EQNEQ = cuántos son del equipo (puede ser <6 aunque haya PC). EQSW = índice de la PC que va a cambiar por uno del equipo
+let EQNEQ=0, EQSW=null;
+function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML=""; EQNEQ=Math.max(0,Math.min(6,EQNEQ,EQENV.length));
+  const mover=(i,a)=>{ const [x]=EQENV.splice(i,1); EQENV.splice(a,0,x); };
+  const sec=(t,sub)=>{ const d=document.createElement("div"); d.className="eqEnvSec"; d.innerHTML=`<span>${t}</span><small>${sub}</small>`; L.appendChild(d); };
+  const agregar=(pc)=>{ if(EQENV.length>=30) return; const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent= pc? "➕ Agregar a la PC" : `➕ Agregar al equipo (${EQNEQ}/6)`;
+    a.onclick=()=>pkElegir(pc?"Agregar a la PC":"Agregar al equipo").then(id=>{ if(!id) return; if(pc) EQENV.push({id,nv:""}); else { EQENV.splice(EQNEQ,0,{id,nv:""}); EQNEQ++; } const pos= pc? EQENV.length-1 : EQNEQ-1; eqEnvPintar();
+      setTimeout(()=>{ const f=$("#eqEnvL").querySelector(`[data-i="${pos}"] input[type="number"]`); if(f) f.focus(); },30); }); L.appendChild(a); };
+  const fila=(x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"), enEq=i<EQNEQ; f.className="eqEnvF"+(EQSW!==null&&enEq?" sw":""); f.dataset.i=i;
+    const bMv= EQSW!==null&&enEq? `<button type="button" class="mv" data-sw title="Este va a la PC">⇄ Cambiar</button>` : enEq? `<button type="button" class="mv" data-mv title="Mandar a la PC">💻 A la PC</button>` : `<button type="button" class="mv ${EQSW===i?"on":""}" data-mv title="Pasar al equipo">⬆ Al equipo</button>`;
+    f.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar"><b title="Cambiar"></b><input type="number" min="1" max="100" placeholder="Nv." title="Nivel"><input class="ap" maxlength="24" placeholder="Apodo"><button type="button" class="${x.shiny?"on":""}" data-sh title="Shiny">✨</button>${bMv}<button type="button" data-del title="Quitar">🗑</button>`;
     f.querySelector("b").textContent=o.n; const [nv,ap]=f.querySelectorAll("input"); nv.value=x.nv||""; ap.value=x.apodo||"";
     nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100) x.nv=v; }; ap.oninput=()=>{ x.apodo=ap.value.trim(); };
     const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; eqEnvPintar(); } }); f.querySelector("img").onclick=cambiar; f.querySelector("b").onclick=cambiar;
-    const [bs,bd]=f.querySelectorAll("button"); bs.onclick=()=>{ x.shiny=!x.shiny; eqEnvPintar(); }; bd.onclick=()=>{ EQENV.splice(i,1); eqEnvPintar(); };
-    L.appendChild(f); });
-  if(EQENV.length>6){ const sep=document.createElement("div"); sep.className="nota"; sep.style.cssText="margin:2px 0 -2px;font-weight:800"; sep.textContent="💻 Del 7 en adelante van a su PC"; L.insertBefore(sep,L.children[6]); }
-  if(EQENV.length<30){ const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent= EQENV.length<6? `➕ Agregar Pokémon (${EQENV.length}/6)` : `➕ Agregar a la PC (${EQENV.length-6} en PC)`;
-    a.onclick=()=>pkElegir("Agregar Pokémon").then(id=>{ if(id){ EQENV.push({id,nv:""}); eqEnvPintar(); setTimeout(()=>{ const ins=$("#eqEnvL").querySelectorAll('input[type="number"]'); const u=ins[ins.length-1]; if(u) u.focus(); },30); } }); L.appendChild(a); } }
+    f.querySelector("[data-sh]").onclick=()=>{ x.shiny=!x.shiny; eqEnvPintar(); };
+    f.querySelector("[data-del]").onclick=()=>{ EQENV.splice(i,1); if(enEq) EQNEQ--; EQSW=null; eqEnvPintar(); };
+    const mv=f.querySelector("[data-mv]"); if(mv) mv.onclick=()=>{ if(enEq){ mover(i,EQENV.length-1); EQNEQ--; EQSW=null; }
+      else if(EQSW===i) EQSW=null; else if(EQNEQ<6){ mover(i,EQNEQ); EQNEQ++; EQSW=null; } else EQSW=i; eqEnvPintar(); };
+    const sw=f.querySelector("[data-sw]"); if(sw) sw.onclick=()=>{ const a=EQENV[i], b=EQENV[EQSW]; EQENV[i]=b; EQENV[EQSW]=a; EQSW=null; eqEnvPintar(); };
+    L.appendChild(f); };
+  sec("⚔️ Equipo",`${EQNEQ}/6`); EQENV.slice(0,EQNEQ).forEach((x,i)=>fila(x,i));
+  if(EQSW!==null){ const n=document.createElement("div"); n.className="nota"; n.style.cssText="color:var(--oro);font-weight:800;margin:0"; n.textContent="El equipo está lleno: toca ⇄ Cambiar en el que va a la PC"; L.appendChild(n); }
+  if(EQNEQ<6) agregar(false);
+  sec("💻 PC",`${EQENV.length-EQNEQ}`); EQENV.slice(EQNEQ).forEach((x,k)=>fila(x,EQNEQ+k)); agregar(true); }
 $("#bEnvEq").onclick=()=>eqEnviar("");
 $("#xEqEnv").onclick=()=>$("#cEqEnv").classList.remove("on");
 $("#cEqEnv").onclick=e=>{ if(e.target.id==="cEqEnv") $("#cEqEnv").classList.remove("on"); };
 $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEqEnv"), b=$("#okEqEnv"); const d=Object.fromEntries(new FormData(f)); d.tipo="equipo"; d.ts=tsToken(f); delete d["cf-turnstile-response"];
   const err=t=>{ m.style.color="var(--rojo)"; m.textContent=t; };
   if(!d.streamer) return err("Elige el streamer"); if(String(d.usuario||"").trim()&&!d.red) return err("Elige de qué red es tu usuario"); if(!EQENV.length) return err("Agrega al menos un Pokémon"); if(EQENV.some(x=>!(x.nv>=1))) return err("Pon el nivel de cada Pokémon");
-  d.pk=EQENV; if(EQIMG) d.imagen=EQIMG; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
+  d.pk=EQENV; if(EQNEQ<Math.min(6,EQENV.length)) d.nEq=EQNEQ; if(EQIMG) d.imagen=EQIMG; b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; tsReset(f); };
@@ -2062,7 +2171,7 @@ function admPintarHistorial(L){ const H=((ADM.datos||{}).eqlog)||[]; const box=d
 function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const box=document.createElement("div"); box.className="eqRecib";
   box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4><div style="font-size:12px;color:var(--gris);margin:-4px 0 6px">➕ Agregar: suma a los que tiene · ✔ Usar como equipo: pasan a ser su equipo y los anteriores van a la PC · ♻ Reemplazar todo: borra equipo y PC</div>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
   for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; r.dataset.id=it.id; const usado=(ADM.eqUsados||new Set()).has(it.id);
-    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map((x,j)=>`<span title="${esc((PKID[x.id]||{}).n||"")}${j>=6?" (PC)":""}" ${j>=6?'style="opacity:.6"':""}><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div>${it.img?`<img class="cap" alt="Captura" title="Ver captura" src="${esc(it.img)}">`:""}<div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}${usado?'<button class="btn sm" disabled>✔ En el editor</button>':'<button class="btn sm" data-u="agregar" title="Suma estos Pokémon a los que ya tiene (lo que pase de 6 va a la PC)">➕ Agregar</button><button class="btn sm bOk" data-u="usar" title="Estos pasan a ser su equipo; los que tenía y no vienen pasan a la PC">✔ Usar como equipo</button><button class="btn sm bDel" data-u="reemplazar" title="Borra su equipo y su PC y deja solo lo enviado">♻ Reemplazar todo</button>'}<button class="btn sm" data-no title="No lo uso: sale de esta lista, pero queda en el historial (quién lo envió) y en las estadísticas">✖ No usar</button><button class="btn sm bDel" data-b title="Borrar del todo (para spam o envíos falsos): también se quita del historial">🗑</button></div>`;
+    r.innerHTML=`<div class="who"><b></b><small></small></div><div class="sp">${(it.pk||[]).map((x,j)=>`<span title="${esc((PKID[x.id]||{}).n||"")}${j>=(it.nEq??6)?" (PC)":""}" ${j>=(it.nEq??6)?'style="opacity:.6"':""}><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">Nv.${x.nv}</span>`).join("")}</div>${it.img?`<img class="cap" alt="Captura" title="Ver captura" src="${esc(it.img)}">`:""}<div class="acc">${it.url?'<a class="btn sm" target="_blank" rel="noopener">Prueba ↗</a>':""}${usado?'<button class="btn sm" disabled>✔ En el editor</button>':'<button class="btn sm" data-u="agregar" title="Suma estos Pokémon a los que ya tiene (lo que pase de 6 va a la PC)">➕ Agregar</button><button class="btn sm bOk" data-u="usar" title="Estos pasan a ser su equipo; los que tenía y no vienen pasan a la PC">✔ Usar como equipo</button><button class="btn sm bDel" data-u="reemplazar" title="Borra su equipo y su PC y deja solo lo enviado">♻ Reemplazar todo</button>'}<button class="btn sm" data-no title="No lo uso: sale de esta lista, pero queda en el historial (quién lo envió) y en las estadísticas">✖ No usar</button><button class="btn sm bDel" data-b title="Borrar del todo (para spam o envíos falsos): también se quita del historial">🗑</button></div>`;
     r.querySelector("b").textContent=(slugDe(it.streamer)?nombre(it.streamer):it.streamer); r.querySelector("small").textContent=[it.nombre||it.usuario?"De "+[it.nombre,it.usuario].filter(Boolean).join(" · ")+(it.red?" ("+it.red+")":""):"",new Date(it.fecha).toLocaleString("es")].filter(Boolean).join(" · ");
     const a=r.querySelector("a"); if(a) a.href=it.url;
     const cp=r.querySelector(".cap"); if(cp) cp.onclick=()=>verImagen(it.img);
@@ -2079,7 +2188,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   const lista=porNum().map(p=>({slug:p.slug,n:(p.num?"#"+p.num+" ":"")+nombre(p.slug)})); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
-  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar"); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); (ADM.eqUsadoDe||(ADM.eqUsadoDe=new Map())).set(it.id,s); (ADM.eqModo||(ADM.eqModo=new Map())).set(it.id,modo||"usar"); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); }); admPintarHistorial(L);
+  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar",it.nEq); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); (ADM.eqUsadoDe||(ADM.eqUsadoDe=new Map())).set(it.id,s); (ADM.eqModo||(ADM.eqModo=new Map())).set(it.id,modo||"usar"); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); }); admPintarHistorial(L);
   L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqDer"><div class="eqTv"></div><div class="eqDiv" title="Arrastra para agrandar o achicar el directo · doble clic: tamaño normal"><i></i></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
   (function(){ const der=ed.querySelector(".eqDer"), dv=ed.querySelector(".eqDiv");
     const poner=w=>{ if(!w){der.style.removeProperty("--tvW");return} const max=der.clientWidth-18-250; w=Math.max(280,Math.min(max,w)); der.style.setProperty("--tvW",Math.round(w)+"px"); return Math.round(w); };
@@ -2181,13 +2290,13 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqSucio=false; ADM.eqUsados=new Set(); admPintar(); };
   pintarLst(); pintarPanel(); pintarTv(); }
 // Junta lo enviado por la comunidad con lo que ya tiene. modo: agregar | usar | reemplazar
-function fusionarEquipo(act,nuevos,modo){ const eq=JSON.parse(JSON.stringify(act||{})), pk=eq.pk||[], pc=eq.pc||[];
+function fusionarEquipo(act,nuevos,modo,nEq){ const eq=JSON.parse(JSON.stringify(act||{})), pk=eq.pk||[], pc=eq.pc||[]; const NE= nEq>=0&&nEq<6? nEq : 6;
   const datos=(dst,src)=>{ dst.nv=src.nv||dst.nv; if(src.apodo) dst.apodo=src.apodo; if(src.shiny) dst.shiny=true; delete dst.ko; return dst; };
-  if(modo==="reemplazar") return {...eq,pk:nuevos.slice(0,6),pc:nuevos.slice(6)};
-  if(modo==="agregar"){ for(const n of nuevos){ const ya=pk.find(x=>x.id===n.id)||pc.find(x=>x.id===n.id); if(ya) datos(ya,n); else if(pk.length<6) pk.push(n); else pc.push(n); } return {...eq,pk,pc}; }
+  if(modo==="reemplazar") return {...eq,pk:nuevos.slice(0,NE),pc:nuevos.slice(NE)};
+  if(modo==="agregar"){ nuevos.forEach((n,i)=>{ const ya=pk.find(x=>x.id===n.id)||pc.find(x=>x.id===n.id); if(ya) datos(ya,n); else if(i<NE&&pk.length<6) pk.push(n); else pc.push(n); }); return {...eq,pk,pc}; }
   // usar: los enviados son el equipo; lo anterior que no viene pasa a la PC
   const viejos=[...pk,...pc], nuevoPk=[], nuevoPc=[];
-  nuevos.forEach((n,i)=>{ const v=viejos.find(x=>x.id===n.id&&!x._u); const it=v? (v._u=1, datos(v,n)) : n; (i<6? nuevoPk : nuevoPc).push(it); });
+  nuevos.forEach((n,i)=>{ const v=viejos.find(x=>x.id===n.id&&!x._u); const it=v? (v._u=1, datos(v,n)) : n; (i<NE? nuevoPk : nuevoPc).push(it); });
   for(const v of viejos) if(!v._u) nuevoPc.push(v); [...nuevoPk,...nuevoPc].forEach(x=>delete x._u);
   return {...eq,pk:nuevoPk,pc:nuevoPc}; }
 addEventListener("keydown",e=>{ const t=e.target, escribe=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);

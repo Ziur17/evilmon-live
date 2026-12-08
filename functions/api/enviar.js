@@ -2,7 +2,7 @@ import { cargarParticipantes } from "../../lib/participantes.js";
 import { eqlogRegistrar } from "../../lib/eqlog.js";
 import { avisarAdmin } from "../../lib/push.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
-const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10 };
+const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -39,6 +39,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
       const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.ko) n.ko = true; return n;
     }).filter(Boolean).slice(0, 30);
     if (!c.pk.length) return resp({ ok: false, error: "Agrega al menos un Pokémon" }, 400);
+    // nEq: cuántos de la lista son el equipo (el resto es la PC). Solo se guarda si el equipo tiene menos de 6 y hay PC.
+    { const ne = Math.trunc(Number(d.nEq)); if (ne >= 0 && ne < Math.min(6, c.pk.length)) c.nEq = ne; }
     c.titulo = ""; c.propio = false;
     // Captura opcional del stream (se guarda aparte y se borra al borrar el envío)
     const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
@@ -51,6 +53,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
+  if (tipo !== "momento" || !c.autorClip) delete c.autorClip;
 
   if (!c.usuario) c.red = "";
   if (c.usuario && !c.usuario.startsWith("@") && !["YouTube", "Otra", "Discord"].includes(c.red)) c.usuario = "@" + c.usuario.replace(/^@+/, "");
