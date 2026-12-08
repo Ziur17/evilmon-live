@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pub .pi{padding:9px 12px 11px;display:flex;flex-direction:column;gap:5px}.pub .pi>b{font-size:14px;line-height:1.3}
 .pub .pa{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gris);min-width:0}.pub .pa img{width:15px;height:15px;border-radius:3px;flex:none}.pub .pa svg{width:15px;height:15px;flex:none}.pub .pa span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .pub .ps{display:flex;margin-left:auto}.pub .ps img{width:22px;height:22px;border-radius:50%;border:2px solid #1a0f2b;margin-left:-6px;object-fit:cover}.pub .ps img:first-child{margin-left:0}
+.pubIr{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:5px;background:rgba(10,5,22,.88);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;text-decoration:none}.pubIr:hover{border-color:var(--oro)}.pubIr img,.pubIr svg{width:14px;height:14px;border-radius:3px}
 .pubMas{height:40px}.pubV{text-align:center;color:var(--gris);padding:40px 0}
 @media (max-width:760px){.pubG{columns:2;column-gap:8px}.pub{margin-bottom:8px;border-radius:12px}.pub .pi{padding:7px 9px 9px}.pub .pi>b{font-size:12.5px}}
 /* Menú ☰ (solo teléfono) */
@@ -2834,12 +2835,14 @@ function pubOrden(l){ return [...l.filter(x=>x.fijado),...l.filter(x=>!x.fijado)
 async function pubCargar(){ if(PUBS===null){ $("#pubG").innerHTML=""; $("#pubMas").innerHTML='<div class="pubV">Cargando…</div>';
     try{ PUBS=pubOrden((await fetch("/api/publicaciones").then(r=>r.json())).publicaciones||[]); }catch(e){ PUBS=null; $("#pubMas").innerHTML='<div class="pubV">No se pudo cargar. Intenta otra vez.</div>'; return; }
     PUB_N=0; $("#pubMas").innerHTML= PUBS.length? "" : '<div class="pubV">Muy pronto habrá publicaciones aquí 🖼</div>'; pubMas(); } }
-function pubTarjeta(o){ const b=document.createElement("button"); b.type="button"; b.className="pub";
+function pubTarjeta(o){ const b=document.createElement("div"); b.className="pub"; b.tabIndex=0; b.setAttribute("role","button");
   b.innerHTML=`<img class="im" loading="lazy" decoding="async" alt="" width="${o.w||1}" height="${o.h||1}">${o.fijado?'<span class="fij">📌 Destacada</span>':""}${o.titulo||o.autor||(o.streamers||[]).length?`<div class="pi">${o.titulo?"<b></b>":""}<div class="pa">${o.autor?(ICO_RED[o.red]||"")+"<span></span>":"<span></span>"}<span class="ps"></span></div></div>`:""}`;
   b.querySelector(".im").src=o.img; const t=b.querySelector(".pi>b"); if(t) t.textContent=o.titulo;
   const a=b.querySelector(".pa span:not(.ps)"); if(a) a.textContent=o.autor? o.autor : "";
   const ps=b.querySelector(".ps"); if(ps) (o.streamers||[]).slice(0,3).forEach(sl=>{ const av=avatar(sl); const im=av.tagName==="IMG"? av : av.querySelector&&av.querySelector("img"); if(im){ im.title=nombre(sl); ps.appendChild(im); } });
-  b.onclick=()=>verPub(o); return b; }
+  if(o.url){ const a=document.createElement("a"); a.className="pubIr"; a.href=o.url; a.target="_blank"; a.rel="noopener"; const nm={Twitter:"X",Instagram:"Instagram",TikTok:"TikTok",Kick:"Kick",YouTube:"YouTube"}[o.red]||"Ver";
+    a.innerHTML=`${ICO_RED[o.red]||""}<span></span> ↗`; a.querySelector("span").textContent=nm; a.title="Abrir la publicación original"; a.onclick=e=>e.stopPropagation(); b.appendChild(a); }
+  b.onclick=()=>verPub(o); b.onkeydown=e=>{ if(e.key==="Enter") verPub(o); }; return b; }
 function pubMas(){ if(!PUBS) return; const G=$("#pubG"), fin=Math.min(PUBS.length,PUB_N+PUB_PASO); for(;PUB_N<fin;PUB_N++) G.appendChild(pubTarjeta(PUBS[PUB_N])); }
 new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)&&$("#publicaciones").classList.contains("on")) pubMas(); },{rootMargin:"900px 0px"}).observe($("#pubMas"));
 function verPub(o){ verImagen(o.img); const a=$("#visorAbrir"); if(o.url){ a.href=o.url; a.textContent="Ver publicación original ↗"; } else a.textContent="Abrir original ↗"; }
