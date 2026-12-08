@@ -1776,8 +1776,8 @@ async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=en
   if(typeof eqSubVis==="function") eqSubVis();
   if(EQ){ await pkCargar(); $("#eqAviso").style.display=EQ.publico?"none":""; tab.title=EQ.publico?"":"Privado: solo lo ve el admin"; pintarEquipos(); }
   else if(pagActual()==="equipos"&&!$("#tabDex").classList.contains("on")) ir("pokedex"); }
-function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElement("div"); d.className="pkS"+(x.ko?" ko":"");
-  d.title=(x.apodo?x.apodo+" ("+o.n+")":o.n)+" · Nv. "+x.nv+(x.shiny?" · Shiny":"")+(x.ko?" · Debilitado":"");
+function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElement("div"); d.className="pkS";
+  d.title=(x.apodo?x.apodo+" ("+o.n+")":o.n)+" · Nv. "+x.nv+(x.shiny?" · Shiny":"");
   d.innerHTML=`<span class="nv">Nv.${x.nv}</span>${x.shiny?'<span class="sh">✨</span>':""}<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"><div class="pn"></div><div class="pe"></div>${pkTipos(o)}`;
   d.querySelector(".pn").textContent=x.apodo||o.n; d.querySelector(".pe").textContent=x.apodo?o.n:""; if(!x.apodo) d.querySelector(".pe").remove(); return d; }
 function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagActual()!=="equipos"){ EQ_PEND=true; return; } EQ_PEND=false; g.innerHTML=""; const q=sinTildes($("#eqBusca").value.trim()), E=EQ.equipos||{};
@@ -1805,7 +1805,7 @@ function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[
   const G=$("#evG"); G.innerHTML="";
   for(let i=0;i<6;i++){ const x=e.pk[i], c=document.createElement("div");
     if(!x){ c.className="pkG vac"; c.textContent="?"; G.appendChild(c); continue; }
-    const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG"+(x.ko?" ko":"");
+    const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG";
     c.innerHTML=`<span class="nvG">Nv. ${x.nv}</span><span class="dx">#${o.d}</span><img alt="" src="${pkImg(x.id,x.shiny)}"><b></b>${x.apodo?'<div class="esp"></div>':""}${pkTipos(o)}${x.shiny?'<span class="shG">✨ SHINY</span> ':""}${x.ko?'<span class="koG">💀 DEBILITADO</span>':""}`;
     c.querySelector("b").textContent=x.apodo||o.n; if(x.apodo) c.querySelector(".esp").textContent=o.n; c.title="Ver ficha de "+o.n; c.onclick=()=>ficha(x.id); G.appendChild(c); }
   const pcv=e.pc||[]; if(pcv.length){ const pb=document.createElement("div"); pb.className="pcPub"; pb.style.gridColumn="1/-1"; pb.innerHTML=`<h4>💻 En la PC (${pcv.length})</h4><div class="pcPubG">${pcv.map(x=>`<div data-id="${x.id}" title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">${esc(x.apodo||(PKID[x.id]||{}).n||"")}<span>Nv. ${x.nv}${x.shiny?" ✨":""}</span></div>`).join("")}</div>`; G.appendChild(pb); pb.querySelectorAll("[data-id]").forEach(z=>z.onclick=()=>ficha(+z.dataset.id)); }
@@ -1937,10 +1937,11 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"; c.draggable=false; c.dataset.i=i;
       c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div>${evosDe(x.id).length?'<button class="evoB" data-evo title="Evolucionar${evosDe(x.id).length>1?" (elige cuál)":" a "+esc((PKID[evosDe(x.id)[0].id]||{}).n||"")}">🧬</button>':""}</div>
         <div class="fl"><input type="number" min="1" max="100" data-k="nv" title="Nivel" placeholder="Nv."><input data-k="apodo" maxlength="24" placeholder="Apodo (opcional)"></div>
-        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="ko" class="ko ${x.ko?"on":""}">💀 Debilitado</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
+        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
       c.querySelector("b").textContent=o.n; c.querySelector('[data-k="nv"]').value=x.nv; c.querySelector('[data-k="apodo"]').value=x.apodo||"";
       c.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{ const k=inp.dataset.k; if(k==="nv"){ const v=Math.trunc(+inp.value); if(v>=1&&v<=100) x.nv=v; } else { const v=inp.value.trim(); if(v) x.apodo=v; else delete x.apodo; } marcar(s); });
       c.querySelector('[data-k="nv"]').onblur=e2=>{ e2.target.value=x.nv; };
+      c.querySelectorAll("input").forEach(inp=>inp.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); inp.blur(); } });
       const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       c.querySelector("img").onclick=cambiar; c.querySelector("b").onclick=cambiar;
       const eb=c.querySelector("[data-evo]"); if(eb) eb.onclick=async()=>{ const op=evosDe(x.id); let nid=op.length===1? op[0].id : await pkElegir("¿A qué evoluciona "+(x.apodo||o.n)+"?",op);
@@ -1960,7 +1961,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     const pg2=pcb.querySelector(".pcG");
     pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk";
       d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button><button data-a="del" title="Quitar">🗑</button></div>`;
-      d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } };
+      d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } }; nv.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); nv.blur(); } };
       d.querySelector("img").onclick=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       d.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
         if(a==="up"){ if(pk.length>=6){ await confirmar("El equipo ya tiene 6. Manda uno a la PC primero (botón 💻).","Ok"); return; } pk.push(...pc.splice(i,1)); }
@@ -1978,7 +1979,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   pintarLst(); pintarPanel(); pintarTv(); }
 // Junta lo enviado por la comunidad con lo que ya tiene. modo: agregar | usar | reemplazar
 function fusionarEquipo(act,nuevos,modo){ const eq=JSON.parse(JSON.stringify(act||{})), pk=eq.pk||[], pc=eq.pc||[];
-  const datos=(dst,src)=>{ dst.nv=src.nv||dst.nv; if(src.apodo) dst.apodo=src.apodo; if(src.shiny) dst.shiny=true; if(src.ko) dst.ko=true; else delete dst.ko; return dst; };
+  const datos=(dst,src)=>{ dst.nv=src.nv||dst.nv; if(src.apodo) dst.apodo=src.apodo; if(src.shiny) dst.shiny=true; delete dst.ko; return dst; };
   if(modo==="reemplazar") return {...eq,pk:nuevos.slice(0,6),pc:nuevos.slice(6)};
   if(modo==="agregar"){ for(const n of nuevos){ const ya=pk.find(x=>x.id===n.id)||pc.find(x=>x.id===n.id); if(ya) datos(ya,n); else if(pk.length<6) pk.push(n); else pc.push(n); } return {...eq,pk,pc}; }
   // usar: los enviados son el equipo; lo anterior que no viene pasa a la PC
@@ -2018,7 +2019,7 @@ function pkElegir(titulo,opciones){ return new Promise(async ok=>{ await pkCarga
       else if(k==="Backspace"||(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)){ q.focus(); } };
     $("#xPk").onclick=()=>fin(null); c.onclick=e=>{ if(e.target===c) fin(null); };
     q.placeholder= opciones? "🔍 Elige la evolución" : "🔍 Nombre o número (ej. garchomp, 445) · ↓ para elegir con flechas";
-    pintar(); c.classList.add("on"); setTimeout(()=>q.focus(),50); }); }
+    pintar(); c.classList.add("on"); q.focus(); setTimeout(()=>{ if(document.activeElement!==q&&!R.contains(document.activeElement)) q.focus(); },50); }); }
 // Evoluciones posibles de un Pokémon (datos de Cobblemon), respetando la forma regional
 function evosDe(id){ if(!CDEX||!CDEX.dex) return []; const o=PKID[id]; if(!o) return []; const e=CDEX.dex[o.d]; if(!e) return [];
   const asp=aspDe(o.n), f=asp&&e.fo&&e.fo[asp], ev=(f&&f.ev)||e.ev||[], vis=new Set(), out=[];
@@ -2211,10 +2212,10 @@ async function eqImagen(slug){ const e=(EQ.equipos||{})[slug]; if(!e) return; co
   for(let i=e.pk.length;i<6;i++){ const cx=gx+(i%3)*(cw2+30), cy=y+Math.floor(i/3)*(chh+30); g.strokeStyle="rgba(255,255,255,.12)"; g.setLineDash([12,10]); g.lineWidth=2; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.stroke(); g.setLineDash([]); F("?",90,"rgba(255,255,255,.15)",cx+cw2/2,cy+chh/2+32); }
   e.pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"?",t:[]}, cx=gx+(i%3)*(cw2+30), cy=y+Math.floor(i/3)*(chh+30);
     g.fillStyle="rgba(255,255,255,.07)"; g.strokeStyle="rgba(255,255,255,.14)"; g.lineWidth=2; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.fill(); g.stroke();
-    if(spr[i]){ g.imageSmoothingEnabled=false; if(x.ko) g.filter="grayscale(1) brightness(.5)"; g.drawImage(spr[i],cx+(cw2-180)/2,cy+30,180,180); g.filter="none"; g.imageSmoothingEnabled=true; }
+    if(spr[i]){ g.imageSmoothingEnabled=false; g.drawImage(spr[i],cx+(cw2-180)/2,cy+30,180,180); g.filter="none"; g.imageSmoothingEnabled=true; }
     F("NV. "+x.nv,30,"#ffffff",cx+20,cy+44,"left"); if(x.shiny) F("✨",34,"#ffe36b",cx+cw2-22,cy+46,"right");
-    F((x.apodo||o.n).toUpperCase(),36,x.ko?"#9a90b0":"#ffffff",cx+cw2/2,cy+236,"center",cw2-24); if(x.apodo) F(o.n,22,"#c2b8da",cx+cw2/2,cy+266,"center",cw2-24);
-    if(x.ko){ g.strokeStyle="rgba(255,45,61,.85)"; g.lineWidth=10; g.beginPath(); g.moveTo(cx+90,cy+50); g.lineTo(cx+cw2-90,cy+170); g.moveTo(cx+cw2-90,cy+50); g.lineTo(cx+90,cy+170); g.stroke(); } });
+    F((x.apodo||o.n).toUpperCase(),36,"#ffffff",cx+cw2/2,cy+236,"center",cw2-24); if(x.apodo) F(o.n,22,"#c2b8da",cx+cw2/2,cy+266,"center",cw2-24);
+ });
   F("evilmonlive.com",52,"#ffc83a",W/2,H-70); g.font="22px Inter, sans-serif"; g.fillStyle="#c2b8da"; g.textAlign="center"; g.fillText("Página fan · no oficial",W/2,H-34);
   const blob=await new Promise(ok=>c.toBlob(ok,"image/png")); const nom="equipo_"+slug+".png", url=URL.createObjectURL(blob);
   let cap=$("#cImg"); if(!cap){ cap=document.createElement("div"); cap.className="capa"; cap.id="cImg"; cap.style.zIndex=78; document.body.appendChild(cap); }
