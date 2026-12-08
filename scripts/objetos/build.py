@@ -226,7 +226,9 @@ for it in items.values():
 cats=[{"id":c,"n":n} for c,n,_ in CATS]+[{"id":"otros","n":"Otros"}]
 orden={c["id"]:i for i,c in enumerate(cats)}
 lst=sorted(items.values(),key=lambda x:(orden[x["c"]],x.get("a",0),x["n"]))
-json.dump({"v":"Cobblemon 1.8.4","cats":cats,"cols":C,"items":lst},open("/home/claude/evilmon-live/sitio/objetos.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+import hashlib
+h=hashlib.md5(open("/home/claude/evilmon-live/sitio/objetos.png","rb").read()).hexdigest()[:10]
+json.dump({"v":"Cobblemon 1.8.4","img":"objetos.png?v="+h,"cols":C,"cats":cats,"items":lst},open("/home/claude/evilmon-live/sitio/objetos.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
 from collections import Counter
 print(len(lst),Counter(x["c"] for x in lst),"iconos",len(imgs),"conReceta",sum(1 for x in lst if x.get("r")))
 print("faltan nombres:",sorted(faltan))

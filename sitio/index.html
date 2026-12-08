@@ -610,7 +610,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .objG{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .objK{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;min-width:0}.objK:hover{border-color:var(--oro);background:rgba(255,200,58,.1)}
 .objK>div{min-width:0}.objK b{display:block;font-size:14px}.objK small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--gris);font-size:12px;line-height:1.3}
-.oIc{flex:0 0 auto;background-image:url(objetos.png);background-repeat:no-repeat;image-rendering:pixelated;display:inline-block}
+.oIc{flex:0 0 auto;background-image:var(--objImg,none);background-repeat:no-repeat;image-rendering:pixelated;display:inline-block}
 .oTi{display:inline-block;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;background:rgba(255,255,255,.12)}
 .oTi.Cobre{background:#b8734a}.oTi.Hierro{background:#8a929c}.oTi.Oro{background:#c9a227;color:#1a1300}.oTi.Diamante{background:#3fc6d1;color:#002226}.oTi.Especial{background:#8b5cf6}
 .objH{display:flex;gap:16px;align-items:center;margin-bottom:12px}.objH .oIc{border-radius:14px;background-color:rgba(255,255,255,.06)}.objH h3{margin:0 0 4px;font-size:24px}.objH p{margin:4px 0 0;color:#e8e2f5;line-height:1.45}
@@ -2176,7 +2176,7 @@ function eqSubVis(){ const hay=!!EQ; $$('.eqSub [data-sv="eq"],.eqSub [data-sv="
 $$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); { const dx=b.dataset.sv==="dex"||b.dataset.sv==="obj"; $("#tabDex").classList.toggle("on",dx); $("#tabEq").classList.toggle("on",!dx); } try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); if(b.dataset.sv==="obj") pintarObj(); if(b.dataset.sv==="cmp") pintarCmp(); if(b.dataset.sv==="est") pintarEst(); ev("seccion:"+b.dataset.sv); });
 // ===== Objetos de Cobblemon (objetos.json + objetos.png) =====
 let OBJ=null, OBJ_CAT="", OBJ_N=90;
-async function objCargar(){ if(OBJ) return OBJ; try{ OBJ=await fetch("objetos.json").then(r=>r.json()); OBJ.items.forEach(o=>o.q=sinTildes(o.n+" "+(o.d||""))); }catch(e){ OBJ={items:[],cats:[],cols:32}; } return OBJ; }
+async function objCargar(){ if(OBJ) return OBJ; try{ OBJ=await fetch("objetos.json",{cache:"no-cache"}).then(r=>r.json()); document.documentElement.style.setProperty("--objImg",`url("${OBJ.img||"objetos.png"}")`); /* la imagen lleva versión: nunca se mezcla una imagen vieja con datos nuevos */ OBJ.items.forEach(o=>o.q=sinTildes(o.n+" "+(o.d||""))); }catch(e){ OBJ={items:[],cats:[],cols:32}; } return OBJ; }
 const oIc=(i,t=32)=> i==null? `<span class="oIc" style="width:${t}px;height:${t}px;background:rgba(255,255,255,.06);border-radius:6px"></span>` : `<span class="oIc" style="width:${t}px;height:${t}px;background-size:${OBJ.cols*t}px auto;background-position:-${(i%OBJ.cols)*t}px -${Math.floor(i/OBJ.cols)*t}px"></span>`;
 async function pintarObj(){ await objCargar(); const C=$("#objCats");
   if(!C.childElementCount){ const cnt={}; OBJ.items.forEach(o=>cnt[o.c]=(cnt[o.c]||0)+1);
