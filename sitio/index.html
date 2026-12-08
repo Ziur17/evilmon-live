@@ -901,7 +901,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab" data-p="participantes"><span class="icM">👥</span><span class="lgD">Participantes</span><span class="lgM">Jugadores</span><span class="n" id="nPart"></span></button>
     <button class="tab" data-p="vivo"><span class="icM">🔴</span><span class="lgD">🔴 </span>En vivo<span class="n" id="nVivo"></span></button>
     <button class="tab" data-p="momentos"><span class="icM">⭐</span><span class="lgD">⭐ Mejores momentos</span><span class="lgM">Momentos</span></button>
-    <button class="tab" data-p="publicaciones"><span class="icM">🖼</span><span class="lgD">🖼 Publicaciones</span><span class="lgM">Posts</span></button>
+    <button class="tab" data-p="publicaciones" id="tabPub" style="display:none"><span class="icM">🖼</span><span class="lgD">🖼 Publicaciones</span><span class="lgM">Posts</span></button>
     <button class="tab" data-p="pokedex" id="tabDex"><span class="icM">📖</span><span class="lgD">📖 </span>Pokédex</button>
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
@@ -1205,7 +1205,7 @@ function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
       if(admSucio()){ e.target.disabled=false; e.target.textContent="💾 Guardar"; c.querySelector("[data-msg]").textContent="No se pudo guardar. Revisa el error e inténtalo otra vez."; return; } fin(true); };
     c.classList.add("on"); }); }
 addEventListener("beforeunload",e=>{ if(admSucio()){ e.preventDefault(); e.returnValue=""; } });
-function irYa(p){ const sec= p==="pokedex"? "equipos" : p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
+function irYa(p){ if(p==="publicaciones"&&!(ADM.datos||admClave())) p="inicio"; /* privado por ahora */ const sec= p==="pokedex"? "equipos" : p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
   if(p==="pokedex"||p==="equipos"){ const sv= p==="pokedex"? "dex" : "eq"; const bt=document.querySelector(`.eqSub [data-sv="${sv}"]`); if(bt&&!bt.classList.contains("on")) bt.click(); else if(sv==="dex") pintarDex(); }
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); scrollTo({top:0});
   if(p==="publicaciones") pubCargar(); menuTitulo(p);
@@ -1571,7 +1571,7 @@ function admFiltrarQuitados(d){ const ahora=Date.now(); for(const [id,t] of ADM.
 function admContadores(){ const d=ADM.datos; if(!d) return; $("#nPend").textContent=d.pend.length; $("#nSug").textContent=d.sug.filter(x=>!x.hecha).length; if(!d[ADM.vista]||!d[ADM.vista].length){ const L=$("#admLista"); if(L&&!L.querySelector(".admItem")&&["pend","sug"].includes(ADM.vista)) L.innerHTML='<div class="vacioM">Nada por aquí.</div>'; } }
 const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
-function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; if(ADM.datos){ $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length+((ADM.datos.eqp||[]).length); } }
+function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; $("#tabPub").style.display=ok?"":"none"; /* Publicaciones: privado (solo admin) por ahora */ if(ADM.datos){ $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length+((ADM.datos.eqp||[]).length); } }
 async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.pubSucio) ADM.pub=null; if(!ADM.eqSucio) ADM.eq=null; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=admFiltrarQuitados(await admPedir("GET")); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
   catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
     if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
