@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EvilMon Live · La serie de Minecraft Cobblemon en Kick</title>
+<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icono_180.png">
 <meta name="description" content="EvilMon: quién está en vivo, todos los participantes y sus redes. La serie de Minecraft Cobblemon de Soarinng y Conterstine en Kick.">
 <meta property="og:title" content="EvilMon Live">
 <meta property="og:description" content="Quién está en vivo ahora en EvilMon, la serie de Minecraft Cobblemon en Kick.">
@@ -925,7 +926,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
       <h2>Panel privado</h2>
       <div id="admLogin" class="admLogin"><input type="password" id="admClave" placeholder="Contraseña" autocomplete="current-password"><button class="btn prim" id="admEntrar">Entrar</button><span id="admMsg"></span></div>
       <div id="admZona" style="display:none">
-        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="eq">⚔️ Equipos <b id="nEq">0</b></button><button class="admT" data-v="hor">⏰ Horario</button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
+        <div class="admTabs"><button class="admT on" data-v="pend">📥 Pendientes <b id="nPend">0</b></button><button class="admT" data-v="mom">🗂 Momentos <b id="nPub">0</b></button><button class="admT" data-v="sug">💡 Sugerencias <b id="nSug">0</b></button><button class="admT" data-v="par">👥 Participantes <b id="nPar">0</b></button><button class="admT" data-v="anu">📣 Anuncios <b id="nAnu">0</b></button><button class="admT" data-v="eq">⚔️ Equipos <b id="nEq">0</b></button><button class="admT" data-v="hor">⏰ Horario</button><button class="admT" data-v="est">📊 Estadísticas</button><span style="flex:1"></span><button class="btn sm prim" id="admRapido" title="Pegar un enlace y publicarlo">⚡ Publicar clip</button><button class="btn sm" id="admAvisos" title="Recibir notificaciones cuando la gente envíe algo">🔔 Avisos</button><button class="btn sm" id="admRec">↻ Actualizar</button><button class="btn sm" id="admSalir">Salir</button></div>
         <div id="admLista" class="admLista"></div>
       </div>
     </div>
@@ -1733,7 +1734,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
 $("#admEntrar").onclick=()=>{ const c=$("#admClave").value.trim(); try{ localStorage.setItem("evClave",c); }catch(e){} $("#admMsg").textContent="Revisando…"; admCargar(); };
 $("#admClave").onkeydown=e=>{ if(e.key==="Enter") $("#admEntrar").onclick(); };
 $("#admSalir").onclick=async()=>{ if(!(await admSalirOk())) return; try{ localStorage.removeItem("evClave"); }catch(e){} ADM.datos=null; $("#admClave").value=""; $("#admMsg").textContent=""; admBoton(); eqCargar(); ir("inicio"); };
-$("#admRec").onclick=()=>admCargar(); $("#admRapido").onclick=()=>admNuevoMomento("otros");
+$("#admRec").onclick=()=>admCargar(); $("#admAvisos").onclick=()=>admAvisos(); $("#admRapido").onclick=()=>admNuevoMomento("otros");
 $$(".admT").forEach(b=>b.onclick=async()=>{ if(b.dataset.v===ADM.vista) return; if(!(await admSalirOk())) return; ADM.vista=b.dataset.v; admPintar(); });
 // ---- horario y anuncios ----
 $("#bHorario").onclick=()=>$("#cHorario").classList.add("on");
@@ -2033,6 +2034,40 @@ addEventListener("keydown",e=>{ const t=e.target, escribe=t&&(/^(INPUT|TEXTAREA|
   if(!escribe&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==="a"||e.key==="A"||e.key==="+")&&ADM.vista==="eq"&&ADM.eqAgregarAtajo&&$("#admin")&&$("#admin").offsetParent&&!$("#cPk").classList.contains("on")&&!document.querySelector(".capa.on")){ e.preventDefault(); ADM.eqAgregarAtajo(); } });
 addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==="ArrowDown"||e.key==="ArrowUp")&&ADM.vista==="eq"&&ADM.eqMover&&$("#admin")&&$("#admin").offsetParent&&!document.querySelector(".capa.on")){ e.preventDefault(); ADM.eqMover(e.key==="ArrowDown"?1:-1); } });
 addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&ADM.vista==="eq"&&ADM.eqGuardarSel&&$("#admin")&&$("#admin").offsetParent){ e.preventDefault(); ADM.eqGuardarSel(); } });
+// ===== Avisos push para el admin (llegan aunque la página esté cerrada) =====
+const b64uBytes=s=>{ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
+async function pushApi(metodo,cuerpo){ const r=await fetch("/api/push",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo"); return j; }
+async function miSub(){ if(!("serviceWorker" in navigator)) return null; const reg=await navigator.serviceWorker.getRegistration("/"); return reg? await reg.pushManager.getSubscription() : null; }
+async function admAvisos(){ const c=document.createElement("div"); c.className="capa on"; c.style.zIndex=80;
+  const soporta="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent), app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  c.innerHTML=`<div class="modal" style="max-width:480px"><div class="cab"><b>🔔 Avisos de admin</b><button class="btn sm" data-x>✕</button></div><div style="padding:14px 16px 16px" id="avC">Cargando…</div></div>`;
+  document.body.appendChild(c); const cerrar=()=>c.remove(); c.querySelector("[data-x]").onclick=cerrar; c.onclick=e=>{ if(e.target===c) cerrar(); };
+  const C=c.querySelector("#avC");
+  const pintar=async()=>{ let info={subs:[]}; try{ info=await pushApi("GET"); }catch(e){ C.textContent="Error: "+e.message; return; }
+    const sub=soporta? await miSub() : null, mia=sub&&info.subs.find(x=>x.endpoint===sub.endpoint), t=(mia&&mia.tipos)||{clip:true,sugerencia:true,equipo:true};
+    let h=`<p style="margin:0 0 10px;color:var(--gris);font-size:13.5px">Te llega una notificación a este dispositivo cada vez que alguien envía algo, aunque tengas la página cerrada.</p>`;
+    if(!soporta) h+=`<div class="vacioM">Este navegador no permite avisos push.${ios?" En iPhone: abre la página en Safari → Compartir → <b>Añadir a pantalla de inicio</b>, ábrela desde ese ícono y vuelve aquí.":""}</div>`;
+    else if(ios&&!app) h+=`<div class="vacioM" style="margin-bottom:10px">En iPhone primero: Safari → Compartir → <b>Añadir a pantalla de inicio</b>, abre la página desde ese ícono y activa aquí.</div>`;
+    if(soporta){
+      h+= mia? `<div style="color:var(--kick);font-weight:800;margin-bottom:10px">✅ Activados en este dispositivo</div>` : `<button class="btn prim" id="avOn" style="width:100%;margin-bottom:10px">🔔 Activar en este dispositivo</button>`;
+      h+=`<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${[["clip","🎬 Clips enviados"],["sugerencia","💡 Sugerencias"],["equipo","🛡️ Equipos enviados / actualizaciones"]].map(([k,n])=>`<label class="chk"><input type="checkbox" data-t="${k}" ${t[k]!==false?"checked":""} ${mia?"":"disabled"}> ${n}</label>`).join("")}</div>`;
+      if(mia) h+=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm prim" id="avPrueba">📨 Enviar aviso de prueba</button><button class="btn sm bDel" id="avOff">🔕 Desactivar aquí</button></div>`;
+    }
+    if(info.subs.length) h+=`<div style="margin-top:14px;font-size:12.5px;color:var(--gris)">Dispositivos con avisos (${info.subs.length}): ${info.subs.map(x=>esc(x.nombre)).join(" · ")}</div>`;
+    C.innerHTML=h;
+    const on=C.querySelector("#avOn"); if(on) on.onclick=async()=>{ on.disabled=true; on.textContent="Activando…";
+      try{ const per=Notification.permission==="granted"? "granted" : await Notification.requestPermission(); if(per!=="granted") throw new Error("No diste permiso de notificaciones en el navegador");
+        const reg=await navigator.serviceWorker.register("/sw.js",{scope:"/"}); await navigator.serviceWorker.ready;
+        const s2=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(info.pub)});
+        const nom=(/Android/.test(navigator.userAgent)?"Android":ios?"iPhone":/Windows/.test(navigator.userAgent)?"PC Windows":/Mac/.test(navigator.userAgent)?"Mac":"Dispositivo")+" · "+(/Edg\//.test(navigator.userAgent)?"Edge":/Chrome/.test(navigator.userAgent)?"Chrome":/Firefox/.test(navigator.userAgent)?"Firefox":"Safari");
+        await pushApi("POST",{accion:"suscribir",sub:s2.toJSON(),nombre:nom}); pintar(); }
+      catch(e){ on.disabled=false; on.textContent="🔔 Activar en este dispositivo"; await confirmar("No se pudo activar: "+e.message,"Ok"); } };
+    C.querySelectorAll("[data-t]").forEach(cb=>cb.onchange=async()=>{ const s2=await miSub(); if(s2) pushApi("POST",{accion:"tipos",endpoint:s2.endpoint,tipos:{[cb.dataset.t]:cb.checked}}).catch(()=>{}); });
+    const pr=C.querySelector("#avPrueba"); if(pr) pr.onclick=async()=>{ pr.disabled=true; pr.textContent="Enviando…"; try{ const r=await pushApi("POST",{accion:"prueba"}); pr.textContent= r.enviados? "✓ Enviado, revisa tus notificaciones" : "⚠ No llegó a ningún dispositivo"; }catch(e){ pr.textContent="Error: "+e.message; } setTimeout(()=>{ pr.disabled=false; pr.textContent="📨 Enviar aviso de prueba"; },5000); };
+    const off=C.querySelector("#avOff"); if(off) off.onclick=async()=>{ const s2=await miSub(); if(s2){ await pushApi("POST",{accion:"quitar",endpoint:s2.endpoint}).catch(()=>{}); await s2.unsubscribe().catch(()=>{}); } pintar(); };
+  };
+  pintar(); }
 async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=true; b.textContent="Guardando…"; }
   const cambios={}; for(const s of (ADM.eqCambios||[])){ const e=ADM.eq[s]||{}; cambios[s]={pk:e.pk||[],pc:e.pc||[]}; }
   try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));

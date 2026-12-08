@@ -1,11 +1,12 @@
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { eqlogRegistrar } from "../../lib/eqlog.js";
+import { avisarAdmin } from "../../lib/push.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
 const MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.BUZON) return resp({ ok: false, error: "El buzón todavía no está activado. Vuelve pronto." }, 503);
   let d;
   try { d = await request.json(); } catch (e) { return resp({ ok: false, error: "Datos inválidos" }, 400); }
@@ -83,5 +84,14 @@ export async function onRequestPost({ request, env }) {
       await env.STATS.batch(claves.map(k => env.STATS.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, ?2, 1) ON CONFLICT (dia, clave) DO UPDATE SET n = n + 1").bind(dia, k)));
     } catch (e) {}
   }
+  // Aviso al admin en su celular/compu (si activó los avisos). No retrasa la respuesta.
+  try {
+    const quien = c.usuario || c.nombre || "Alguien", para = c.streamer || "";
+    const msg = tipo === "equipo" ? { titulo: "🛡️ Equipo nuevo" + (para ? " para " + para : ""), cuerpo: `De ${quien} · ${(c.pk || []).length} Pokémon`, url: "/#admin", tag: "equipo" }
+      : tipo === "sugerencia" ? { titulo: "💡 Nueva sugerencia" + (c.cat === "error" ? " (error)" : ""), cuerpo: `${quien}: ${(c.comentario || "").slice(0, 140)}`, url: "/#admin", tag: "sugerencia" }
+      : { titulo: "🎬 Clip nuevo" + (para ? " de " + para : ""), cuerpo: `De ${quien}${c.titulo ? " · " + c.titulo : ""}`, url: "/#admin", tag: "clip" };
+    const tarea = avisarAdmin(env, tipo === "momento" ? "clip" : tipo, msg);
+    if (waitUntil) waitUntil(tarea); else await tarea;
+  } catch (e) {}
   return resp({ ok: true });
 }
