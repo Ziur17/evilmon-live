@@ -200,7 +200,10 @@ export async function onRequest({ request, env, waitUntil }) {
   if (accion === "guardarMomentos") {
     const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre", "formato", "mini"];
     const lim = arr => (Array.isArray(arr) ? arr : []).slice(0, 5000).filter(o => o && /^https?:\/\//.test(String(o.url || ""))).map(o => {
-      const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = (k === "prueba" || k === "propietario") ? !!o[k] : String(o[k]).slice(0, 300); return n; });
+      const n = {}; for (const k of CAMPOS) if (o[k] !== undefined && o[k] !== "") n[k] = (k === "prueba" || k === "propietario") ? !!o[k] : String(o[k]).slice(0, 300);
+      // varios streamers en un mismo momento (el primero también queda en "streamer" para lo viejo)
+      if (Array.isArray(o.streamers)) { const ss = [...new Set(o.streamers.map(x => String(x).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40)).filter(Boolean))].slice(0, 60); if (ss.length) { n.streamers = ss; n.streamer = ss[0]; } else delete n.streamer; }
+      return n; });
     const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5000), ver: 3 };
     await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");
     return resp({ ok: true });
