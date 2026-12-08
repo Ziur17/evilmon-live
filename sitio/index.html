@@ -193,7 +193,7 @@ body.liviano nav{background:rgba(8,4,16,.96)}
 .momTarj.arrastrando{opacity:.35}.momTarj.sobre{border-color:var(--oro);box-shadow:0 0 0 2px var(--oro)}
 .momTarj .tMini{position:relative;aspect-ratio:16/9;background:#000;display:grid;place-items:center;font-size:30px}
 .momGrid.v .tMini{aspect-ratio:9/12}
-.encM{max-width:min(94vw,720px)}.encB{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.modal.encM{width:auto;min-width:min(94vw,480px);max-width:96vw}.encB{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;align-items:center}
 .encFmt{display:flex;gap:6px}.encFmt button{border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}.encFmt button.on{background:linear-gradient(135deg,var(--rojo),var(--naranja));border-color:transparent}
 .encZona{display:grid;place-items:center;min-height:240px;width:100%;border-radius:14px;background:repeating-conic-gradient(rgba(255,255,255,.04) 0 25%,transparent 0 50%) 0 0/22px 22px}.encZona.sobre{outline:2px dashed var(--oro)}
 .encVacio{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 20px;border:2px dashed rgba(255,255,255,.22);border-radius:14px;text-align:center;font-size:15px}.encVacio b{font-size:20px;color:var(--oro)}.encVacio small{color:var(--gris)}
@@ -1666,7 +1666,7 @@ function encuadrarMini(formato,opc={}){ return new Promise(ok=>{ const FS=opc.fo
   const $c=q=>c.querySelector(q), marco=$c(".encMarco"), img=marco.querySelector("img"), zr=$c("[data-z]"), inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
   let iw=0, ih=0, W=0, H=0, s0=1, z=1, x=0, y=0, cargada=false;
   const fin=v=>{ removeEventListener("paste",pega); removeEventListener("keydown",tecla); c.remove(); ok(v); };
-  const medir=()=>{ const r=ENC_FMT[formato][1]||(cargada? iw/ih : 16/9), mw=Math.min(innerWidth*0.82,660), mh= r<1? Math.min(innerHeight*0.55,460) : Math.min(innerHeight*0.5,380);
+  const medir=()=>{ const r=ENC_FMT[formato][1]||(cargada? iw/ih : 16/9), mw=Math.min(innerWidth*0.96-40,900), mh= r<1? Math.min(innerHeight*0.55,460) : Math.min(innerHeight*0.5,380);
     W=mh*r; H=mh; if(W>mw){ W=mw; H=W/r; } marco.style.width=W+"px"; marco.style.height=H+"px"; };
   const limitar=()=>{ const s=s0*z; x=Math.min(0,Math.max(W-iw*s,x)); y=Math.min(0,Math.max(H-ih*s,y)); };
   const pintar=()=>{ const s=s0*z; limitar(); Object.assign(img.style,{width:iw*s+"px",height:ih*s+"px",transform:`translate(${x}px,${y}px)`}); };
