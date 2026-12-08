@@ -162,6 +162,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .momTarj.arrastrando{opacity:.35}.momTarj.sobre{border-color:var(--oro);box-shadow:0 0 0 2px var(--oro)}
 .momTarj .tMini{position:relative;aspect-ratio:16/9;background:#000;display:grid;place-items:center;font-size:30px}
 .momGrid.v .tMini{aspect-ratio:9/12}
+.encM{max-width:min(94vw,720px)}.encB{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.encFmt{display:flex;gap:6px}.encFmt button{border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}.encFmt button.on{background:linear-gradient(135deg,var(--rojo),var(--naranja));border-color:transparent}
+.encZona{display:grid;place-items:center;min-height:240px;width:100%;border-radius:14px;background:repeating-conic-gradient(rgba(255,255,255,.04) 0 25%,transparent 0 50%) 0 0/22px 22px}.encZona.sobre{outline:2px dashed var(--oro)}
+.encVacio{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 20px;border:2px dashed rgba(255,255,255,.22);border-radius:14px;text-align:center;font-size:15px}.encVacio b{font-size:20px;color:var(--oro)}.encVacio small{color:var(--gris)}
+.encMarco{position:relative;overflow:hidden;border-radius:10px;cursor:grab;outline:2px solid var(--oro);box-shadow:0 0 0 9999px rgba(0,0,0,.45);touch-action:none;background:#000}.encMarco.mov{cursor:grabbing}
+.encMarco img{position:absolute;left:0;top:0;max-width:none;user-select:none;pointer-events:none}
+.encCtl{display:flex;align-items:center;gap:10px;width:min(100%,420px)}.encCtl input{flex:1}.encAyuda{margin:-4px 0 0;color:var(--gris);font-size:12.5px;text-align:center}
+.encAcc{display:flex;gap:8px;align-items:center;width:100%;justify-content:flex-end}.encAcc [data-msg]{flex:1;color:var(--rojo);font-size:13px}
 .momTarj .tMini img{width:100%;height:100%;object-fit:cover}.momTarj .tMini img.ic{width:56px;height:56px;border-radius:50%}
 .momTarj .pos{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);font-family:Burbank,Impact,sans-serif;font-size:16px;padding:1px 9px;border-radius:7px}
 .momTarj .asa{position:absolute;top:6px;right:8px;background:rgba(0,0,0,.75);padding:0 7px;border-radius:7px;font-size:18px}
@@ -1419,6 +1427,47 @@ function admMomCopia(){ const m=ADM.datos.momentos||{eufonia:[],otros:[],ocultos
   const desde=(P.momentos||{}).desde||"", ids=(m.eufonia||[]).map(o=>ytId(o.url)).filter(Boolean), oc=m.ocultos||[];
   const nuevos=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde&&!ids.includes(v.id)&&!oc.includes(v.id)).sort(porFecha).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha,auto:true}));
   ADM.sel=new Set(); ADM.edit={eufonia:[...nuevos,...JSON.parse(JSON.stringify(m.eufonia||[]))], otros:JSON.parse(JSON.stringify(m.otros||[])), ocultos:[...oc]}; ADM.sucio=false; }
+// ===== Ventana para poner miniatura: pegar (Ctrl+V), subir o arrastrar, y encuadrar =====
+// Devuelve {url, formato} ya subida, o null si se cancela.
+function encuadrarMini(formato){ return new Promise(ok=>{ formato= formato==="horizontal"? "horizontal" : "vertical";
+  const c=document.createElement("div"); c.className="capa on"; c.style.zIndex=90;
+  c.innerHTML=`<div class="modal encM"><div class="cab"><b>🖼 Miniatura</b><button class="btn sm" data-x>✕</button></div>
+    <div class="encB"><div class="encFmt"><button data-f="vertical">📱 Short (vertical)</button><button data-f="horizontal">🎬 Video (horizontal)</button></div>
+    <div class="encZona"><div class="encVacio"><b>Presiona Ctrl+V</b> para pegar la imagen<small>o arrástrala aquí</small><button class="btn sm" data-sub>📁 Subir archivo</button></div>
+      <div class="encMarco" style="display:none"><img alt="" draggable="false"></div></div>
+    <div class="encCtl" style="display:none"><span>🔍</span><input type="range" min="1" max="4" step="0.01" value="1" data-z><button class="btn sm" data-sub>Cambiar imagen</button></div>
+    <p class="encAyuda" style="display:none">Arrastra la imagen para encuadrarla · rueda del mouse o la barra para acercar</p>
+    <div class="encAcc"><span data-msg></span><button class="btn sm" data-x>Cancelar</button><button class="btn sm prim" data-ok disabled>✔ Aceptar</button></div></div></div>`;
+  document.body.appendChild(c);
+  const $c=q=>c.querySelector(q), marco=$c(".encMarco"), img=marco.querySelector("img"), zr=$c("[data-z]"), inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+  let iw=0, ih=0, W=0, H=0, s0=1, z=1, x=0, y=0, cargada=false;
+  const fin=v=>{ removeEventListener("paste",pega); removeEventListener("keydown",tecla); c.remove(); ok(v); };
+  const medir=()=>{ const vert=formato==="vertical"; H= vert? Math.min(innerHeight*0.55,460) : Math.min(innerHeight*0.45,300); W= vert? H*9/16 : H*16/9; if(W>innerWidth*0.82){ W=innerWidth*0.82; H= vert? W*16/9 : W*9/16; } marco.style.width=W+"px"; marco.style.height=H+"px"; };
+  const limitar=()=>{ const s=s0*z; x=Math.min(0,Math.max(W-iw*s,x)); y=Math.min(0,Math.max(H-ih*s,y)); };
+  const pintar=()=>{ const s=s0*z; limitar(); Object.assign(img.style,{width:iw*s+"px",height:ih*s+"px",transform:`translate(${x}px,${y}px)`}); };
+  const encajar=()=>{ medir(); if(!cargada) return; s0=Math.max(W/iw,H/ih); z=1; zr.value=1; const s=s0; x=(W-iw*s)/2; y=(H-ih*s)/2; pintar(); };
+  const zoom=(nz,cx=W/2,cy=H/2)=>{ nz=Math.max(1,Math.min(4,nz)); const s=s0*z, ns=s0*nz; x=cx-(cx-x)*ns/s; y=cy-(cy-y)*ns/s; z=nz; zr.value=nz; pintar(); };
+  const cargar=file=>{ if(!file||!file.type.startsWith("image/")) return; const u=URL.createObjectURL(file); const im=new Image(); im.onload=()=>{ iw=im.naturalWidth; ih=im.naturalHeight; img.src=u; cargada=true;
+      $c(".encVacio").style.display="none"; marco.style.display=""; $c(".encCtl").style.display=""; $c(".encAyuda").style.display=""; $c("[data-ok]").disabled=false; encajar(); }; im.src=u; };
+  const pega=e=>{ const it=[...((e.clipboardData||{}).items||[])].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); cargar(it.getAsFile()); } };
+  const tecla=e=>{ if(e.key==="Escape") fin(null); if(e.key==="Enter"&&cargada) $c("[data-ok]").click(); };
+  addEventListener("paste",pega); addEventListener("keydown",tecla);
+  const fmt=()=>{ c.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",b.dataset.f===formato)); encajar(); };
+  c.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ formato=b.dataset.f; fmt(); }); fmt();
+  c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>fin(null)); c.onclick=e=>{ if(e.target===c) fin(null); };
+  c.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>inp.click()); inp.onchange=()=>cargar(inp.files[0]);
+  const zona=$c(".encZona"); zona.ondragover=e=>{ e.preventDefault(); zona.classList.add("sobre"); }; zona.ondragleave=()=>zona.classList.remove("sobre");
+  zona.ondrop=e=>{ e.preventDefault(); zona.classList.remove("sobre"); cargar([...e.dataTransfer.files].find(f=>f.type.startsWith("image/"))); };
+  zr.oninput=()=>zoom(+zr.value);
+  marco.onwheel=e=>{ e.preventDefault(); const r=marco.getBoundingClientRect(); zoom(z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top); };
+  marco.onpointerdown=e=>{ if(!cargada) return; marco.setPointerCapture(e.pointerId); const x0=e.clientX-x, y0=e.clientY-y; marco.classList.add("mov");
+    marco.onpointermove=ev=>{ x=ev.clientX-x0; y=ev.clientY-y0; pintar(); }; marco.onpointerup=marco.onpointercancel=()=>{ marco.onpointermove=null; marco.classList.remove("mov"); }; };
+  $c("[data-ok]").onclick=async()=>{ const b=$c("[data-ok]"); b.disabled=true; b.textContent="Subiendo…";
+    try{ const OW= formato==="vertical"? 720 : 1280, OH= formato==="vertical"? 1280 : 720, k=OW/W, s=s0*z, cv=document.createElement("canvas"); cv.width=OW; cv.height=OH;
+      const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.fillStyle="#000"; g.fillRect(0,0,OW,OH); g.drawImage(img,x*k,y*k,iw*s*k,ih*s*k);
+      const r=await admPedir("POST",{accion:"subirCarta",datos:{slug:"mini-"+Date.now().toString(36),imagen:cv.toDataURL("image/webp",0.85)}}); fin({url:r.url,formato}); }
+    catch(err){ b.disabled=false; b.textContent="✔ Aceptar"; $c("[data-msg]").textContent="No se pudo subir: "+err.message; } };
+}); }
 // Elegir una imagen: abre el selector de archivos y también acepta pegar (Ctrl+V) mientras está abierto
 function pedirImagen(){ return new Promise(ok=>{ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; let listo=false;
   const fin=f=>{ if(listo) return; listo=true; removeEventListener("paste",pega); ok(f||null); };
@@ -1504,9 +1553,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
           for(let k=Math.min(a,b);k<=Math.max(a,b);k++){ const tt=grid.children[k]; if(!tt||tt.style.display!=="none") ADM.sel.add(arr[k]); } refrescarSel(); return; }
         if(e.ctrlKey||e.metaKey||ADM.modoSel){ if(ADM.sel.has(o)) ADM.sel.delete(o); else ADM.sel.add(o); ADM.ult={arr,o}; refrescarSel(); } };
       t.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const m=b.dataset.m;
-        if(m==="mini"){ const f=await pedirImagen(); if(!f) return; b.disabled=true; b.textContent="Subiendo…";
-          try{ o.mini=await subirMiniatura(f); if(!o.formato){ const im=await createImageBitmap(f); o.formato= im.height>im.width? "vertical" : "horizontal"; } marcar(); admPintar(); }
-          catch(err){ b.disabled=false; b.textContent="🖼 Miniatura"; await confirmar("No se pudo subir: "+err.message,"Ok"); } return; }
+        if(m==="mini"){ const r=await encuadrarMini(esVert(o)?"vertical":"horizontal"); if(!r) return; o.mini=r.url; o.formato=r.formato; marcar(); admPintar(); return; }
         if(m==="sinmini"){ delete o.mini; marcar(); admPintar(); return; }
         if(m==="del"){ if(!(await confirmar("¿Quitar este clip de la página? Se aplica al guardar.","Sí, quitar"))) return; if(o.auto&&id) ADM.edit.ocultos.push(id); arr.splice(i,1); }
         else { const j= m==="izq"? i-1 : i+1; if(j<0||j>=arr.length) return; arr.splice(i,1); arr.splice(j,0,o); }
@@ -1589,7 +1636,7 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
       if(!v("formato").value) v("formato").value= cv.height>cv.width? "vertical" : "horizontal";
       const r=await admPedir("POST",{accion:"subirCarta",datos:{slug:"mini-"+Date.now().toString(36),imagen:cv.toDataURL("image/webp",0.82)}}); mini=r.url; pintarMini(); msg(""); }
     catch(e){ msg("No se pudo subir la miniatura: "+e.message); pintarMini(); } };
-  c.querySelector("[data-mini]").onclick=()=>{ const fi=document.createElement("input"); fi.type="file"; fi.accept="image/*"; fi.onchange=()=>{ if(fi.files[0]) subirMini(fi.files[0]); }; fi.click(); };
+  c.querySelector("[data-mini]").onclick=async()=>{ const r=await encuadrarMini(v("formato").value||"vertical"); if(r){ mini=r.url; v("formato").value=r.formato; pintarMini(); msg(""); } };
   c.addEventListener("paste",e=>{ const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); subirMini(it.getAsFile()); } });
   const detectar=async()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)||url===ultimo) return; ultimo=url;
     const b=c.querySelector("[data-det]"), pv=c.querySelector("[data-prev]"); b.disabled=true; b.textContent="Detectando…"; msg("");
