@@ -1246,15 +1246,16 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer
   let ico={youtube:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><rect x="5" y="8" width="18" height="12.5" rx="3.5" fill="#ff0033"/><path d="M12 11.2v6.2l5.2-3.1z" fill="#fff"/></svg>',tiktok:'<img src="ico_tt.png" alt="">',x:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[tipo]||"";
   const et={youtube:vertical?"SHORT":"YOUTUBE",tiktok:"TIKTOK",x:"TWITTER",instagram:"INSTAGRAM",kick:"KICK"}[tipo]||"ENLACE";
   if(tipo==="kick") ico='<img src="ico_kick.png" alt="" style="border-radius:50%">';
-  if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"||tipo==="x"){ const fondo= mini? `background-image:url("${mini}")` : tipo==="x"? "background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),transparent 60%),#0b0b10" : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
+  if(tipo==="youtube"||tipo==="tiktok"||tipo==="instagram"||tipo==="x"){ const fondo= mini? `background-image:url('${String(mini).replace(/'/g,"%27")}')` : tipo==="x"? "background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.12),transparent 60%),#0b0b10" : tipo==="youtube"? `background-image:url(https://i.ytimg.com/vi/${id}/${vertical?'oar2':'hqdefault'}.jpg),url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)` : tipo==="tiktok"? "background:radial-gradient(circle at 30% 20%,rgba(37,244,238,.35),transparent 55%),radial-gradient(circle at 75% 80%,rgba(254,44,85,.4),transparent 55%),#0b0b10" : "background:linear-gradient(160deg,#4f5bd5 0%,#962fbf 35%,#d62976 65%,#fa7e1e 90%,#feda75)";
     const grande= !mini&&tipo!=="youtube"? `<img class="logoG" src="${tipo==="tiktok"?"ico_tt.png":tipo==="x"?"ico_x.png":"ico_ig.png"}" alt="">` : "";
     d.innerHTML=`<div class="vid" style="${fondo}"><span class="et">${ico}${et}</span>${grande}<div class="pl"><i></i></div></div><div class="tx"></div>`;
     d.querySelector(".vid").onclick=()=>abrirReproductor(tipo,id,vertical,titulo,url,{izq:pieIzq,der:pieDer,sub,subIco});
   } else if(tipo==="kick"){ // Clip de Kick: portada con estilo de Kick y, si Kick la da, la miniatura real
     d.className+=" enl"; const fo=streamer&&(V.canales[streamer]||{}).foto;
     d.innerHTML=`<a class="vid kickV" target="_blank" rel="noopener" style="background:radial-gradient(circle at 50% 40%,rgba(83,252,24,.28),transparent 62%),#0b0f0b">${fo?`<span class="kBlur" style="background-image:url('${fo}')"></span>`:""}<span class="et">${ico}${et}</span><img class="logoG" src="ico_kick.png" alt="" style="border-radius:22%"><div class="pl"><i></i></div></a><div class="tx"></div>`; d.querySelector("a").href=url;
-    if(id) kickMini(id).then(k=>{ if(k&&k.thumb){ const a=d.querySelector(".vid"); a.style.background=`#000 url("${k.thumb}") center/cover`; const b=a.querySelector(".kBlur"); if(b) b.remove(); const lg=a.querySelector(".logoG"); if(lg) lg.remove(); if(!titulo||titulo==="Clip de Kick") d.querySelector(".tx").firstChild&&(d.querySelector(".tx").firstChild.textContent=k.titulo||titulo); } });
-  } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span><img class="logoX" src="ico_x.png" alt="" style="${tipo==="x"?"":"display:none"}"></a><div class="tx"></div>`; d.querySelector("a").href=url; }
+    if(mini){ const a=d.querySelector(".vid"); a.style.background=`#000 url("${mini}") center/cover`; const b=a.querySelector(".kBlur"); if(b) b.remove(); const lg=a.querySelector(".logoG"); if(lg) lg.remove(); }
+    else if(id) kickMini(id).then(k=>{ if(k&&k.thumb){ const a=d.querySelector(".vid"); a.style.background=`#000 url("${k.thumb}") center/cover`; const b=a.querySelector(".kBlur"); if(b) b.remove(); const lg=a.querySelector(".logoG"); if(lg) lg.remove(); if(!titulo||titulo==="Clip de Kick") d.querySelector(".tx").firstChild&&(d.querySelector(".tx").firstChild.textContent=k.titulo||titulo); } });
+  } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span><img class="logoX" src="ico_x.png" alt="" style="${tipo==="x"&&!mini?"":"display:none"}"></a><div class="tx"></div>`; d.querySelector("a").href=url; if(mini) d.querySelector(".vid").style.background=`#000 url("${mini}") center/cover`; }
   d.querySelector(".tx").textContent=titulo||"";
   if(url){ const r={youtube:"YouTube",tiktok:"TikTok",x:"Twitter",instagram:"Instagram",kick:"Kick"}[tipo]||"la página original", o=document.createElement("span");
     o.className="irOrig"; o.title="Ver en "+r; o.setAttribute("role","link"); o.innerHTML=`${ico}<b>↗</b>`;
@@ -1413,7 +1414,14 @@ function admMomCopia(){ const m=ADM.datos.momentos||{eufonia:[],otros:[],ocultos
   const desde=(P.momentos||{}).desde||"", ids=(m.eufonia||[]).map(o=>ytId(o.url)).filter(Boolean), oc=m.ocultos||[];
   const nuevos=(((V.youtube||{}).videos)||[]).filter(v=>(v.fecha||"")>=desde&&!ids.includes(v.id)&&!oc.includes(v.id)).sort(porFecha).map(v=>({url:(v.short?"https://www.youtube.com/shorts/":"https://www.youtube.com/watch?v=")+v.id,titulo:v.titulo,fecha:v.fecha,auto:true}));
   ADM.sel=new Set(); ADM.edit={eufonia:[...nuevos,...JSON.parse(JSON.stringify(m.eufonia||[]))], otros:JSON.parse(JSON.stringify(m.otros||[])), ocultos:[...oc]}; ADM.sucio=false; }
-function miniDe(o){ const id=ytId(o.url); if(id) return `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">`;
+// Elegir una imagen: abre el selector de archivos y también acepta pegar (Ctrl+V) mientras está abierto
+function pedirImagen(){ return new Promise(ok=>{ const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; let listo=false;
+  const fin=f=>{ if(listo) return; listo=true; removeEventListener("paste",pega); ok(f||null); };
+  const pega=e=>{ const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); fin(it.getAsFile()); } };
+  addEventListener("paste",pega); inp.onchange=()=>fin(inp.files[0]); inp.oncancel=()=>setTimeout(()=>fin(null),400); inp.click(); setTimeout(()=>fin(null),120000); }); }
+async function subirMiniatura(file){ const img=await createImageBitmap(file), k=Math.min(1,960/Math.max(img.width,img.height)), cv=document.createElement("canvas"); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k); cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+  const r=await admPedir("POST",{accion:"subirCarta",datos:{slug:"mini-"+Date.now().toString(36),imagen:cv.toDataURL("image/webp",0.84)}}); return r.url; }
+function miniDe(o){ if(o.mini&&/^\/api\/carta\//.test(o.mini)) return `<img src="${esc(o.mini)}" alt="">`; const id=ytId(o.url); if(id) return `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">`;
   if(/tiktok/.test(o.url)) return '<img src="ico_tt.png" alt="" class="ic">'; if(/instagram/.test(o.url)) return '<img src="ico_ig.png" alt="" class="ic">'; if(/(x|twitter)\.com/.test(o.url)) return '<img src="ico_x.png" alt="" class="ic">'; return "🔗"; }
 const esVert=o=>o.formato==="vertical"||(o.formato!=="horizontal"&&/shorts\/|tiktok\.com|instagram\.com/.test(String(o.url||"")));
 function admTexto(o){ const T=((V.youtube||{}).titulos)||{}, id=ytId(o.url), ti=T[id]||{}; return sinTildes([o.titulo,ti.titulo,o.enviadoPor,ti.autor,o.autor,o.url,o.streamer&&slugDe(o.streamer)?nombre(slugDe(o.streamer)):o.streamer].join(" ")); }
@@ -1479,7 +1487,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
         <span class="cred"><input data-k="enviadoPor" value="${esc(o.enviadoPor||"")}" placeholder="Enviado por @usuario (vacío = nadie)">${admSelRed(o.red||"Twitter")}</span>
         <div class="info"><a target="_blank" rel="noopener"></a></div>
         <div class="info">${o.fecha?new Date(o.fecha).toLocaleDateString("es"):""}${o.auto?" · 🆕 automático":""}${o.prueba?" · 🧪 prueba":""}</div></div>
-        <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
+        <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><button class="btn sm" data-m="mini" title="Subir tu propia miniatura (también puedes pegar con Ctrl+V después de hacer clic)">🖼 ${o.mini&&/^\/api\/carta\//.test(o.mini)?"Cambiar":"Miniatura"}</button>${o.mini&&/^\/api\/carta\//.test(o.mini)?'<button class="btn sm" data-m="sinmini" title="Volver a la miniatura automática">✖</button>':""}<span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
       const a=t.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
       t.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=inp.oninput=()=>{ o[inp.dataset.k]=inp.value; marcar(); });
       t.querySelector('[data-kb="propietario"]').onchange=e=>{ o.propietario=e.target.checked; t.querySelector(".propN").style.display=e.target.checked?"":"none"; marcar(); };
@@ -1489,6 +1497,10 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
           for(let k=Math.min(a,b);k<=Math.max(a,b);k++){ const tt=grid.children[k]; if(!tt||tt.style.display!=="none") ADM.sel.add(arr[k]); } refrescarSel(); return; }
         if(e.ctrlKey||e.metaKey||ADM.modoSel){ if(ADM.sel.has(o)) ADM.sel.delete(o); else ADM.sel.add(o); ADM.ult={arr,o}; refrescarSel(); } };
       t.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const m=b.dataset.m;
+        if(m==="mini"){ const f=await pedirImagen(); if(!f) return; b.disabled=true; b.textContent="Subiendo…";
+          try{ o.mini=await subirMiniatura(f); if(!o.formato){ const im=await createImageBitmap(f); o.formato= im.height>im.width? "vertical" : "horizontal"; } marcar(); admPintar(); }
+          catch(err){ b.disabled=false; b.textContent="🖼 Miniatura"; await confirmar("No se pudo subir: "+err.message,"Ok"); } return; }
+        if(m==="sinmini"){ delete o.mini; marcar(); admPintar(); return; }
         if(m==="del"){ if(!(await confirmar("¿Quitar este clip de la página? Se aplica al guardar.","Sí, quitar"))) return; if(o.auto&&id) ADM.edit.ocultos.push(id); arr.splice(i,1); }
         else { const j= m==="izq"? i-1 : i+1; if(j<0||j>=arr.length) return; arr.splice(i,1); arr.splice(j,0,o); }
         rearmar(); ADM.sucio=true; admPintar(); });
