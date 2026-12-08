@@ -457,7 +457,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .ctaMom b{font-size:clamp(16px,calc(var(--u)*3),36px)} .ctaMom small{font-size:clamp(11px,calc(var(--u)*1.5),18px)} .ctaMom .fl{font-size:clamp(20px,calc(var(--u)*3),36px)}
   .tira{margin-top:calc(var(--u)*1.6);width:min(96vw,calc(var(--u)*128))}
   .tira .cab{margin-bottom:calc(var(--u)*1)} .tira .cab b{font-size:clamp(18px,calc(var(--u)*3.1),40px)} .tira .cab a{font-size:clamp(12px,calc(var(--u)*1.7),20px)}
-  .tv{max-width:none}
+  .tv{max-width:none;flex:0 1 calc((100% - 3*clamp(14px,1.2vw,26px))/4)} /* siempre del tamaño de 4 por fila: con 1 o 2 no se agrandan */
   .tv .pi{padding:calc(var(--u)*1) calc(var(--u)*1.4);gap:calc(var(--u)*1.2)}
   .tv .pi img,.tv .pi .ini{width:clamp(30px,calc(var(--u)*4.6),60px);height:clamp(30px,calc(var(--u)*4.6),60px)}
   .tv .pi b{font-size:clamp(14px,calc(var(--u)*2.3),30px)} .tv .pi span{font-size:clamp(11px,calc(var(--u)*1.4),17px)}
@@ -1136,18 +1136,23 @@ function pintarInicio(){ const c=$("#creadores"); c.innerHTML="";
 // Portada (4 lugares): primero Soarinng y Conterstine si están en vivo; el resto, la mitad los más vistos y hasta 2 al azar
 // (el azar se mantiene unos minutos para que las tarjetas no salten en cada actualización).
 let TIRA_AZAR=[], TIRA_AZAR_T=0;
+/* Inicio: 0 en vivo → Soarinng y Conterstine · 1 → Soarinng + esa persona · 2 → los dos creadores + esas 2 · 3 → Soarinng + esas 3
+   · 4 o más → solo gente en vivo: creadores en vivo primero, luego el de más espectadores (2 si no hay creadores) y el resto al azar (cambia cada 5 min) */
 function elegirTira(){ const vivoDe=s=>(V.canales[s]||{}).vivo, esp=s=>+((V.canales[s]||{}).espectadores)||0;
-  const cre=(P.creadores||[]).map(c=>c.slug).filter(vivoDe).sort((a,b)=>esp(b)-esp(a));
-  const otros=P.participantes.map(p=>p.slug).filter(s=>vivoDe(s)&&!cre.includes(s)).sort((a,b)=>esp(b)-esp(a));
-  const k=Math.min(4-cre.length,otros.length); if(k<=0) return cre.slice(0,4);
-  const nAzar=Math.min(2,k-1), top=otros.slice(0,k-nAzar), resto=otros.filter(s=>!top.includes(s));
+  const creT=(P.creadores||[]).map(c=>c.slug), cre=creT.filter(vivoDe);
+  const otros=P.participantes.map(p=>p.slug).filter(s=>vivoDe(s)&&!creT.includes(s)).sort((a,b)=>esp(b)-esp(a));
+  const nVivos=cre.length+otros.length;
+  if(nVivos<4){ const total= nVivos<=1? 2 : 4, sel=[...cre,...otros];
+    for(const c of creT){ if(sel.length>=total) break; if(!sel.includes(c)) sel.push(c); }
+    return [...creT.filter(c=>sel.includes(c)),...otros.filter(s=>sel.includes(s))]; }
+  const k=4-cre.length, nTop=cre.length? 1 : 2, nAzar=k-nTop;
+  const top=otros.slice(0,nTop), resto=otros.filter(s=>!top.includes(s));
   if(Date.now()-TIRA_AZAR_T>5*60e3) TIRA_AZAR=[];
   let az=TIRA_AZAR.filter(s=>resto.includes(s)).slice(0,nAzar);
   const libres=resto.filter(s=>!az.includes(s)); while(az.length<nAzar&&libres.length) az.push(libres.splice(Math.floor(Math.random()*libres.length),1)[0]);
   if(az.join()!==TIRA_AZAR.join()){ TIRA_AZAR=az; TIRA_AZAR_T=Date.now(); }
   return [...cre,...top,...az]; }
 function pintarTira(){ const g=$("#tiraG"), vivos=elegirTira().map(slug=>({slug}));
-  if(!vivos.length) for(const c of P.creadores) vivos.push({slug:c.slug});
   $("#tira").style.display=vivos.length?"":"none"; g.innerHTML="";
   for(const p of vivos){ const v=V.canales[p.slug]||{}; if(!v.vivo){ const a=enlace(kUrl(p.slug),"tv off2","");
       a.innerHTML=`<div class="mini"><span class="live">DESCONECTADO</span></div><div class="pi"><div><b></b><span>Ir a su canal de Kick</span></div></div>`;
