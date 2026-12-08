@@ -1321,6 +1321,11 @@ function abrirReproductor(tipo,id,vertical,titulo,url,cr){
   if(!cr.izq&&!cr.der&&cr.sub){ const sp=document.createElement("span"); sp.textContent=cr.sub; if(/^Enviado por /.test(cr.sub)) sp.className="env"; pie=(cr.subIco?`<span class="${sp.className}"><span class="ired">${cr.subIco}</span>${esc(cr.sub)}</span>`:sp.outerHTML); }
   $("#pVer").innerHTML=pie; $("#cVer .verBox").classList.toggle("conPie",!!pie); const src= tipo==="x"? `https://platform.twitter.com/embed/Tweet.html?id=${id}&theme=dark&dnt=true&lang=es` : tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0` : `https://www.instagram.com/p/${id}/embed/`;
   const m=$("#marcoVer"); m.className="marco"+(tipo==="x"?" tw":vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`;
+  // TikTok arranca en silencio: apenas su reproductor avisa que está listo/muteado, le pedimos que active el sonido (si no lo acepta, no pasa nada)
+  if(tipo==="tiktok"){ const fr=m.querySelector("iframe"); let veces=0;
+    const oir=e=>{ if(!fr.isConnected){ removeEventListener("message",oir); return; } if(e.source!==fr.contentWindow) return; const d=e.data||{};
+      if((d.type==="onPlayerReady"||(d.type==="onMute"&&d.value===true))&&veces<3){ veces++; try{ fr.contentWindow.postMessage({type:"unMute","x-tiktok-player":true},"*"); }catch(_){} } };
+    addEventListener("message",oir); }
   $("#tVer").textContent=titulo||"";
   const red={x:["Twitter",'<img src="ico_x.png" alt="">'],youtube:["YouTube",YT],tiktok:["TikTok",'<img src="ico_tt.png" alt="">'],instagram:["Instagram",'<img src="ico_ig.png" alt="" style="border-radius:24%">']}[tipo]||["la página",""];
   const real=url||(tipo==="youtube"?"https://www.youtube.com/watch?v="+id:tipo==="tiktok"?"https://www.tiktok.com/video/"+id:"https://www.instagram.com/p/"+id+"/");
