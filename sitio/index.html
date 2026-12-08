@@ -2043,7 +2043,12 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     ed.classList.toggle("conTv",!!ADM.eqTv); ed.querySelector(".eqDer").classList.toggle("conTv",!!ADM.eqTv);
     if(tv.dataset.s===s&&tv.dataset.on===String(!!ADM.eqTv)) return; tv.dataset.s=s; tv.dataset.on=String(!!ADM.eqTv);
     tv.innerHTML=`<div class="tvBar"><span>${v.vivo?'<b style="color:#ff4d5e">● EN VIVO</b> '+esc(v.titulo||""):'<span style="color:var(--gris)">⚫ No está en directo ahora</span>'}</span><button class="btn sm" data-tv>${ADM.eqTv?"✕ Ocultar directo":"📺 Ver su directo"}</button><a class="btn sm" target="_blank" rel="noopener" href="https://kick.com/${s}">Abrir en Kick ↗</a></div>${ADM.eqTv?`<div class="tvBox"><iframe src="https://player.kick.com/${s}?muted=true&autoplay=true" allowfullscreen allow="autoplay; fullscreen; picture-in-picture" title="Directo de ${esc(nombre(s))}"></iframe></div>`:""}`;
-    tv.querySelector("[data-tv]").onclick=()=>{ ADM.eqTv=!ADM.eqTv; pintarTv(); }; };
+    tv.querySelector("[data-tv]").onclick=()=>{ ADM.eqTv=!ADM.eqTv; pintarTv(); };
+    /* ==== VODs KCLIPZ (inicio) — para quitarlo, borrar solo este bloque ==== */
+    { const b=document.createElement("button"); b.className="btn sm"; b.textContent="📼 VODs en KCLIPZ"; b.title="Abre en KCLIPZ los VODs de "+nombre(s)+" (KCLIPZ tiene que estar abierto)";
+      b.onclick=()=>{ const w=open("http://127.0.0.1:5577/abrir-vods?canal="+encodeURIComponent(s),"kclipz_vods","width=420,height=200"); if(!w) confirmar("Tu navegador bloqueó la ventana. Permite ventanas emergentes para evilmonlive.com.","Ok"); };
+      tv.querySelector("[data-tv]").after(b); }
+    /* ==== VODs KCLIPZ (fin) ==== */ };
   const marcar=s=>{ if(s) ADM.eqCambios.add(s); ADM.eqSucio=true; cab.querySelector("#eqGuardar").disabled=false; cab.querySelector("#eqDesc").disabled=false; pintarLst();
     const gu=ed.querySelector("#eqGuno"); if(gu&&s===ADM.eqSel){ gu.disabled=false; gu.textContent="💾 Guardar equipo"; } };
   // Guarda solo el equipo que estás editando, sin recargar ni mover la pantalla
