@@ -1574,7 +1574,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
         <span class="cred"><input data-k="enviadoPor" value="${esc(o.enviadoPor||"")}" placeholder="Enviado por @usuario (vacío = nadie)">${admSelRed(o.red||"Twitter")}</span>
         <div class="info"><a target="_blank" rel="noopener"></a></div>
         <div class="info">${o.fecha?new Date(o.fecha).toLocaleDateString("es"):""}${o.auto?" · 🆕 automático":""}${o.prueba?" · 🧪 prueba":""}</div></div>
-        <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><button class="btn sm" data-m="mini" title="Subir tu propia miniatura (también puedes pegar con Ctrl+V después de hacer clic)">🖼 ${o.mini&&/^\/api\/carta\//.test(o.mini)?"Cambiar":"Miniatura"}</button>${o.mini&&/^\/api\/carta\//.test(o.mini)?'<button class="btn sm" data-m="sinmini" title="Volver a la miniatura automática">✖</button>':""}<span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
+        <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><button class="btn sm" data-m="fmt" title="${tipo==="v"?"Está en Shorts: pasarlo a Videos (horizontal)":"Está en Videos: pasarlo a Shorts (vertical)"}">${tipo==="v"?"🎬 A Videos":"📱 A Shorts"}</button><button class="btn sm" data-m="mini" title="Subir tu propia miniatura (también puedes pegar con Ctrl+V después de hacer clic)">🖼 ${o.mini&&/^\/api\/carta\//.test(o.mini)?"Cambiar":"Miniatura"}</button>${o.mini&&/^\/api\/carta\//.test(o.mini)?'<button class="btn sm" data-m="sinmini" title="Volver a la miniatura automática">✖</button>':""}<span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
       const kq=t.querySelector("[data-kclip]"); if(kq) kickMini(kq.dataset.kclip).then(k=>{ if(k&&k.thumb){ kq.src=k.thumb; kq.classList.remove("ic"); } }); // miniatura real del clip de Kick
       const ss=t.querySelector(".strSel"); if(ss) ss.replaceWith(selStreamers(o,marcar));
       const a=t.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
@@ -1588,6 +1588,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
       t.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{ const m=b.dataset.m;
         if(m==="mini"){ const r=await encuadrarMini(esVert(o)?"vertical":"horizontal"); if(!r) return; o.mini=r.url; o.formato=r.formato; marcar(); admPintar(); return; }
         if(m==="sinmini"){ delete o.mini; marcar(); admPintar(); return; }
+        if(m==="fmt"){ o.formato= tipo==="v"? "horizontal" : "vertical"; ADM.sel.delete(o); marcar(); admPintar(); return; }
         if(m==="del"){ if(!(await confirmar("¿Quitar este clip de la página? Se aplica al guardar.","Sí, quitar"))) return; if(o.auto&&id) ADM.edit.ocultos.push(id); arr.splice(i,1); }
         else { const j= m==="izq"? i-1 : i+1; if(j<0||j>=arr.length) return; arr.splice(i,1); arr.splice(j,0,o); }
         rearmar(); ADM.sucio=true; admPintar(); });
