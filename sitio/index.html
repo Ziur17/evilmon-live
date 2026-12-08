@@ -791,6 +791,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqRecib h4{margin:0 0 8px;font-size:15px}
 .eqRec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
 .eqRec .who{min-width:150px}.eqRec .who b{display:block}.eqRec .who small{color:var(--gris);font-size:11.5px}
+.pkE.dN,.pcPk.dN{box-shadow:inset 0 0 0 2px #4ade80,0 0 12px rgba(74,222,128,.3)!important}.pkE.dC,.pcPk.dC{box-shadow:inset 0 0 0 2px #3fa9ff,0 0 12px rgba(63,169,255,.3)!important}
+.eqMarcas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;font-weight:800;margin:0 0 10px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.3)}.eqMarcas .lN{color:#7ef0a3}.eqMarcas .lC{color:#8fcbff}.eqMarcas .lR{color:#ff9a9a}.eqMarcas img{width:34px;height:34px;image-rendering:pixelated;opacity:.5;filter:grayscale(.6);border-radius:6px;box-shadow:inset 0 0 0 2px #ff5a5a}
 .eqRec .sp span.dN,.eqRec .sp span.dC,.eqRec .sp span.dR{border-radius:8px;padding:1px 2px}.eqRec .sp span.dN{box-shadow:inset 0 0 0 2px #4ade80;background:rgba(74,222,128,.12);color:#9ff0b8}.eqRec .sp span.dC{box-shadow:inset 0 0 0 2px #3fa9ff;background:rgba(63,169,255,.12);color:#9fd2ff}.eqRec .sp span.dR{box-shadow:inset 0 0 0 2px #ff5a5a;background:rgba(255,90,90,.1);color:#ffaaaa}.eqRec .sp span.dR img{opacity:.45;filter:grayscale(.6)}
 .eqRec .sp{display:flex;gap:2px;flex:1;min-width:200px;flex-wrap:wrap}.eqRec .sp span{position:relative;text-align:center;font-size:10px;color:var(--gris)}.eqRec .sp img{width:44px;height:44px;image-rendering:pixelated;display:block}
 .eqRec .acc{display:flex;gap:6px}
@@ -1210,7 +1212,7 @@ function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn sm" data-r="no">Cancelar</button><button class="btn sm bDel" data-r="desc">↩ Descartar</button><button class="btn sm bOk" data-r="ok">💾 Guardar</button></div><div data-msg style="color:var(--rojo);font-size:13px;margin-top:10px"></div></div></div>`;
     const fin=v=>{ c.classList.remove("on"); ok(v); };
     c.querySelector('[data-r="no"]').onclick=()=>fin(false); c.onclick=e=>{ if(e.target===c) fin(false); };
-    c.querySelector('[data-r="desc"]').onclick=()=>{ ADM.sucio=false; ADM.edit=null; ADM.parSucio=false; ADM.par=null; ADM.anuSucio=false; ADM.anu=null; ADM.eqSucio=false; ADM.eq=null; ADM.pubSucio=false; ADM.pub=null; if(ADM.datos) admPintar(); fin(true); };
+    c.querySelector('[data-r="desc"]').onclick=()=>{ ADM.sucio=false; ADM.edit=null; ADM.parSucio=false; ADM.par=null; ADM.anuSucio=false; ADM.anu=null; ADM.eqSucio=false; ADM.eq=null; ADM.eqMarca={}; ADM.pubSucio=false; ADM.pub=null; if(ADM.datos) admPintar(); fin(true); };
     c.querySelector('[data-r="ok"]').onclick=async e=>{ e.target.disabled=true; e.target.textContent="Guardando…";
       if(ADM.parSucio){ ADM.vista="par"; admPintar(); await $("#parGuardar").onclick(); }
       if(ADM.anuSucio){ ADM.vista="anu"; admPintar(); await $("#anuGuardar").onclick(); }
@@ -1587,7 +1589,7 @@ function admContadores(){ const d=ADM.datos; if(!d) return; $("#nPend").textCont
 const admClave=()=>{ try{ return localStorage.getItem("evClave")||""; }catch(e){ return ""; } };
 async function admPedir(metodo,cuerpo){ const r=await fetch("/api/admin",{method:metodo,headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:cuerpo?JSON.stringify(cuerpo):undefined}); const j=await r.json().catch(()=>({})); if(r.status===401) throw new Error("clave"); if(!j.ok) throw new Error(j.error||"Error"); return j; }
 function admBoton(){ const b=$("#tabAdmin"); if(!b) return; const ok=!!(ADM.datos||admClave()); b.style.display=ok?"":"none"; $("#tabPub").style.display=ok?"":"none"; /* Publicaciones: privado (solo admin) por ahora */ if(ADM.datos){ $("#nAdm").textContent=ADM.datos.pend.length+ADM.datos.sug.filter(x=>!x.hecha).length+((ADM.datos.eqp||[]).length); } }
-async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.pubSucio) ADM.pub=null; if(!ADM.eqSucio) ADM.eq=null; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=admFiltrarQuitados(await admPedir("GET")); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
+async function admCargar(silencio){ if(!ADM.sucio) ADM.edit=null; if(!ADM.parSucio) ADM.par=null; if(!ADM.anuSucio) ADM.anu=null; if(!ADM.pubSucio) ADM.pub=null; if(!ADM.eqSucio) ADM.eq=null; ADM.eqMarca={}; eqCargar(); if(!admClave()){ ADM.datos=null; $("#admLogin").style.display=""; $("#admZona").style.display="none"; admBoton(); return; } try{ ADM.datos=admFiltrarQuitados(await admPedir("GET")); $("#admLogin").style.display="none"; $("#admZona").style.display=""; admPintar(); }
   catch(e){ ADM.datos=null; if(e.message==="clave"&&admClave()&&!silencio){ $("#admMsg").textContent="Contraseña incorrecta"; } else if(e.message!=="clave") $("#admMsg").textContent=e.message;
     if(e.message==="clave"){ try{ localStorage.removeItem("evClave"); }catch(_){} } $("#admLogin").style.display=""; $("#admZona").style.display="none"; }
   admBoton(); }
@@ -2321,6 +2323,19 @@ function admPintarHistorial(L){ const H=((ADM.datos||{}).eqlog)||[]; const box=d
     (topL.length?`<div class="ehTop"><b>Los que más ayudan:</b> ${topL.map(([k,n])=>`<span>${esc(k)} <i>${n}</i></span>`).join("")}</div>`:"")+
     (H.length? `<div class="ehL">${H.map(x=>{ const e=EQEST[x.estado]||[x.estado,"#fff"]; return `<div class="ehF"><span class="ehQ">${ICO_RED[x.red]?`<span class="ired">${ICO_RED[x.red]}</span>`:""}${esc(quienEq(x))}</span><span class="ehP">para <b>${esc(slugDe(x.streamer)?nombre(x.streamer):x.streamer)}</b> · ${x.n||0} Pokémon</span><span class="ehE" style="color:${e[1]}">${e[0]}</span><span class="ehT" title="${esc(new Date(x.fecha).toLocaleString("es"))}">${haceT(x.fecha)}</span></div>`; }).join("")}</div>` : '<div style="color:var(--gris);font-size:13px;padding:6px 0">Todavía nadie ha enviado equipos.</div>');
   L.appendChild(box); }
+// Después de Agregar / Usar / Reemplazar: marca en el editor qué Pokémon quedaron nuevos (verde) o cambiados (azul) y cuáles salieron (rojo). Se borra al guardar o descartar.
+function eqMarcar(s,antes,despues,it){ const evo={}; (it.pk||[]).forEach(x=>{ if(x.o&&x.o!==x.id) evo[x.id]=x.o; });
+  const viejos=[...(antes.pk||[]).map(x=>({...x,pc:false})),...(antes.pc||[]).map(x=>({...x,pc:true}))], usados=new Set(), M=new WeakMap(), nom=id=>(PKID[id]||{}).n||"#"+id;
+  const nuevos=[...(despues.pk||[]).map(x=>[x,false]),...(despues.pc||[]).map(x=>[x,true])];
+  const igual=(y,x,pc)=>y.id===x.id&&(+y.nv||0)===(+x.nv||0)&&(y.apodo||"")===(x.apodo||"")&&!!y.shiny===!!x.shiny&&y.pc===pc;
+  const resto=[];
+  nuevos.forEach(([x,pc])=>{ const k=viejos.findIndex((y,i)=>!usados.has(i)&&igual(y,x,pc)); if(k>=0) usados.add(k); else resto.push([x,pc]); });
+  resto.forEach(([x,pc])=>{ let k=viejos.findIndex((y,i)=>!usados.has(i)&&y.id===x.id); if(k<0&&evo[x.id]) k=viejos.findIndex((y,i)=>!usados.has(i)&&y.id===evo[x.id]);
+    if(k<0){ M.set(x,{c:"dN",t:"Nuevo"}); return; } usados.add(k); const y=viejos[k], c=[];
+    if(y.id!==x.id) c.push("era "+nom(y.id)); if((+y.nv||0)!==(+x.nv||0)) c.push("Nv. "+(y.nv||"?")+" → "+(x.nv||"?")); if((y.apodo||"")!==(x.apodo||"")) c.push("apodo: "+(x.apodo||"sin apodo")); if(!!y.shiny!==!!x.shiny) c.push(x.shiny?"ahora shiny":"ya no shiny"); if(y.pc!==pc) c.push(pc?"pasó a la PC":"pasó al equipo");
+    M.set(x,{c:"dC",t:"Cambiado: "+c.join(" · ")}); });
+  (ADM.eqMarca||(ADM.eqMarca={}))[s]={m:M,quit:viejos.filter((y,i)=>!usados.has(i))}; }
+const eqMarcaDe=(s,x)=>{ const z=ADM.eqMarca&&ADM.eqMarca[s]; return z&&z.m.get(x); };
 // Qué cambió el fan respecto al equipo actual: verde = nuevo, azul = cambiado (nivel, apodo, shiny, evolución o lugar), rojo = lo quitó
 function eqDiff(it){ const s=slugDe(it.streamer), act=(ADM.eq&&ADM.eq[s])||((EQ&&EQ.equipos)||{})[s]||{}, NE=it.nEq??6;
   const viejos=[...(act.pk||[]).map(x=>({...x,pc:false})),...(act.pc||[]).map(x=>({...x,pc:true}))], usados=new Set();
@@ -2355,7 +2370,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   const lista=porNum().map(p=>({slug:p.slug,n:(p.num?"#"+p.num+" ":"")+nombre(p.slug)})); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
-  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar",it.nEq); (ADM.eqFan||(ADM.eqFan={}))[s]={u:it.usuario||it.nombre||"",red:it.usuario?(it.red||""):""}; (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); (ADM.eqUsadoDe||(ADM.eqUsadoDe=new Map())).set(it.id,s); (ADM.eqModo||(ADM.eqModo=new Map())).set(it.id,modo||"usar"); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); }); admPintarHistorial(L);
+  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; const antes=ADM.eq[s]||{pk:[]}; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar",it.nEq); (ADM.eqFan||(ADM.eqFan={}))[s]={u:it.usuario||it.nombre||"",red:it.usuario?(it.red||""):""}; (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); (ADM.eqUsadoDe||(ADM.eqUsadoDe=new Map())).set(it.id,s); (ADM.eqModo||(ADM.eqModo=new Map())).set(it.id,modo||"usar"); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; eqMarcar(s,antes,ADM.eq[s],it); admPintar(); }); admPintarHistorial(L);
   L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqDivL" title="Arrastra para agrandar o achicar la lista · doble clic: tamaño normal"><i></i></div><div class="eqDer"><div class="eqTv"></div><div class="eqDiv" title="Arrastra para agrandar o achicar el directo · doble clic: tamaño normal"><i></i></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
   (function(){ const dl=ed.querySelector(".eqDivL"), poner=w=>{ if(!w){ ed.style.removeProperty("--lstW"); return; } w=Math.max(170,Math.min(ed.clientWidth*0.55,w)); ed.style.setProperty("--lstW",Math.round(w)+"px"); return Math.round(w); };
     try{ const g=+localStorage.getItem("evLstW"); if(g) poner(g); }catch(e){}
@@ -2392,7 +2407,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     const e=ADM.eq[s]||{};
     try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:JSON.stringify({cambios:{[s]:{pk:e.pk||[],pc:e.pc||[],...(ADM.eqFan&&ADM.eqFan[s]?{fan:ADM.eqFan[s]}:{})}}})}); const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
-      EQ={...j}; ADM.eqCambios.delete(s); if(ADM.eqFan) delete ADM.eqFan[s]; if(j.equipos&&j.equipos[s]) e.act=j.equipos[s].act;
+      EQ={...j}; ADM.eqCambios.delete(s); if(ADM.eqFan) delete ADM.eqFan[s]; if(ADM.eqMarca) delete ADM.eqMarca[s]; if(j.equipos&&j.equipos[s]) e.act=j.equipos[s].act;
       const usados=[...(ADM.eqUsadoDe||new Map())].filter(([,sl])=>sl===s).map(([id])=>id);
       for(const id of usados){ try{ await admPedir("POST",{accion:"borrar",id,uso:usoDe(id)}); eqlogLocal(id); ADM.quitados.set(id,Date.now()); }catch(_){} ADM.eqUsados&&ADM.eqUsados.delete(id); ADM.eqUsadoDe.delete(id); }
       if(usados.length&&ADM.datos){ ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!usados.includes(x.id)); admBoton(); L.querySelectorAll(".eqRec").forEach(x=>{ if(usados.includes(x.dataset.id)) x.remove(); }); const h4=L.querySelector(".eqRecib h4"); if(h4) h4.textContent=`📥 Equipos enviados por la comunidad (${ADM.datos.eqp.length})`; }
@@ -2416,8 +2431,10 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     pn.querySelector("h3").textContent=nombre(s)+(e.act&&!ADM.eqCambios.has(s)?" · "+haceT(e.act):"");
     pn.querySelector("#eqGuno").onclick=guardarUno;
     const ay=ultimaAyuda(s); if(ay){ const d=document.createElement("div"); d.className="eqAyuda"; d.innerHTML=`🙏 Última actualización enviada por <b></b> · ${haceT(ay.t)}`; d.querySelector("b").textContent=ay.q; pn.querySelector(".eqPCab").after(d); }
+    { const z=ADM.eqMarca&&ADM.eqMarca[s]; if(z){ const nN=[...pk,...pc].filter(x=>(z.m.get(x)||{}).c==="dN").length, nC=[...pk,...pc].filter(x=>(z.m.get(x)||{}).c==="dC").length; const d=document.createElement("div"); d.className="eqMarcas";
+      d.innerHTML=`<span class="lN">■ ${nN} nuevo${nN===1?"":"s"}</span><span class="lC">■ ${nC} cambiado${nC===1?"":"s"}</span><span class="lR">■ ${z.quit.length} quitado${z.quit.length===1?"":"s"}${z.quit.length?":":""}</span>${z.quit.map(y=>`<img alt="" title="${esc((PKID[y.id]||{}).n||"")} · Nv.${y.nv}" src="${pkImg(y.id,y.shiny)}">`).join("")}`; pn.querySelector(".eqPCab").after(d); } }
     const g=pn.querySelector(".eqSlE");
-    pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"+(x.shiny?" shy":"")+rr(x); c.draggable=false; c.dataset.i=i;
+    pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"+(x.shiny?" shy":"")+rr(x); { const mk=eqMarcaDe(s,x); if(mk){ c.classList.add(mk.c); c.title=mk.t; } } c.draggable=false; c.dataset.i=i;
       c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div><div class="evoBx">${evosDe(x.id).length?`<button class="evoB" data-evo title="Evolucionar${evosDe(x.id).length>1?" (elige cuál)":" a "+esc((PKID[evosDe(x.id)[0].id]||{}).n||"")}">🧬</button>`:""}${preDe(x.id)?`<button class="evoB des" data-des title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}</div></div>
         <div class="fl"><input type="number" min="1" max="100" data-k="nv" title="Nivel" placeholder="Nv."><input data-k="apodo" maxlength="24" placeholder="Apodo (opcional)"></div>
         <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
@@ -2442,7 +2459,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     // ---- PC: Pokémon guardados fuera del equipo ----
     const pcb=document.createElement("div"); pcb.className="pcBox"; pcb.innerHTML=`<div class="pcCab"><b>💻 PC (${pc.length})</b><button class="btn sm" data-addpc>➕ Agregar a la PC</button></div><div class="pcG"></div>`; pn.insertBefore(pcb,pn.querySelector(".nota"));
     const pg2=pcb.querySelector(".pcG");
-    pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk"+(x.shiny?" shy":"")+rr(x);
+    pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk"+(x.shiny?" shy":"")+rr(x); { const mk=eqMarcaDe(s,x); if(mk){ d.classList.add(mk.c); d.title=mk.t; } }
       d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button>${evosDe(x.id).length?`<button data-a="evo" class="evoP" title="Evolucionar">🧬</button>`:""}${preDe(x.id)?`<button data-a="des" title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}<button data-a="del" title="Quitar">🗑</button></div>`;
       d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } }; nv.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); nv.blur(); } }; selTodo(nv);
       d.querySelector("img").onclick=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
@@ -2460,7 +2477,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     if(!(await confirmar(nuevo?"¿Hacer pública la pestaña Equipos? Todos los visitantes la verán.":"¿Volver a ponerla privada? Solo la verás tú.", nuevo?"Sí, hacer pública":"Sí, privada"))) return;
     ADM.eqPub=nuevo; await eqGuardar(true); };
   cab.querySelector("#eqGuardar").onclick=()=>eqGuardar();
-  cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqSucio=false; ADM.eqUsados=new Set(); admPintar(); };
+  cab.querySelector("#eqDesc").onclick=()=>{ ADM.eq=null; ADM.eqMarca={}; ADM.eqSucio=false; ADM.eqUsados=new Set(); admPintar(); };
   pintarLst(); pintarPanel(); pintarTv(); }
 // Junta lo enviado por la comunidad con lo que ya tiene. modo: agregar | usar | reemplazar
 function fusionarEquipo(act,nuevos,modo,nEq){ const eq=JSON.parse(JSON.stringify(act||{})), pk=eq.pk||[], pc=eq.pc||[]; const NE= nEq>=0&&nEq<6? nEq : 6;
@@ -2516,7 +2533,7 @@ async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=tru
   const cambios={}; for(const s of (ADM.eqCambios||[])){ const e=ADM.eq[s]||{}; cambios[s]={pk:e.pk||[],pc:e.pc||[]}; if(ADM.eqFan&&ADM.eqFan[s]) cambios[s].fan=ADM.eqFan[s]; }
   try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
-    EQ=j; ADM.eq=null; ADM.eqSucio=false; ADM.eqFan={};
+    EQ=j; ADM.eq=null; ADM.eqMarca={}; ADM.eqSucio=false; ADM.eqFan={};
     for(const id of (ADM.eqUsados||[])){ try{ await admPedir("POST",{accion:"borrar",id,uso:usoDe(id)}); eqlogLocal(id); ADM.quitados.set(id,Date.now()); }catch(_){} } if(ADM.datos&&ADM.eqUsados) ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!ADM.eqUsados.has(x.id)); ADM.eqUsados=new Set(); admBoton(); $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
   catch(e){ if(b){ b.disabled=false; b.textContent="💾 Guardar cambios"; } await confirmar("No se pudo guardar: "+e.message,"Ok"); } }
 // ---- buscador de Pokémon ----
