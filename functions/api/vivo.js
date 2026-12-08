@@ -1,5 +1,6 @@
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { conCache } from "../../lib/cache.js";
+import { detectarVivos } from "../../lib/fans.js";
 // Cloudflare Pages Function: /api/vivo
 // Lee la API oficial de Kick (como scripts/actualizar.py) y guarda el resultado 60 s en la caché de Cloudflare,
 // así Kick recibe como mucho ~1 consulta por minuto aunque entren miles de personas.
@@ -67,6 +68,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   try {
     if (!env.KICK_CLIENT_ID || !env.KICK_CLIENT_SECRET) throw new Error("faltan claves");
     datos = await leerKick(env, request.url);
+    waitUntil(detectarVivos(env, datos)); // avisos push a los fans de quien acaba de entrar en vivo
   } catch (e) {
     // si Kick o las claves fallan, se usa lo que genera GitHub (máx. ~5 min de atraso)
     try { datos = await json(RESPALDO); datos.fuente = "github"; datos.error = String(e.message || e); }

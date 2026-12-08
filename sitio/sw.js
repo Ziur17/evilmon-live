@@ -3,7 +3,7 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { titulo: "EvilMon Live", cuerpo: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.titulo || "EvilMon Live", { body: d.cuerpo || "", icon: "/evilmon_icono2.png", badge: "/evilmon_icono2.png", tag: d.tag || undefined, renotify: true, data: { url: d.url || "/#admin" } }));
+  e.waitUntil(self.registration.showNotification(d.titulo || "EvilMon Live", { body: d.cuerpo || "", icon: d.icono || "/icono_app.png", badge: "/icono_app.png", tag: d.tag || undefined, renotify: true, data: { url: d.url || "/#admin" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close(); const url = (e.notification.data && e.notification.data.url) || "/#admin";

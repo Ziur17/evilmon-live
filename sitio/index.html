@@ -1188,6 +1188,22 @@ function pintarVivo(){ const gv=$("#gridV"), go=$("#gridO"); gv.innerHTML=""; go
     d.appendChild(r); go.appendChild(d); }
   $("#bElegir").textContent= OCULTOS.size? `⚙ Elegir canales (${P.participantes.length-OCULTOS.size})` : "⚙ Elegir canales"; }
 
+// ===== Avisos push para fans (llegan aunque la página esté cerrada) =====
+const PUSH_OK=("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+async function fanSub(){ const info=await fetch("/api/avisos").then(r=>r.json()); const reg=await navigator.serviceWorker.register("/sw.js",{scope:"/"}); await navigator.serviceWorker.ready;
+  let s=await reg.pushManager.getSubscription(); if(!s) s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(info.pub.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((info.pub.length+3)%4)),c=>c.charCodeAt(0))}); return s; }
+// Guarda en el servidor qué quiere recibir este dispositivo (canales en vivo + anuncios). Devuelve true si quedó con push real.
+async function fanSync(){ if(!PUSH_OK||Notification.permission!=="granted") return false;
+  const canales= AVISOS? [...AV_CANALES] : [], an= guardado("evAvisoAn","")==="1";
+  try{ const reg=await navigator.serviceWorker.getRegistration("/"); let s= reg? await reg.pushManager.getSubscription() : null;
+    if(!canales.length&&!an){ if(s) await fetch("/api/avisos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"quitar",sub:{endpoint:s.endpoint}})}); guardar("evPush",""); return false; }
+    if(!s) s=await fanSub();
+    const r=await fetch("/api/avisos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"guardar",sub:s.toJSON(),canales,anuncios:an})});
+    const ok=r.ok&&(await r.json().catch(()=>({}))).ok; guardar("evPush",ok?"1":""); return ok; }
+  catch(e){ guardar("evPush",""); return false; } }
+const pushActivo=()=>guardado("evPush","")==="1"&&PUSH_OK&&Notification.permission==="granted";
+// Quien ya tenía avisos (de antes) pasa solo a avisos con la página cerrada
+setTimeout(()=>{ try{ if((AVISOS||guardado("evAvisoAn","")==="1")&&PUSH_OK&&Notification.permission==="granted"&&!pushActivo()) fanSync(); }catch(e){} },5000);
 function abrirLista(modo){ MODO_LISTA=modo; const L=$("#eLista"); L.innerHTML=""; const av=modo==="avisos";
   $("#eTit").textContent= av? "🔔 Avisarme cuando estén en vivo" : "⚙ Canales que se muestran";
   $("#eAyuda").textContent= av? "Marca solo los canales de los que quieres recibir un aviso cuando empiecen directo." : "Elige qué canales aparecen en la pestaña En vivo.";
@@ -1206,12 +1222,15 @@ $("#eOk").onclick=async()=>{ const marc=$$("#eLista input").filter(i=>i.checked)
   if(!("Notification" in window)){ await confirmar("Tu navegador no permite avisos.","Entendido"); return; }
   const r= Notification.permission==="granted"? "granted" : await Notification.requestPermission();
   if(r!=="granted"){ await confirmar("Tienes que permitir las notificaciones en tu navegador para recibir avisos.","Entendido"); return; }
-  AV_CANALES=new Set(marc); guardar("evAvisosCanales",marc); AVISOS=true; guardar("evAvisos",true); $("#cElegir").classList.remove("on"); pintarAvisos(); };
-$("#eApagar").onclick=()=>{ AVISOS=false; guardar("evAvisos",false); $("#cElegir").classList.remove("on"); pintarAvisos(); };
+  AV_CANALES=new Set(marc); guardar("evAvisosCanales",marc); AVISOS=true; guardar("evAvisos",true); $("#cElegir").classList.remove("on"); pintarAvisos(); ev("avisos:vivo");
+  const ok=await fanSync(); pintarAvisos();
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(matchMedia("(display-mode: standalone)").matches||navigator.standalone);
+  await confirmar(ok? `🔔 Listo: te llegará un aviso cuando ${marc.length===1?nombre(marc[0]):"alguno de los "+marc.length+" canales"} entre en vivo, aunque tengas la página cerrada.` : ios? "En iPhone, para que te lleguen con la página cerrada: Safari → Compartir → «Añadir a pantalla de inicio» y activa los avisos desde ese ícono. Por ahora te avisamos mientras tengas la página abierta." : "Te avisaremos mientras tengas la página abierta (tu navegador no permite avisos con la página cerrada).","Entendido"); };
+$("#eApagar").onclick=()=>{ AVISOS=false; guardar("evAvisos",false); $("#cElegir").classList.remove("on"); pintarAvisos(); fanSync(); };
 function pintarAvisos(){ const ok=AVISOS && "Notification" in window && Notification.permission==="granted"; $("#bAvisos").textContent= ok? `🔔 Avisos (${AV_CANALES.size})` : "🔕 Avisarme"; $("#bAvisos").classList.toggle("prim",ok); }
 $("#bAvisos").onclick=()=>abrirLista("avisos");
 function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.canales[s].vivo));
-  if(VIVOS_ANTES && AVISOS && "Notification" in window && Notification.permission==="granted")
+  if(VIVOS_ANTES && AVISOS && !pushActivo() && "Notification" in window && Notification.permission==="granted")
     for(const s of ahora) if(!VIVOS_ANTES.has(s) && AV_CANALES.has(s) && P.participantes.some(p=>p.slug===s)){
       const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"evilmon_icono2.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
   VIVOS_ANTES=ahora; }
@@ -1759,15 +1778,16 @@ $("#xAnuncios").onclick=()=>$("#cAnuncios").classList.remove("on");
 $("#cAnuncios").onclick=e=>{ if(e.target.id==="cAnuncios") $("#cAnuncios").classList.remove("on"); };
 function pintarBotonAvisoAn(){ const on=guardado("evAvisoAn","")==="1"&&("Notification" in window)&&Notification.permission==="granted"; const b=$("#bAvisoAn"); b.textContent=on?"🔕 Desactivar avisos":"🔔 Avisarme de nuevos anuncios"; b.classList.toggle("prim",!on); }
 $("#bAvisoAn").onclick=async()=>{ if(!("Notification" in window)){ confirmar("Tu navegador no permite notificaciones.","Entendido"); return; }
-  if(guardado("evAvisoAn","")==="1"){ guardar("evAvisoAn",""); pintarBotonAvisoAn(); return; }
+  if(guardado("evAvisoAn","")==="1"){ guardar("evAvisoAn",""); pintarBotonAvisoAn(); fanSync(); return; }
   const r= Notification.permission==="granted"? "granted" : await Notification.requestPermission();
   if(r!=="granted"){ confirmar("Bloqueaste las notificaciones de esta página. Actívalas desde el candado 🔒 junto a la dirección.","Entendido"); return; }
   guardar("evAvisoAn","1"); ev("avisos:anuncios"); if(ANUNCIOS[0]) guardar("evAvisoAnUlt",ANUNCIOS[0].id||ANUNCIOS[0].fecha); pintarBotonAvisoAn();
-  try{ new Notification("🔔 Avisos activados",{body:"Te avisaremos cuando EvilMon publique un anuncio nuevo (con la página abierta).",icon:"evilmon_icono2.png"}); }catch(e){} };
+  const ok=await fanSync();
+  try{ new Notification("🔔 Avisos activados",{body: ok? "Te avisaremos cuando EvilMon publique un anuncio nuevo, aunque tengas la página cerrada." : "Te avisaremos cuando EvilMon publique un anuncio nuevo (con la página abierta).",icon:"evilmon_icono2.png"}); }catch(e){} };
 async function revisarAnuncios(){ try{ const r=await fetch("/api/anuncios",{cache:"no-store"}); if(!r.ok) return; const j=await r.json(), L=j.anuncios||[]; if(!L.length) return;
     const ult=L[0], idU=ult.id||ult.fecha, antes=ANUNCIOS[0]&&(ANUNCIOS[0].id||ANUNCIOS[0].fecha); ANUNCIOS=L;
     if(guardado("evAnuncioVisto","")!==idU) $("#dotAn").style.display="";
-    if(guardado("evAvisoAn","")==="1"&&Notification.permission==="granted"&&guardado("evAvisoAnUlt","")!==idU&&idU!==undefined){
+    if(guardado("evAvisoAn","")==="1"&&!pushActivo()&&Notification.permission==="granted"&&guardado("evAvisoAnUlt","")!==idU&&idU!==undefined){
       guardar("evAvisoAnUlt",idU); const n=new Notification("📣 "+(ult.titulo||"Nuevo anuncio de EvilMon"),{body:(ult.texto||"").slice(0,160),icon:"evilmon_icono2.png",tag:"ev-anuncio"});
       n.onclick=()=>{ window.focus(); $("#bAnuncios").onclick(); n.close(); }; } }catch(e){} }
 let ULT_AN=0; setInterval(()=>{ if(!document.hidden||Date.now()-ULT_AN>300000){ ULT_AN=Date.now(); revisarAnuncios(); } },90000);
@@ -2059,13 +2079,13 @@ async function admAvisos(){ const c=document.createElement("div"); c.className="
     const on=C.querySelector("#avOn"); if(on) on.onclick=async()=>{ on.disabled=true; on.textContent="Activando…";
       try{ const per=Notification.permission==="granted"? "granted" : await Notification.requestPermission(); if(per!=="granted") throw new Error("No diste permiso de notificaciones en el navegador");
         const reg=await navigator.serviceWorker.register("/sw.js",{scope:"/"}); await navigator.serviceWorker.ready;
-        const s2=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(info.pub)});
+        const s2=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uBytes(info.pub)});
         const nom=(/Android/.test(navigator.userAgent)?"Android":ios?"iPhone":/Windows/.test(navigator.userAgent)?"PC Windows":/Mac/.test(navigator.userAgent)?"Mac":"Dispositivo")+" · "+(/Edg\//.test(navigator.userAgent)?"Edge":/Chrome/.test(navigator.userAgent)?"Chrome":/Firefox/.test(navigator.userAgent)?"Firefox":"Safari");
         await pushApi("POST",{accion:"suscribir",sub:s2.toJSON(),nombre:nom}); pintar(); }
       catch(e){ on.disabled=false; on.textContent="🔔 Activar en este dispositivo"; await confirmar("No se pudo activar: "+e.message,"Ok"); } };
     C.querySelectorAll("[data-t]").forEach(cb=>cb.onchange=async()=>{ const s2=await miSub(); if(s2) pushApi("POST",{accion:"tipos",endpoint:s2.endpoint,tipos:{[cb.dataset.t]:cb.checked}}).catch(()=>{}); });
     const pr=C.querySelector("#avPrueba"); if(pr) pr.onclick=async()=>{ pr.disabled=true; pr.textContent="Enviando…"; try{ const r=await pushApi("POST",{accion:"prueba"}); pr.textContent= r.enviados? "✓ Enviado, revisa tus notificaciones" : "⚠ No llegó a ningún dispositivo"; }catch(e){ pr.textContent="Error: "+e.message; } setTimeout(()=>{ pr.disabled=false; pr.textContent="📨 Enviar aviso de prueba"; },5000); };
-    const off=C.querySelector("#avOff"); if(off) off.onclick=async()=>{ const s2=await miSub(); if(s2){ await pushApi("POST",{accion:"quitar",endpoint:s2.endpoint}).catch(()=>{}); await s2.unsubscribe().catch(()=>{}); } pintar(); };
+    const off=C.querySelector("#avOff"); if(off) off.onclick=async()=>{ const s2=await miSub(); if(s2){ await pushApi("POST",{accion:"quitar",endpoint:s2.endpoint}).catch(()=>{}); } pintar(); };
   };
   pintar(); }
 async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=true; b.textContent="Guardando…"; }

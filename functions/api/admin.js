@@ -2,6 +2,7 @@ import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { leerEstadisticas } from "./evento.js";
+import { avisarAnuncio } from "../../lib/fans.js";
 import { eqlogMarcar, eqlogLeer, eqlogRegistrar, eqlogBorrar } from "../../lib/eqlog.js";
 import { cargarHorario } from "../../lib/horario.js";
 import { borrarCache } from "../../lib/cache.js";
@@ -39,7 +40,9 @@ async function listar(env, prefix) {
 }
 const LIM = { url: 300, titulo: 120, streamer: 40, enviadoPor: 80, red: 20 };
 
-export async function onRequest({ request, env }) {
+let waitUntilG = null;
+export async function onRequest({ request, env, waitUntil }) {
+  waitUntilG = waitUntil;
   if (!env.BUZON) return resp({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
   const aut = await autorizado(request, env);
   if (aut === "bloqueado") return resp({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
@@ -109,7 +112,9 @@ export async function onRequest({ request, env }) {
         .filter(l => /^https?:\/\//i.test(l.url)),
     })).filter(o => o.titulo || o.texto);
     lista.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    let antes = []; try { const ya = await cargarAnuncios(env, request.url); antes = (Array.isArray(ya) ? ya : (ya && ya.anuncios) || []).map(x => x.id); } catch (e) {}
     await env.BUZON.put("anuncios", JSON.stringify(lista)); await borrarCache("anuncios");
+    { const nuevo = lista.find(x => !antes.includes(x.id)); if (nuevo && antes.length && waitUntilG) waitUntilG(avisarAnuncio(env, nuevo)); }
     return resp({ ok: true, anuncios: lista });
   }
   if (accion === "detectar") {
