@@ -1337,7 +1337,7 @@ const listaStreamers=()=>[...P.participantes].map(p=>({slug:p.slug,n:nombre(p.sl
 const slugDe=txt=>{ const t=String(txt||"").trim().toLowerCase(); if(!t) return ""; const x=listaStreamers().find(o=>o.slug===t||o.n.toLowerCase()===t); return x? x.slug : null; };
 const ICO_RED={Twitter:'<img src="ico_x.png" alt="">',TikTok:'<img src="ico_tt.png" alt="">',Instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">',Kick:'<img src="ico_kick.png" alt="">',YouTube:YT};
 // ---- panel privado (#admin) ----
-let ADM={vista:"pend",datos:null,quitados:new Map()};
+let ADM={vista:"pend",datos:null,quitados:new Map(),eqTv:true}; // el directo de Kick abierto por defecto al editar equipos
 // Lo recién borrado puede tardar hasta ~1 min en desaparecer del almacenamiento de Cloudflare: se oculta mientras tanto.
 function admFiltrarQuitados(d){ const ahora=Date.now(); for(const [id,t] of ADM.quitados) if(ahora-t>120000) ADM.quitados.delete(id);
   for(const k of ["pend","sug","eqp"]) if(Array.isArray(d[k])) d[k]=d[k].filter(x=>!ADM.quitados.has(x.id)); return d; }
