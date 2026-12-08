@@ -1812,11 +1812,12 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagAc
   if(q) L=L.filter(p=>sinTildes(nombre(p.slug)).includes(q)||p.slug.includes(q)||((E[p.slug]||{}).pk||[]).some(x=>sinTildes((PKID[x.id]||{}).n).includes(q)||sinTildes(x.apodo).includes(q)));
   $("#nEqP").textContent=Object.keys(E).length||"";
   for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
-    d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
+    d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':(e.pk.length?'<button class="btn sm bEnvEq" data-img title="Descargar la imagen de su equipo">📸</button>':'<button class="btn sm bEnvEq" data-env title="Enviar su equipo">📤</button>')}</div><div class="eqSlots"></div>`;
     d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").innerHTML=e.pk.length? actHTML(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x){ const ps=pkSlot(x); ps.title+=" · Toca para ver su ficha"; ps.onclick=ev2=>{ ev2.stopPropagation(); ficha(x.id); }; sl.appendChild(ps); } else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
     if((e.pc||[]).length){ const pcn=document.createElement("div"); pcn.className="eqPcN"; pcn.textContent="💻 +"+e.pc.length+" en la PC"; d.appendChild(pcn); }
     const be=d.querySelector("[data-env]"); if(be) be.onclick=e2=>{ e2.stopPropagation(); eqEnviar(p.slug); };
+    const bi=d.querySelector("[data-img]"); if(bi) bi.onclick=e2=>{ e2.stopPropagation(); eqImagen(p.slug); };
     d.onclick=e2=>{ if(!e2.target.closest("button,a")) eqVer(p.slug); };
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
     g.appendChild(d); }
