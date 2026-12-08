@@ -2149,7 +2149,7 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ const r=await fetch("/api/participantes",{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.participantes&&j.participantes.length) P.participantes=j.participantes; } }catch(e){} try{ const b=await fetch("/api/momentos",{cache:"no-store"}); if(!b.ok) throw 0; MOM=await b.json(); }catch(e){ try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e2){} }
-  const h=location.hash.slice(1); if(["participantes","vivo","momentos","admin","equipos","pokedex"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos","publicaciones","admin","equipos","pokedex"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(()=>{ if(!document.hidden||(AVISOS&&Date.now()-ULT_DATOS>180000)) cargarDatos(); },60000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-ULT_DATOS>55000) cargarDatos(); }); setInterval(pintarHora,30000); })();
 
