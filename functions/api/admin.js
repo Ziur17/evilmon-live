@@ -1,6 +1,7 @@
 import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
+import { cargarPublicaciones } from "../../lib/publicaciones.js";
 import { leerEstadisticas } from "./evento.js";
 import { avisarAnuncio } from "../../lib/fans.js";
 import { eqlogMarcar, eqlogLeer, eqlogRegistrar, eqlogBorrar } from "../../lib/eqlog.js";
@@ -48,7 +49,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (aut === "bloqueado") return resp({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
   if (aut !== true) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, eqp, horario, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
+    const [pend, sug, eqp, horario, momentos, participantes, anuncios, publicaciones] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url), cargarPublicaciones(env)]);
     // Equipos enviados: la lista de Pokémon está en el valor, no en la metadata
     await Promise.all(eqp.map(async it => { if (!it.pk) { try { const v = await env.BUZON.get(it.id, "json"); if (v && v.pk) it.pk = v.pk; } catch (e) {} } }));
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
@@ -56,7 +57,7 @@ export async function onRequest({ request, env, waitUntil }) {
     // Los equipos que llegaron antes de existir el historial se anotan una sola vez
     const ya = new Set(eqlog.map(x => x.id)), faltan = eqp.filter(it => !ya.has(it.id));
     if (faltan.length) { for (const it of faltan.slice(0, 50)) await eqlogRegistrar(env, it.id, it); eqlog = await eqlogLeer(env); }
-    return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, stats, eqlog });
+    return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, publicaciones, stats, eqlog });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {}, uso } = await request.json().catch(() => ({}));
@@ -99,6 +100,31 @@ export async function onRequest({ request, env, waitUntil }) {
     if (!h.abre || !h.cierra) return resp({ ok: false, error: "Pon la hora de apertura y de cierre" }, 400);
     await env.BUZON.put("horario", JSON.stringify(h)); await borrarCache("horario");
     return resp({ ok: true, horario: h });
+  }
+  if (accion === "subirPub") {
+    // Imagen de una publicación (ya encuadrada y comprimida en el navegador)
+    const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
+    if (!m) return resp({ ok: false, error: "Imagen inválida" }, 400);
+    const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+    if (bin.length > 2500000) return resp({ ok: false, error: "Imagen muy pesada" }, 400);
+    const k = "pub-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } });
+    return resp({ ok: true, url: "/api/carta/" + k });
+  }
+  if (accion === "guardarPublicaciones") {
+    const txt = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+    const lista = (Array.isArray(datos.publicaciones) ? datos.publicaciones : []).slice(0, 2000).map(o => ({
+      id: txt(o.id, 40).replace(/[^a-z0-9_-]/gi, "") || "p" + Date.now().toString(36),
+      img: txt(o.img, 120), w: Math.max(1, Math.min(5000, Math.trunc(+o.w) || 1)), h: Math.max(1, Math.min(5000, Math.trunc(+o.h) || 1)),
+      titulo: txt(o.titulo, 200), autor: txt(o.autor, 60), red: txt(o.red, 20), url: /^https?:\/\//i.test(String(o.url || "")) ? txt(o.url, 500) : "",
+      streamers: (Array.isArray(o.streamers) ? o.streamers : []).map(x => txt(x, 40).toLowerCase()).filter(Boolean).slice(0, 60),
+      fijado: !!o.fijado, fecha: txt(o.fecha, 30) || new Date().toISOString(),
+    })).filter(o => o.img.startsWith("/api/carta/pub-"));
+    // Imágenes que ya no se usan: se borran
+    const antes = await cargarPublicaciones(env), usadas = new Set(lista.map(o => o.img));
+    for (const o of antes) if (o.img && !usadas.has(o.img) && o.img.startsWith("/api/carta/pub-")) { try { await env.BUZON.delete("carta:" + o.img.slice(11)); } catch (e) {} }
+    await env.BUZON.put("publicaciones", JSON.stringify(lista)); await borrarCache("publicaciones");
+    return resp({ ok: true, publicaciones: lista });
   }
   if (accion === "guardarAnuncios") {
     const lista = (Array.isArray(datos.anuncios) ? datos.anuncios : []).slice(0, 200).map(o => ({
