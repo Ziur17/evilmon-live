@@ -111,7 +111,7 @@ export async function onRequest({ request, env, waitUntil }) {
         .map(l => ({ tipo: String(l.tipo || "web").slice(0, 20), texto: String(l.texto || "").trim().slice(0, 60), url: String(l.url || "").trim().slice(0, 500) }))
         .filter(l => /^https?:\/\//i.test(l.url)),
     })).filter(o => o.titulo || o.texto);
-    lista.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    // el orden lo decide el admin (▲ ▼ en el panel): no se reordena por fecha
     let antes = []; try { const ya = await cargarAnuncios(env, request.url); antes = (Array.isArray(ya) ? ya : (ya && ya.anuncios) || []).map(x => x.id); } catch (e) {}
     await env.BUZON.put("anuncios", JSON.stringify(lista)); await borrarCache("anuncios");
     { const nuevo = lista.find(x => !antes.includes(x.id)); if (nuevo && antes.length && waitUntilG) waitUntilG(avisarAnuncio(env, nuevo)); }

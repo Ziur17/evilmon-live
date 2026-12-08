@@ -269,6 +269,11 @@ nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,
 .sugCat label:has(input:checked){border-color:var(--oro);background:rgba(255,200,58,.15)}.modal .sugCat input{display:none}
 .admItem .catS{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,200,58,.16);color:var(--oro);margin-right:6px}
 .irKick{margin-left:6px;display:inline-flex;align-items:center;gap:8px;background:var(--kick);color:#0b0b0b;font-weight:900;font-size:14px;padding:7px 16px 7px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 0 0 0 rgba(83,252,24,.5);transition:.15s}
+/* Barra de arriba en pantallas medianas: se compacta en vez de aplastar los botones de la derecha */
+.bSug,.bIco,.irKick,nav .marca{flex-shrink:0}
+@media (min-width:761px) and (max-width:1420px){.bSug{width:40px;padding:0;justify-content:center;border-radius:12px}.bSug .tx{display:none}.tab{padding:8px 12px}}
+@media (min-width:761px) and (max-width:1200px){.tab .n{display:none}.tab{padding:8px 9px;font-size:14.5px}}
+@media (min-width:761px) and (max-width:1080px){.tabs{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.irKick .tx{display:none}.irKick{padding:7px}}
 .irKick:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(83,252,24,.45)}
 .irKick img{width:24px;height:24px;border-radius:50%;background:#0b0b0b}
 .act{max-width:1200px;margin:0 auto;padding:4px 22px 14px;font-size:11.5px;color:rgba(194,184,218,.55);text-align:left}
@@ -809,7 +814,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
   </div>
-  <button class="bSug" id="bSug" title="Envía tu sugerencia para mejorar la página"><span class="ic">💡</span><span class="tx">Sugerencias</span></button><button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com/events/evilmon" target="_blank" rel="noopener"><img src="ico_kick.png" alt="">Ir a Kick</a>
+  <button class="bSug" id="bSug" title="Envía tu sugerencia para mejorar la página"><span class="ic">💡</span><span class="tx">Sugerencias</span></button><button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com/events/evilmon" target="_blank" rel="noopener" title="Ir a Kick"><img src="ico_kick.png" alt=""><span class="tx">Ir a Kick</span></a>
 </nav>
 <main>
   <section class="pag on" id="inicio">
@@ -1605,7 +1610,7 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
 const TIPOS_ENL=[["twitter","Twitter"],["kick","Kick"],["youtube","YouTube"],["tiktok","TikTok"],["instagram","Instagram"],["web","Web"]];
 function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.datos.anuncios||[])); ADM.anuSucio=false; }
   const arr=ADM.anu, cab=document.createElement("div"); cab.className="parCab";
-  cab.innerHTML=`<button class="btn sm prim" id="anuNuevo">➕ Nuevo anuncio</button><span style="flex:1;color:var(--gris);font-size:13px">El más nuevo (por fecha) sale primero y activa el puntito rojo 🔴.</span><button class="btn sm prim" id="anuGuardar" ${ADM.anuSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="anuDesc" ${ADM.anuSucio?"":"disabled"}>↩ Descartar</button>`;
+  cab.innerHTML=`<button class="btn sm prim" id="anuNuevo">➕ Nuevo anuncio</button><span style="flex:1;color:var(--gris);font-size:13px">El de arriba sale primero en la página y activa el puntito rojo 🔴. Usa ▲ ▼ para ordenarlos.</span><button class="btn sm prim" id="anuGuardar" ${ADM.anuSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="anuDesc" ${ADM.anuSucio?"":"disabled"}>↩ Descartar</button>`;
   L.appendChild(cab);
   const marcar=()=>{ ADM.anuSucio=true; cab.querySelector("#anuGuardar").disabled=false; cab.querySelector("#anuDesc").disabled=false; };
   const fechaLocal=f=>{ const d=new Date(f); if(isNaN(d)) return ""; const z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
@@ -1614,7 +1619,7 @@ function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.da
     f.innerHTML=`<div class="anuImg" title="Clic para subir/cambiar la imagen">${a.imagen?"":"🖼<br>Subir imagen"}</div>
       <div class="anuCampos"><div style="display:flex;gap:8px"><label style="flex:1">Título<input data-k="titulo" maxlength="150"></label><label>Fecha y hora<input type="datetime-local" data-k="fecha"></label></div>
       <label>Texto<textarea data-k="texto" rows="3" maxlength="3000"></textarea></label>
-      <div class="anuEnl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-addl>➕ Agregar enlace</button>${a.imagen?'<button class="btn sm" data-qimg>Quitar imagen</button>':""}<span style="flex:1"></span><button class="btn sm bDel" data-b>🗑 Borrar anuncio</button></div></div>`;
+      <div class="anuEnl"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-addl>➕ Agregar enlace</button>${a.imagen?'<button class="btn sm" data-qimg>Quitar imagen</button>':""}<span style="flex:1"></span><button class="btn sm" data-mv="-1" title="Subir (sale antes)" ${i===0?"disabled":""}>▲ Subir</button><button class="btn sm" data-mv="1" title="Bajar" ${i===arr.length-1?"disabled":""}>▼ Bajar</button><button class="btn sm bDel" data-b>🗑 Borrar anuncio</button></div></div>`;
     const im=f.querySelector(".anuImg"); if(a.imagen) im.style.backgroundImage=`url("${a.imagen}")`;
     f.querySelector('[data-k=titulo]').value=a.titulo||""; f.querySelector('[data-k=texto]').value=a.texto||""; f.querySelector('[data-k=fecha]').value=fechaLocal(a.fecha);
     f.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{ const k=x.dataset.k; a[k]= k==="fecha"? (x.value? new Date(x.value).toISOString() : "") : x.value; marcar(); });
@@ -1625,6 +1630,7 @@ function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.da
       sel.onchange=()=>{ l.tipo=sel.value; marcar(); }; r.querySelectorAll("input").forEach(x=>x.oninput=()=>{ l[x.dataset.c]=x.value; marcar(); });
       r.querySelector("button").onclick=()=>{ a.enlaces.splice(j,1); ADM.anuSucio=true; admPintar(); }; enl.appendChild(r); });
     f.querySelector("[data-addl]").onclick=()=>{ a.enlaces.push({tipo:"twitter",texto:"",url:""}); ADM.anuSucio=true; admPintar(); };
+    f.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{ const j=i+(+b.dataset.mv); if(j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; ADM.anuSucio=true; admPintar(); });
     const qi=f.querySelector("[data-qimg]"); if(qi) qi.onclick=()=>{ a.imagen=""; ADM.anuSucio=true; admPintar(); };
     f.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar(`¿Borrar el anuncio "${a.titulo||"sin título"}"? Se aplica al guardar.`,"Sí, borrar"))) return; arr.splice(arr.indexOf(a),1); ADM.anuSucio=true; admPintar(); };
     im.onclick=()=>{ const fi=document.createElement("input"); fi.type="file"; fi.accept="image/*";
@@ -2327,7 +2333,7 @@ function pintarEst(){ const R=$("#estRes"); if(!EQ||!P||!PKX){ R.innerHTML='<div
   const cuenta={}; todos.forEach(x=>{ const d=(PKID[x.id]||{}).d||x.id; const k=x.id; cuenta[k]=(cuenta[k]||0)+1; });
   const top=Object.entries(cuenta).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const tipos={}; todos.forEach(x=>tiposPk(x).forEach(t=>tipos[t]=(tipos[t]||0)+1)); const tT=Object.entries(tipos).sort((a,b)=>b[1]-a[1]), maxT=(tT[0]||[0,1])[1];
-  const shinies=todos.filter(x=>x.shiny), media=eqs.map(([s,e])=>[s,e.pk.reduce((a,x)=>a+x.nv,0)/e.pk.length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const shinies=Object.entries(E).flatMap(([s,e])=>[...(e.pk||[]).map(x=>({...x,s})),...(e.pc||[]).map(x=>({...x,s,pc:1}))]).filter(x=>x.shiny), media=eqs.map(([s,e])=>[s,e.pk.reduce((a,x)=>a+x.nv,0)/e.pk.length]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const alto=[...todos].sort((a,b)=>b.nv-a.nv)[0], nvMedio=Math.round(todos.reduce((a,x)=>a+x.nv,0)/todos.length);
   const COL={normal:"#9a9a7a",fuego:"#f08030",agua:"#5890f0",planta:"#68b840",electrico:"#e8c020",hielo:"#78c8c8",lucha:"#c03028",veneno:"#a040a0",tierra:"#d0a850",volador:"#8f7fe8",psiquico:"#f85888",bicho:"#98a820",roca:"#b8a038",fantasma:"#705898",dragon:"#7038f8",siniestro:"#705848",acero:"#9898b8",hada:"#ee99ac"};
   R.innerHTML=`<div class="estNum"><div><b>${eqs.length}<small style="font-size:16px;color:var(--gris)">/${P.participantes.length}</small></b><span>Equipos</span></div><div><b>${todos.length}</b><span>Pokémon</span></div><div><b>${shinies.length}</b><span>✨ Shinies</span></div><div><b>${nvMedio}</b><span>Nivel medio</span></div></div>
@@ -2335,7 +2341,7 @@ function pintarEst(){ const R=$("#estRes"); if(!EQ||!P||!PKX){ R.innerHTML='<div
    <div class="estB"><h4>🔥 Tipos más usados</h4>${tT.map(([t,n])=>`<div class="barT"><span class="tp ${t}">${tipoN(t)}</span><i style="width:${n/maxT*100}%;background:${COL[t]||"#888"}"></i><span>${n}</span></div>`).join("")}</div>
    <div class="estB"><h4>📈 Equipos con mayor nivel medio</h4>${media.map(([s,v],i)=>`<div class="topPk" data-eq="${s}"><span class="pos">${i+1}</span><span data-av="${s}"></span><b>${esc(nombre(s))}</b><span>${Math.round(v)}</span></div>`).join("")}
      ${alto?`<h4 style="margin-top:12px">⬆ Pokémon de mayor nivel</h4><div class="topPk" data-id="${alto.id}"><span class="pos">👑</span><img alt="" src="${pkImg(alto.id,alto.shiny)}"><b>${esc(alto.apodo||(PKID[alto.id]||{}).n)} · ${esc(nombre(alto.s))}</b><span>Nv.${alto.nv}</span></div>`:""}</div>
-   <div class="estB"><h4>✨ Shinies de la serie</h4>${shinies.length?`<div class="shG">${shinies.map(x=>`<div data-id="${x.id}"><img loading="lazy" alt="" src="${pkImg(x.id,true)}"><small>${esc((PKID[x.id]||{}).n)}</small><small>${esc(nombre(x.s))}</small></div>`).join("")}</div>`:'<div style="color:var(--gris)">Todavía ninguno.</div>'}</div></div>
+   <div class="estB"><h4>✨ Shinies de la serie</h4>${shinies.length?`<div class="shG">${shinies.map(x=>`<div data-id="${x.id}"><img loading="lazy" alt="" src="${pkImg(x.id,true)}"><small>${esc((PKID[x.id]||{}).n)}</small><small>${esc(nombre(x.s))}${x.pc?" · 💻 PC":""}</small></div>`).join("")}</div>`:'<div style="color:var(--gris)">Todavía ninguno.</div>'}</div></div>
    <p class="nota" style="text-align:center;margin-top:12px">Con los equipos registrados en la página${EQ.act?" · actualizado "+haceT(EQ.act):""}.</p>`;
   R.querySelectorAll("[data-av]").forEach(x=>{ const a=avatar(x.dataset.av); a.classList.add("av2"); x.replaceWith(a); }); R.querySelectorAll("[data-id]").forEach(d=>d.onclick=()=>ficha(+d.dataset.id)); R.querySelectorAll("[data-eq]").forEach(d=>d.onclick=()=>eqVer(d.dataset.eq)); }
 // ---- Imagen para compartir el equipo (1080x1350, lista para Twitter/Instagram) ----
