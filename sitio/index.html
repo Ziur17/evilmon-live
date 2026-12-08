@@ -700,6 +700,14 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .pkG.vac{display:grid;place-items:center;min-height:230px;color:rgba(255,255,255,.18);font-size:30px;border-style:dashed}
 .eqVerPie{display:flex;gap:8px;align-items:center;padding:0 18px 16px;flex-wrap:wrap}
 @media (max-width:760px){.eqVerG{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}.pkG img{width:110px;height:110px}.pkG b{font-size:19px}.pkG.vac{min-height:170px}.eqVerCab .nm b{font-size:24px}}
+.eqHist{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.eqHist summary{cursor:pointer;font-weight:800;font-size:15px}.eqHist summary small{color:var(--gris);font-weight:600}
+.ehTop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 6px;font-size:13px}.ehTop span{background:rgba(83,252,24,.12);border:1px solid rgba(83,252,24,.35);border-radius:999px;padding:3px 10px;font-weight:700}.ehTop i{font-style:normal;color:#53fc18;margin-left:3px}
+.ehL{max-height:300px;overflow:auto;margin-top:6px}.ehF{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto 115px;gap:10px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.ehQ{display:flex;align-items:center;gap:6px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ehQ .ired,.ehQ .ired img,.ehQ .ired svg{width:16px;height:16px;flex:0 0 16px;display:inline-flex}
+.ehP{color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ehP b{color:#fff}.ehE{font-weight:800;white-space:nowrap}.ehT{color:var(--gris);text-align:right;white-space:nowrap}
+@media (max-width:700px){.ehF{grid-template-columns:1fr auto}.ehP,.ehT{grid-column:1/-1;text-align:left}}
+.eqAyuda{font-size:13px;color:var(--gris);margin:-4px 0 8px}.eqAyuda b{color:#53fc18}
 .eqPCab{display:flex;align-items:center;gap:10px;margin-bottom:8px}.eqPCab h3{flex:1;min-width:0;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eqPCab .btn{flex:0 0 auto}.eqPCab .btn:disabled{opacity:.55}
 .eqTv{margin-bottom:12px}.eqDer{min-width:0}
 /* Con el directo abierto: lista angosta · directo al centro · Pokémon a la derecha, sin tener que bajar */
@@ -1846,6 +1854,19 @@ $("#fEqEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msg
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Lo revisamos pronto 💜"; f.url.value=""; $("#eqEnvImgX").onclick(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; tsReset(f); };
+// ---- historial de quién envió equipos ----
+const usoDe=id=>({agregar:"agregado",usar:"usado",reemplazar:"reemplazado"})[(ADM.eqModo&&ADM.eqModo.get(id))||"usar"];
+function eqlogLocal(id,est){ const x=((ADM.datos||{}).eqlog||[]).find(o=>o.id===id); if(x){ x.estado=est||usoDe(id); x.cuando=new Date().toISOString(); } }
+const quienEq=x=>[x.usuario,x.nombre&&x.nombre!==x.usuario?x.nombre:""].filter(Boolean).join(" · ")||"Anónimo";
+const EQEST={pendiente:["⏳ Por revisar","#ffc83c"],agregado:["➕ Agregado","#53fc18"],usado:["✔ Usado","#53fc18"],reemplazado:["♻ Reemplazó todo","#53fc18"],descartado:["🗑 Descartado","#9aa0b4"]};
+function ultimaAyuda(s){ const x=((ADM.datos||{}).eqlog||[]).filter(o=>o.streamer===s&&/agregado|usado|reemplazado/.test(o.estado)).sort((a,b)=>String(b.cuando||b.fecha).localeCompare(String(a.cuando||a.fecha)))[0]; return x? {q:quienEq(x),red:x.red,t:x.cuando||x.fecha} : null; }
+function admPintarHistorial(L){ const H=((ADM.datos||{}).eqlog)||[]; const box=document.createElement("details"); box.className="eqHist"; box.open=!!ADM.eqHistAb; box.ontoggle=()=>{ ADM.eqHistAb=box.open; };
+  const ok=H.filter(x=>/agregado|usado|reemplazado/.test(x.estado)), top={}; ok.forEach(x=>{ const k=quienEq(x); if(k!=="Anónimo") top[k]=(top[k]||0)+1; });
+  const topL=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  box.innerHTML=`<summary>🙏 Quién ha enviado equipos <small>(${H.length} en total · ${ok.length} los usaste)</small></summary>`+
+    (topL.length?`<div class="ehTop"><b>Los que más ayudan:</b> ${topL.map(([k,n])=>`<span>${esc(k)} <i>${n}</i></span>`).join("")}</div>`:"")+
+    (H.length? `<div class="ehL">${H.map(x=>{ const e=EQEST[x.estado]||[x.estado,"#fff"]; return `<div class="ehF"><span class="ehQ">${ICO_RED[x.red]?`<span class="ired">${ICO_RED[x.red]}</span>`:""}${esc(quienEq(x))}</span><span class="ehP">para <b>${esc(slugDe(x.streamer)?nombre(x.streamer):x.streamer)}</b> · ${x.n||0} Pokémon</span><span class="ehE" style="color:${e[1]}">${e[0]}</span><span class="ehT" title="${esc(new Date(x.fecha).toLocaleString("es"))}">${haceT(x.fecha)}</span></div>`; }).join("")}</div>` : '<div style="color:var(--gris);font-size:13px;padding:6px 0">Todavía nadie ha enviado equipos.</div>');
+  L.appendChild(box); }
 function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const box=document.createElement("div"); box.className="eqRecib";
   box.innerHTML=`<h4>📥 Equipos enviados por la comunidad (${R.length})</h4><div style="font-size:12px;color:var(--gris);margin:-4px 0 6px">➕ Agregar: suma a los que tiene · ✔ Usar como equipo: pasan a ser su equipo y los anteriores van a la PC · ♻ Reemplazar todo: borra equipo y PC</div>`+(R.length?"":'<div style="color:var(--gris);font-size:13px">Aquí te llegan los equipos que envíe la gente. Todavía no hay ninguno.</div>');
   for(const it of R){ const r=document.createElement("div"); r.className="eqRec"; r.dataset.id=it.id; const usado=(ADM.eqUsados||new Set()).has(it.id);
@@ -1854,7 +1875,7 @@ function admPintarRecibidos(L,usar){ const R=((ADM.datos||{}).eqp)||[]; const bo
     const a=r.querySelector("a"); if(a) a.href=it.url;
     const cp=r.querySelector(".cap"); if(cp) cp.onclick=()=>verImagen(it.img);
     r.querySelectorAll("[data-u]").forEach(bu=>bu.onclick=async()=>{ const m=bu.dataset.u; if(m==="reemplazar"&&!(await confirmar("¿Reemplazar TODO (equipo y PC) por lo enviado? Hasta que guardes puedes descartarlo.","Sí, reemplazar"))) return; usar(it,m); });
-    r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); ADM.quitados.set(it.id,Date.now()); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
+    r.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar("¿Borrar este equipo enviado?","Sí, borrar"))) return; try{ await admPedir("POST",{accion:"borrar",id:it.id}); eqlogLocal(it.id,"descartado"); ADM.quitados.set(it.id,Date.now()); ADM.datos.eqp=ADM.datos.eqp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }catch(e){ await confirmar("No se pudo borrar: "+e.message,"Ok"); } };
     box.appendChild(r); }
   L.appendChild(box); }
 // ---- editor (panel privado) ----
@@ -1864,7 +1885,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   const lista=porNum().map(p=>({slug:p.slug,n:(p.num?"#"+p.num+" ":"")+nombre(p.slug)})); if(!ADM.eqSel||!lista.some(o=>o.slug===ADM.eqSel)) ADM.eqSel=(lista[0]||{}).slug;
   const cab=document.createElement("div"); cab.className="parCab";
   cab.innerHTML=`<input id="eqLB" placeholder="🔍 Buscar participante" value="${esc(ADM.eqBusca||"")}"><button class="btn sm" id="eqPub" title="Quién puede ver la pestaña Equipos">${ADM.eqPub?"🌐 Público (todos lo ven)":"🔒 Privado (solo admin)"}</button><button class="btn sm prim" id="eqGuardar" ${ADM.eqSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="eqDesc" ${ADM.eqSucio?"":"disabled"}>↩ Descartar</button>`;
-  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar"); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); (ADM.eqUsadoDe||(ADM.eqUsadoDe=new Map())).set(it.id,s); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); });
+  admPintarRecibidos(L,(it,modo)=>{ const s=slugDe(it.streamer); if(!s) return; ADM.eq[s]=fusionarEquipo(ADM.eq[s]||{pk:[]},JSON.parse(JSON.stringify(it.pk||[])),modo||"usar"); (ADM.eqUsados||(ADM.eqUsados=new Set())).add(it.id); (ADM.eqUsadoDe||(ADM.eqUsadoDe=new Map())).set(it.id,s); (ADM.eqModo||(ADM.eqModo=new Map())).set(it.id,modo||"usar"); ADM.eqSel=s; ADM.eqCambios.add(s); ADM.eqSucio=true; admPintar(); }); admPintarHistorial(L);
   L.appendChild(cab); const ed=document.createElement("div"); ed.className="eqEd"; ed.innerHTML='<div class="eqLst"></div><div class="eqDer"><div class="eqTv"></div><div class="eqDiv" title="Arrastra para agrandar o achicar el directo · doble clic: tamaño normal"><i></i></div><div class="eqPanel"></div></div>'; L.appendChild(ed);
   (function(){ const der=ed.querySelector(".eqDer"), dv=ed.querySelector(".eqDiv");
     const poner=w=>{ if(!w){der.style.removeProperty("--tvW");return} const max=der.clientWidth-18-250; w=Math.max(280,Math.min(max,w)); der.style.setProperty("--tvW",Math.round(w)+"px"); return Math.round(w); };
@@ -1892,13 +1913,12 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
       if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
       EQ={...j}; ADM.eqCambios.delete(s); if(j.equipos&&j.equipos[s]) e.act=j.equipos[s].act;
       const usados=[...(ADM.eqUsadoDe||new Map())].filter(([,sl])=>sl===s).map(([id])=>id);
-      for(const id of usados){ try{ await admPedir("POST",{accion:"borrar",id}); ADM.quitados.set(id,Date.now()); }catch(_){} ADM.eqUsados&&ADM.eqUsados.delete(id); ADM.eqUsadoDe.delete(id); }
+      for(const id of usados){ try{ await admPedir("POST",{accion:"borrar",id,uso:usoDe(id)}); eqlogLocal(id); ADM.quitados.set(id,Date.now()); }catch(_){} ADM.eqUsados&&ADM.eqUsados.delete(id); ADM.eqUsadoDe.delete(id); }
       if(usados.length&&ADM.datos){ ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!usados.includes(x.id)); admBoton(); L.querySelectorAll(".eqRec").forEach(x=>{ if(usados.includes(x.dataset.id)) x.remove(); }); const h4=L.querySelector(".eqRecib h4"); if(h4) h4.textContent=`📥 Equipos enviados por la comunidad (${ADM.datos.eqp.length})`; }
       ADM.eqSucio=ADM.eqCambios.size>0||!!(ADM.eqUsados&&ADM.eqUsados.size);
       cab.querySelector("#eqGuardar").disabled=!ADM.eqSucio; cab.querySelector("#eqDesc").disabled=!ADM.eqSucio;
       pintarEquipos(); pintarLst();
-      const pn=ed.querySelector(".eqPanel"); pn.querySelector("h3").textContent=nombre(s)+" · guardado ✓";
-      if(ADM.eqSel===s&&gu){ gu.textContent="✓ Guardado"; } }
+      const pn=ed.querySelector(".eqPanel"); if(ADM.eqSel===s){ const st=pn.scrollTop, y=scrollY; pintarPanel(); pn.scrollTop=st; scrollTo(0,y); pn.querySelector("h3").textContent=nombre(s)+" · guardado ✓"; } }
     catch(err){ if(gu){ gu.disabled=false; gu.textContent="💾 Guardar equipo"; } await confirmar("No se pudo guardar: "+err.message,"Ok"); } };
   ADM.eqGuardarSel=guardarUno;
   const pintarLst=()=>{ const lb=ed.querySelector(".eqLst"), q=sinTildes(ADM.eqBusca||""); lb.innerHTML="";
@@ -1910,6 +1930,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     pn.innerHTML=`<div class="eqPCab"><h3></h3><button class="btn sm prim" id="eqGuno" title="Guarda solo este equipo (Ctrl+S)" ${ADM.eqCambios.has(s)?"":"disabled"}>${ADM.eqCambios.has(s)?"💾 Guardar equipo":"✓ Guardado"}</button></div><div class="eqSlE"></div><p class="nota" style="margin:10px 0 0">Arrastra ⠿ para cambiar el orden · Clic en la imagen o el nombre para cambiar de Pokémon.</p>`;
     pn.querySelector("h3").textContent=nombre(s)+(e.act&&!ADM.eqCambios.has(s)?" · "+haceT(e.act):"");
     pn.querySelector("#eqGuno").onclick=guardarUno;
+    const ay=ultimaAyuda(s); if(ay){ const d=document.createElement("div"); d.className="eqAyuda"; d.innerHTML=`🙏 Última actualización enviada por <b></b> · ${haceT(ay.t)}`; d.querySelector("b").textContent=ay.q; pn.querySelector(".eqPCab").after(d); }
     const g=pn.querySelector(".eqSlE");
     pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"; c.draggable=false; c.dataset.i=i;
       c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div></div>
@@ -1965,7 +1986,7 @@ async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=tru
   try{ const r=await fetch("/api/equipos",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":encodeURIComponent(admClave())},body:JSON.stringify({cambios,publico:ADM.eqPub})}); const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok) throw new Error(j.error||"No se pudo guardar");
     EQ=j; ADM.eq=null; ADM.eqSucio=false;
-    for(const id of (ADM.eqUsados||[])){ try{ await admPedir("POST",{accion:"borrar",id}); ADM.quitados.set(id,Date.now()); }catch(_){} } if(ADM.datos&&ADM.eqUsados) ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!ADM.eqUsados.has(x.id)); ADM.eqUsados=new Set(); admBoton(); $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
+    for(const id of (ADM.eqUsados||[])){ try{ await admPedir("POST",{accion:"borrar",id,uso:usoDe(id)}); eqlogLocal(id); ADM.quitados.set(id,Date.now()); }catch(_){} } if(ADM.datos&&ADM.eqUsados) ADM.datos.eqp=(ADM.datos.eqp||[]).filter(x=>!ADM.eqUsados.has(x.id)); ADM.eqUsados=new Set(); admBoton(); $("#tabEq").style.display=""; $("#eqAviso").style.display=EQ.publico?"none":""; pintarEquipos(); if(ADM.vista==="eq") admPintar(); }
   catch(e){ if(b){ b.disabled=false; b.textContent="💾 Guardar cambios"; } await confirmar("No se pudo guardar: "+e.message,"Ok"); } }
 // ---- buscador de Pokémon ----
 function pkElegir(titulo){ return new Promise(async ok=>{ await pkCargar(); const c=$("#cPk"), q=$("#pkQ"), R=$("#pkRes"); $("#pkTit").textContent=titulo||"Elegir Pokémon"; q.value=""; let res=[], sel=0;

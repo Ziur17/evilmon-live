@@ -2,6 +2,7 @@ import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { leerEstadisticas } from "./evento.js";
+import { eqlogMarcar, eqlogLeer, eqlogRegistrar } from "../../lib/eqlog.js";
 import { cargarHorario } from "../../lib/horario.js";
 import { borrarCache } from "../../lib/cache.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
@@ -48,10 +49,14 @@ export async function onRequest({ request, env }) {
     // Equipos enviados: la lista de Pokémon está en el valor, no en la metadata
     await Promise.all(eqp.map(async it => { if (!it.pk) { try { const v = await env.BUZON.get(it.id, "json"); if (v && v.pk) it.pk = v.pk; } catch (e) {} } }));
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
-    return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, stats });
+    let eqlog = await eqlogLeer(env);
+    // Los equipos que llegaron antes de existir el historial se anotan una sola vez
+    const ya = new Set(eqlog.map(x => x.id)), faltan = eqp.filter(it => !ya.has(it.id));
+    if (faltan.length) { for (const it of faltan.slice(0, 50)) await eqlogRegistrar(env, it.id, it); eqlog = await eqlogLeer(env); }
+    return resp({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, stats, eqlog });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
-  const { accion, id, datos = {} } = await request.json().catch(() => ({}));
+  const { accion, id, datos = {}, uso } = await request.json().catch(() => ({}));
   if (accion === "guardarParticipantes") {
     const CP = ["slug", "nombre", "x", "youtube", "tiktok", "instagram", "carta", "num"];
     const vistos = new Set();
@@ -203,7 +208,9 @@ export async function onRequest({ request, env }) {
 
   if (accion === "borrar") {
     const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
-    await env.BUZON.delete(id); return resp({ ok: true });
+    await env.BUZON.delete(id);
+    if (id.startsWith("eqp:")) await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado");
+    return resp({ ok: true });
   }
   if (accion === "hecha" && id.startsWith("sug:")) {
     const n = { ...actual, hecha: !actual.hecha }; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); return resp({ ok: true });
