@@ -213,6 +213,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
   const edit = {};
   for (const k of Object.keys(LIM)) if (datos[k] !== undefined) edit[k] = String(datos[k]).trim().slice(0, LIM[k]);
+  if (Array.isArray(datos.streamers)) { const ss = [...new Set(datos.streamers.map(x => String(x).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40)).filter(Boolean))].slice(0, 60); edit.streamers = ss; edit.streamer = ss[0] || ""; }
 
   if (accion === "borrar") {
     const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
@@ -225,7 +226,8 @@ export async function onRequest({ request, env, waitUntil }) {
   }
   if (accion === "aprobar" && id.startsWith("env:")) {
     const credito = actual.propio ? (actual.usuario || actual.nombre || "") : "";
-    const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, red: actual.red || "", fecha: new Date().toISOString(), ...edit };
+    const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, red: actual.red || "", fecha: new Date().toISOString(), ...(Array.isArray(actual.streamers) ? { streamers: actual.streamers } : {}), ...edit };
+    if (Array.isArray(pub.streamers) && !pub.streamers.length) delete pub.streamers;
     const m = await cargarMomentos(env, request.url);
     m.otros = [pub, ...(m.otros || [])];
     await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");

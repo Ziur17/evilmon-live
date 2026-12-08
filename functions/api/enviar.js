@@ -61,6 +61,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
       const ok = lista.some(p => p.slug === s);
       if (!ok) return resp({ ok: false, error: "Elige el streamer de la lista" }, 400);
       c.streamer = s;
+      // varios streamers en un clip (máx. 10): solo los que están en la lista
+      if (tipo === "momento" && Array.isArray(d.streamers)) {
+        const ss = [...new Set([s, ...d.streamers.map(x => String(x || "").toLowerCase().trim())])].filter(x => lista.some(p => p.slug === x)).slice(0, 10);
+        if (ss.length > 1) c.streamers = ss;
+      }
     } catch (e) {}
   }
   const ip = request.headers.get("CF-Connecting-IP") || "x";
@@ -80,13 +85,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (env.STATS) {
     try {
       const dia = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10); // hora de Ecuador
-      const claves = ["buzon:" + tipo]; if (c.streamer && tipo !== "sugerencia") claves.push((tipo === "equipo" ? "eqenv:" : "clipenv:") + c.streamer);
+      const claves = ["buzon:" + tipo]; if (c.streamer && tipo !== "sugerencia") for (const sx of (c.streamers || [c.streamer])) claves.push((tipo === "equipo" ? "eqenv:" : "clipenv:") + sx);
       await env.STATS.batch(claves.map(k => env.STATS.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, ?2, 1) ON CONFLICT (dia, clave) DO UPDATE SET n = n + 1").bind(dia, k)));
     } catch (e) {}
   }
   // Aviso al admin en su celular/compu (si activó los avisos). No retrasa la respuesta.
   try {
-    const quien = c.usuario || c.nombre || "Alguien", para = c.streamer || "";
+    const quien = c.usuario || c.nombre || "Alguien", para = (c.streamers || [c.streamer]).filter(Boolean).join(", ");
     const msg = tipo === "equipo" ? { titulo: "🛡️ Equipo nuevo" + (para ? " para " + para : ""), cuerpo: `De ${quien} · ${(c.pk || []).length} Pokémon`, url: "/#admin", tag: "equipo" }
       : tipo === "sugerencia" ? { titulo: "💡 Nueva sugerencia" + (c.cat === "error" ? " (error)" : ""), cuerpo: `${quien}: ${(c.comentario || "").slice(0, 140)}`, url: "/#admin", tag: "sugerencia" }
       : { titulo: "🎬 Clip nuevo" + (para ? " de " + para : ""), cuerpo: `De ${quien}${c.titulo ? " · " + c.titulo : ""}`, url: "/#admin", tag: "clip" };

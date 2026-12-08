@@ -173,11 +173,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .encMarco img{position:absolute;left:0;top:0;max-width:none;user-select:none;pointer-events:none}
 .encCtl{display:flex;align-items:center;gap:10px;width:min(100%,420px)}.encCtl input{flex:1}.encAyuda{margin:-4px 0 0;color:var(--gris);font-size:12.5px;text-align:center}
 .encAcc{display:flex;gap:8px;align-items:center;width:100%;justify-content:flex-end}.encAcc [data-msg]{flex:1;color:var(--rojo);font-size:13px}
+.envStrs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.envStrs:empty{display:none}.envAyuda{display:block;color:var(--gris);font-size:11.5px;margin-top:3px;font-weight:500}
 .strSel{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.strSel select{flex:1 1 150px;min-width:0}
 .strChip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:2px 4px 2px 3px;font-size:12px;font-weight:700}
 .strChip.pri{border-color:rgba(255,200,58,.5)}.strChip img,.strChip .ini{width:20px;height:20px;border-radius:50%;object-fit:cover;font-size:9px}
 .strChip button{border:0;background:none;color:var(--gris);cursor:pointer;font-size:11px;padding:0 3px}.strChip button:hover{color:var(--rojo)}
-.momTarj .tMini img{width:100%;height:100%;object-fit:cover}.momTarj .tMini img.ic{width:56px;height:56px;border-radius:50%}
+.momTarj .tMini{overflow:hidden}.momTarj .tMini>img:not(.ic){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.momTarj .tMini img{width:100%;height:100%;object-fit:cover}.momTarj .tMini img.ic{width:56px;height:56px;border-radius:50%}
 .momTarj .pos{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);font-family:Burbank,Impact,sans-serif;font-size:16px;padding:1px 9px;border-radius:7px}
 .momTarj .asa{position:absolute;top:6px;right:8px;background:rgba(0,0,0,.75);padding:0 7px;border-radius:7px;font-size:18px}
 .momTarj .tCampos{display:flex;flex-direction:column;gap:6px;padding:9px 10px 4px;font-size:13px}
@@ -226,7 +227,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .filaV{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(140px,190px);justify-content:center;gap:14px;text-align:left}
 .dosCol{display:grid;grid-template-columns:37fr 63fr;gap:28px;text-align:left;align-items:start}
 .cuadV{--n:4;--g:12px}
-.cuadH{--n:2;--g:14px}
+.cuadH{--n:2;--g:14px}#otrH{--n:3;--g:12px}@media (max-width:560px){#otrH{--n:1}}
 .vert .pie2{flex-direction:column;align-items:flex-start;gap:3px}
 .vert .pie2 span{max-width:100%}.vert .pie2 .der{justify-content:flex-start;text-align:left}
 .btn.bEnviar{margin:-4px auto 8px;font-size:clamp(17px,1.2vw,21px);padding:14px 28px;border-radius:14px;box-shadow:0 10px 30px rgba(255,45,61,.35);animation:latido 2.4s ease-in-out infinite}
@@ -984,7 +985,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <input type="hidden" name="tipo" value="momento">
     <div class="soloM"><label>Enlace del clip *<input name="url" type="url" maxlength="300" placeholder="TikTok, YouTube, Shorts, Instagram, Twitter, Kick…"></label>
     <label>Título del clip<input name="titulo" maxlength="120" placeholder="Ej: Soarinng atrapa su primer legendario"></label>
-    <label>Streamer del clip *<input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe para buscar en la lista"><datalist id="listaStreamers"></datalist></label>
+    <label>Streamers del clip *<span class="envStrs" id="envStrs"></span><input name="streamer" maxlength="40" list="listaStreamers" placeholder="Escribe para buscar en la lista" autocomplete="off"><datalist id="listaStreamers"></datalist><small class="envAyuda">¿Salen varios? Elige uno y luego escribe el siguiente.</small></label>
     <label class="chk"><input type="checkbox" name="propio" id="chkPropio"> Yo hice este clip</label></div>
     <div class="datosAutor" id="datosAutor">
       <div class="dos"><label>Tu nombre *<input name="nombre" maxlength="60" placeholder="Para darte créditos"></label>
@@ -1369,7 +1370,7 @@ function pintarMomentos(){ const desde=(P.momentos||{}).desde||"", vs=(((V.youtu
   const movil=innerWidth<=560;
   poner("eufH",eH,movil?2:4,"Pronto habrá videos aquí. Se irán subiendo día a día en el canal de Eufonia Studio.");
   poner("otrV",oV,movil?4:8,"Aquí irán clips verticales de TikTok, YouTube Shorts, Instagram y más.");
-  poner("otrH",oH,movil?2:4,"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
+  poner("otrH",oH,movil?3:9,"Aquí irán videos destacados de YouTube, Twitter y cualquier otra red."); }
 let anchoAntes=innerWidth; addEventListener("resize",()=>{ if(Math.abs(innerWidth-anchoAntes)>120){ anchoAntes=innerWidth; if(P) pintarMomentos(); } });
 let catAbierta="";
 const sinTildes=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -1414,13 +1415,20 @@ $("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSu
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
+// Varios streamers en el envío: al elegir uno de la lista pasa a una etiqueta y el campo queda libre para otro (hasta 10)
+const ENV_STR=[]; function pintarEnvStr(){ const B=$("#envStrs"); B.innerHTML=""; ENV_STR.forEach(sl=>{ const ch=document.createElement("span"); ch.className="strChip"; ch.appendChild(avatar(sl)); ch.append(nombre(sl)); const x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.title="Quitar"; x.onclick=()=>{ ENV_STR.splice(ENV_STR.indexOf(sl),1); pintarEnvStr(); }; ch.appendChild(x); B.appendChild(ch); });
+  const i=$("#fEnviar").streamer; i.placeholder= ENV_STR.length? "➕ Agregar otro streamer (opcional)" : "Escribe para buscar en la lista"; }
+function tomarEnvStr(){ const i=$("#fEnviar").streamer, sl=slugDe(i.value); if(sl&&!ENV_STR.includes(sl)&&ENV_STR.length<10){ ENV_STR.push(sl); i.value=""; pintarEnvStr(); return true; } return false; }
+$("#fEnviar").streamer.addEventListener("input",()=>{ if(slugDe($("#fEnviar").streamer.value)) tomarEnvStr(); });
+$("#fEnviar").streamer.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tomarEnvStr(); } });
 $("#fEnviar").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgEnviar"), b=$("#okEnviar");
   const d=Object.fromEntries(new FormData(f)); d.propio=!!f.propio.checked; d.ts=tsToken(f); delete d["cf-turnstile-response"];
-  if(d.tipo!=="sugerencia"&&!String(d.streamer||"").trim()){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer del clip"; f.streamer.focus(); return; }
-  if(d.tipo!=="sugerencia"&&d.streamer){ const sl=slugDe(d.streamer); if(sl===null){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer de la lista"; f.streamer.focus(); return; } d.streamer=sl; }
+  if(d.tipo!=="sugerencia"){ if(String(d.streamer||"").trim()){ if(!tomarEnvStr()&&!ENV_STR.includes(slugDe(d.streamer))){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer de la lista"; f.streamer.focus(); return; } }
+    if(!ENV_STR.length){ m.style.color="var(--rojo)"; m.textContent="Elige el streamer del clip"; f.streamer.focus(); return; }
+    d.streamers=[...ENV_STR]; d.streamer=ENV_STR[0]; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); f.onchange(); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); ENV_STR.length=0; pintarEnvStr(); f.onchange(); }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
@@ -1666,7 +1674,7 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
     <div style="display:flex;gap:8px"><label style="flex:1">Formato<select data-f="formato"><option value="">Automático</option><option value="horizontal">🎬 Video (horizontal)</option><option value="vertical">📱 Short (vertical)</option></select></label>
       <label style="flex:1">Miniatura<div style="display:flex;gap:6px"><button class="btn sm" data-mini type="button" style="flex:1">🖼 Subir o pegar (Ctrl+V)</button></div></label></div>
     <label>Título<input data-f="titulo" maxlength="120"></label>
-    <label>Streamer<select data-f="streamer"><option value="">— Sin streamer —</option>${listaStreamers().map(x=>`<option value="${x.slug}">${esc(x.n)}</option>`).join("")}</select></label>
+    <label>Streamers<div class="strSel" data-strs></div></label>
     <div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">Propietario del clip<input data-f="propNombre" placeholder="@usuario o nombre"></label><label style="flex-direction:row;align-items:center;gap:6px;white-space:nowrap;padding-bottom:12px"><input type="checkbox" data-f="propietario" style="width:auto"> Mostrar</label></div>
     <div style="display:flex;gap:8px"><label style="flex:1">Enviado por (opcional)<input data-f="enviadoPor" placeholder="@usuario"></label><label>Red<select data-f="red">${["","Twitter","TikTok","Instagram","YouTube","Kick"].map(r=>`<option>${r}</option>`).join("")}</select></label></div>
     <label>Fecha<input type="date" data-f="fecha" value="${hoyLocal()}"></label>
@@ -1674,7 +1682,7 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
   const v=k=>c.querySelector(`[data-f="${k}"]`), msg=t=>{ const m=c.querySelector("[data-msg]"); m.style.color="var(--rojo)"; m.textContent=t||""; };
   v("sec").value=sec0==="eufonia"?"eufonia":"otros";
   c.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>c.classList.remove("on")); c.onclick=e=>{ if(e.target===c) c.classList.remove("on"); };
-  let ultimo="", mini="";
+  let ultimo="", mini=""; const NSTR={streamers:[]}; const pintarNStr=()=>{ const ss=c.querySelector("[data-strs]")||c.querySelector(".strSel"); const nw=selStreamers(NSTR,()=>{}); nw.setAttribute("data-strs",""); ss.replaceWith(nw); }; pintarNStr();
   const pintarMini=()=>{ const b=c.querySelector("[data-mini]"); b.innerHTML= mini? `<img src="${esc(mini)}" style="height:22px;border-radius:4px;vertical-align:middle"> Cambiar` : "🖼 Subir o pegar (Ctrl+V)"; const im=c.querySelector(".detMini"); if(im&&mini) im.src=mini; };
   const subirMini=async file=>{ const b=c.querySelector("[data-mini]"); b.textContent="Subiendo…";
     try{ const img=await createImageBitmap(file), k=Math.min(1,720/Math.max(img.width,img.height)), cv=document.createElement("canvas"); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k); cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
@@ -1695,7 +1703,7 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
       if(r.vertical||r.red!=="youtube") v("sec").value="otros";
       v("formato").value= r.red==="twitter"||r.red==="web"||r.red==="kick"? "" : (r.vertical?"vertical":"horizontal");
       if(r.miniatura){ mini=r.miniatura; pintarMini(); }
-      const sug=sugerirStreamer([r.titulo,r.autor,r.usuario].join(" ")); if(sug) v("streamer").value=sug;
+      const sug=sugerirStreamer([r.titulo,r.autor,r.usuario].join(" ")); if(sug&&!strsDe(NSTR).length){ NSTR.streamers=[sug]; pintarNStr(); }
       const ico={youtube:YT,tiktok:'<img src="ico_tt.png" alt="">',twitter:'<img src="ico_x.png" alt="">',instagram:'<img src="ico_ig.png" alt="" style="border-radius:24%">'}[r.red]||"🔗";
       pv.style.display=""; pv.innerHTML=`${r.miniatura?`<img class="detMini${r.vertical?" v":""}" src="${esc(r.miniatura)}" alt="" onerror="this.remove()">`:""}<div><div class="detRed">${ico} ${RED_NOM[r.red]||"Enlace"}${r.vertical?" · vertical":""}</div><b>${esc(r.titulo||"(sin título: escríbelo abajo)")}</b><span>${esc(prop||"")}</span>${sug?`<span>👤 Streamer detectado: ${esc(nombre(sug))}</span>`:""}${r.aviso?`<span style="color:var(--oro)">⚠ ${esc(r.aviso)}</span>`:""}</div>`;
       if(!r.titulo) msg(r.red==="instagram"?"Instagram no da datos: escribe título y propietario.":"No se encontró título: escríbelo.");
@@ -1706,7 +1714,8 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
   const agregar=()=>{ const url=v("url").value.trim(); if(!/^https?:\/\/\S+\.\S+/.test(url)){ msg("Pon un enlace válido"); return null; }
     let sec=v("sec").value; if(sec==="eufonia"&&(v("formato").value==="vertical"||(!v("formato").value&&/shorts\/|tiktok\.com|instagram\.com/i.test(url)))) sec="otros";
     const lista=ADM.edit[sec]; if(ADM.edit.eufonia.some(o=>o.url===url)||ADM.edit.otros.some(o=>o.url===url)){ msg("Ese enlace ya está publicado"); return null; }
-    const o={url,fecha:(v("fecha").value||hoyLocal())+"T12:00:00Z"}; for(const k of ["titulo","streamer","enviadoPor","red","propNombre","formato"]){ const x=v(k).value.trim(); if(x) o[k]=x; }
+    const o={url,fecha:(v("fecha").value||hoyLocal())+"T12:00:00Z"}; for(const k of ["titulo","enviadoPor","red","propNombre","formato"]){ const x=v(k).value.trim(); if(x) o[k]=x; }
+    { const L2=strsDe(NSTR); if(L2.length){ o.streamers=L2; o.streamer=L2[0]; } }
     if(mini) o.mini=mini;
     if(o.enviadoPor&&!o.enviadoPor.startsWith("@")&&o.red&&o.red!=="YouTube") o.enviadoPor="@"+o.enviadoPor;
     o.propietario=v("propietario").checked; if(!o.propietario) delete o.propNombre;
@@ -1847,7 +1856,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
       const credito= pend? (it.propio? (it.usuario||it.nombre||"") : "") : (it.enviadoPor||"");
       el.innerHTML=`<div class="prev"></div><div class="campos">
           <label>Enlace<span class="enl"><span class="u"></span><a class="btn sm" target="_blank" rel="noopener">Abrir ↗</a></span></label>
-          ${admCampo("Título",it.titulo,"titulo","Título del clip")}${admSelStreamer(slugDe(it.streamer)||"")}
+          ${admCampo("Título",it.titulo,"titulo","Título del clip")}<label>Streamers<div class="strSel"></div></label>
           <label>Enviado por<span class="cred"><input data-k="enviadoPor" value="${esc(credito)}" placeholder="@usuario (vacío = sin crédito)">${admSelRed(it.red||"Twitter")}</span></label>
           <div class="info"></div></div>
         <div class="acc">${pend?'<button class="btn sm bOk" data-a="aprobar">✔ Publicar</button>':'<button class="btn sm" data-a="editar">✏ Guardar cambios</button>'}<button class="btn sm bDel" data-a="borrar">🗑 ${pend?"Borrar":"Quitar"}</button></div>`;
@@ -1855,10 +1864,11 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
       const prop= pend? (it.propio? "✔ Es propietario del clip" : "✖ No es propietario del clip")+(it.nombre?` · ${it.nombre}`:"") : "";
       el.querySelector(".info").textContent=[prop, pend&&it.comentario? "Comentario: "+it.comentario : "", f].filter(Boolean).join(" · ");
       if(it.streamer&&!slugDe(it.streamer)) el.querySelector(".info").textContent+=` · ⚠ Streamer escrito: "${it.streamer}" (no está en la lista)`;
-      el.querySelector(".prev").appendChild(tarjetaDe({url:it.url,titulo:it.titulo})); }
+      el.querySelector(".prev").appendChild(tarjetaDe({url:it.url,titulo:it.titulo}));
+      { const ss=el.querySelector(".strSel"); if(ss) ss.replaceWith(selStreamers(it,()=>{})); } }
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const acc=b.dataset.a;
       if(acc==="borrar"&&!(await confirmar(ADM.vista==="pub"?"¿Quitar este clip de la página? No se puede deshacer.":"¿Borrar este elemento? No se puede deshacer.", ADM.vista==="pub"?"Sí, quitar":"Sí, borrar"))) return;
-      const datos={}; el.querySelectorAll("[data-k]").forEach(i=>datos[i.dataset.k]=i.value); b.disabled=true;
+      const datos={}; el.querySelectorAll("[data-k]").forEach(i=>datos[i.dataset.k]=i.value); if(ADM.vista!=="sug"){ const L2=strsDe(it); datos.streamers=L2; datos.streamer=L2[0]||""; } b.disabled=true;
       try{ await admPedir("POST",{accion:acc,id:it.id,datos});
         // Se actualiza al instante aquí mismo, sin recargar todo el panel (eso tardaba varios segundos)
         const lista=ADM.datos[ADM.vista]||[];
