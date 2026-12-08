@@ -111,7 +111,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .irOrig{position:absolute;right:8px;bottom:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 6px;border-radius:999px;background:rgba(8,4,16,.82);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:14px;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s,transform .15s}
 .irOrig:hover{background:var(--naranja,#ff8a00);transform:scale(1.08)}.irOrig img,.irOrig svg{width:16px;height:16px;object-fit:contain}.irOrig b{font-size:14px;line-height:1}
 .vert .irOrig{height:26px;padding:0 7px 0 5px}
-.stB{cursor:pointer;position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;z-index:3;box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.6);background:#1a1030;transition:transform .15s}
+.stPila{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:row-reverse;align-items:center}.stPila>*+*{margin-right:-11px}
+.stPila>b{background:rgba(0,0,0,.82);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 6px;border:1.5px solid #fff;margin-right:-6px;order:99;position:relative;z-index:0}
+.stPila>.stB:first-child{z-index:5}.stPila>.stB+.stB{z-index:4}
+.stB{cursor:pointer;position:relative;width:34px;height:34px;border-radius:50%;z-index:3;box-shadow:0 0 0 2px #fff,0 3px 10px rgba(0,0,0,.6);background:#1a1030;transition:transform .15s}
 .stB:hover{transform:scale(1.15)}.stB img,.stB .ini{width:100%;height:100%;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
 .vert .stB{width:30px;height:30px}
 .pie2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-size:11.5px;font-weight:600;color:var(--gris)}
@@ -174,9 +177,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .strChip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:2px 4px 2px 3px;font-size:12px;font-weight:700}
 .strChip.pri{border-color:rgba(255,200,58,.5)}.strChip img,.strChip .ini{width:20px;height:20px;border-radius:50%;object-fit:cover;font-size:9px}
 .strChip button{border:0;background:none;color:var(--gris);cursor:pointer;font-size:11px;padding:0 3px}.strChip button:hover{color:var(--rojo)}
-.strAv{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;z-index:3;pointer-events:none}
-.strAv img,.strAv .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.55);background:#2a1d45;font-size:11px}
-.strAv>*+*{margin-left:-10px}.strAv b{margin-left:-6px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 6px;border:1.5px solid #fff}
 .momTarj .tMini img{width:100%;height:100%;object-fit:cover}.momTarj .tMini img.ic{width:56px;height:56px;border-radius:50%}
 .momTarj .pos{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);font-family:Burbank,Impact,sans-serif;font-size:16px;padding:1px 9px;border-radius:7px}
 .momTarj .asa{position:absolute;top:6px;right:8px;background:rgba(0,0,0,.75);padding:0 7px;border-radius:7px;font-size:18px}
@@ -1288,13 +1288,16 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer
   } else { d.className+=" enl"; d.innerHTML=`<a class="vid" target="_blank" rel="noopener"><span class="et">${ico}${et}</span><img class="logoX" src="ico_x.png" alt="" style="${tipo==="x"&&!mini?"":"display:none"}"></a><div class="tx"></div>`; d.querySelector("a").href=url; if(mini) d.querySelector(".vid").style.background=`#000 url("${mini}") center/cover`; }
   d.querySelector(".tx").textContent=titulo||"";
   // caritas de los streamers del momento: las 2 primeras, una encima de otra, y "+N" si hay más
-  if(streamers&&streamers.length){ const sa=document.createElement("span"); sa.className="strAv"; sa.title=streamers.map(nombre).join(", ");
-    streamers.slice(0,2).forEach(s2=>{ const a2=avatar(s2); sa.appendChild(a2); }); if(streamers.length>2){ const m=document.createElement("b"); m.textContent="+"+(streamers.length-2); sa.appendChild(m); }
+  // (arriba a la derecha, cada carita abre su Kick; reemplaza a la carita única de antes)
+  const LS=(streamers&&streamers.length)? streamers : (streamer? [streamer] : []);
+  if(LS.length){ const sa=document.createElement("span"); sa.className="stPila"; sa.title=LS.map(nombre).join(", ");
+    LS.slice(0,2).forEach(s2=>{ const b=document.createElement("span"); b.className="stB"; b.title=nombre(s2)+" · ir a su Kick"; b.appendChild(avatar(s2)); b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(kUrl(s2),"_blank","noopener"); }; sa.appendChild(b); });
+    if(LS.length>2){ const m=document.createElement("b"); m.textContent="+"+(LS.length-2); sa.appendChild(m); }
     d.querySelector(".vid").appendChild(sa); }
   if(url){ const r={youtube:"YouTube",tiktok:"TikTok",x:"Twitter",instagram:"Instagram",kick:"Kick"}[tipo]||"la página original", o=document.createElement("span");
     o.className="irOrig"; o.title="Ver en "+r; o.setAttribute("role","link"); o.innerHTML=`${ico}<b>↗</b>`;
     o.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(url,"_blank","noopener"); }; d.querySelector(".vid").appendChild(o); }
-  if(streamer){ const b=document.createElement("span"); b.className="stB"; b.title=nombre(streamer)+" · ir a su Kick"; b.appendChild(avatar(streamer)); b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(kUrl(streamer),"_blank","noopener"); }; d.querySelector(".vid").appendChild(b); }
+
   if(pieIzq||pieDer){ const p=document.createElement("div"); p.className="pie2"; p.innerHTML=`<span class="izq">${pieIzq||""}</span><span class="der">${pieDer||""}</span>`; d.querySelector(".tx").appendChild(p); }
   else if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
   return d; }
