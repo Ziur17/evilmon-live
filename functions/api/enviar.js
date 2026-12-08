@@ -97,7 +97,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // Aviso al admin en su celular/compu (si activó los avisos). No retrasa la respuesta.
   try {
     const quien = c.usuario || c.nombre || "Alguien", para = (c.streamers || [c.streamer]).filter(Boolean).join(", ");
-    const msg = tipo === "equipo" ? { titulo: "🛡️ Equipo nuevo" + (para ? " para " + para : ""), cuerpo: `De ${quien} · ${(c.pk || []).length} Pokémon`, url: "/#admin", tag: "equipo" }
+    const msg = tipo === "equipo" ? { titulo: "🛡️ Actualización de equipo", cuerpo: "Para " + (c.streamer ? c.streamer[0].toUpperCase() + c.streamer.slice(1) : "un participante"), url: "/#admin", tag: "equipo" }
       : tipo === "sugerencia" ? { titulo: "💡 Nueva sugerencia" + (c.cat === "error" ? " (error)" : ""), cuerpo: `${quien}: ${(c.comentario || "").slice(0, 140)}`, url: "/#admin", tag: "sugerencia" }
       : { titulo: "🎬 Clip nuevo" + (para ? " de " + para : ""), cuerpo: `De ${quien}${c.titulo ? " · " + c.titulo : ""}`, url: "/#admin", tag: "clip" };
     const tarea = avisarAdmin(env, tipo === "momento" ? "clip" : tipo, msg);
