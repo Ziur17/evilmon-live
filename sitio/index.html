@@ -807,6 +807,16 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .tab{overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:560px){.eqGrid{grid-template-columns:minmax(0,1fr)}.eqCard{padding:10px}.eqSlots{gap:5px}.pkS img{width:60px;height:60px}}
+
+/* Compu: botón "Ver mejores momentos" y los "Ver todos" un poco más grandes (en celular quedan igual) */
+@media (min-width:1051px){
+  .ctaMom{padding:calc(var(--u)*1) calc(var(--u)*2.8) calc(var(--u)*1) calc(var(--u)*1)!important;gap:calc(var(--u)*1.6)!important}
+  .ctaMom .ico{width:calc(var(--u)*4.6)!important;height:calc(var(--u)*4.6)!important;font-size:calc(var(--u)*2.4)!important}
+  .ctaMom b{font-size:clamp(19px,calc(var(--u)*2.9),38px)!important}.ctaMom .fl{font-size:clamp(22px,calc(var(--u)*2.9),38px)!important}
+  .tira .cab a{font-size:clamp(15px,calc(var(--u)*2.1),24px)!important;padding:calc(var(--u)*.5) calc(var(--u)*1.5);border-radius:999px;background:rgba(255,200,58,.12);border:1px solid rgba(255,200,58,.4);text-shadow:none}
+  .tira .cab a:hover{background:rgba(255,200,58,.25)}
+  .verTodos{font-size:16px;padding:9px 18px;border-radius:11px}
+}
 </style>
 </head>
 <body class="inicio">
