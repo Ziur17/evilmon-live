@@ -33,11 +33,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #fondos video.on{opacity:1}
 /* Publicaciones (columnas tipo Pinterest) */
 .pubSub{text-align:center;color:var(--gris);margin:-6px 0 18px}
-.pubG{columns:4 250px;column-gap:14px}
+.pubG{display:flex;gap:12px;align-items:flex-start}.pubCol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}.pubG .pub{margin:0}
 .pub{break-inside:avoid;margin:0 0 14px;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);cursor:zoom-in;position:relative;display:block;width:100%;text-align:left;padding:0;color:#fff;transition:transform .15s,border-color .15s}
 .pub:hover{transform:translateY(-3px);border-color:rgba(255,200,58,.5)}
 .pub img.im{display:block;width:100%;height:auto;background:rgba(255,255,255,.04)}
-.pub .fij{position:absolute;top:8px;left:8px;background:rgba(10,5,22,.85);border:1px solid rgba(255,200,58,.6);color:var(--oro);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.pub .fij{position:absolute;top:8px;left:8px;z-index:2;background:rgba(10,5,22,.85);border:1px solid rgba(255,200,58,.6);color:var(--oro);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px}
+.pub.dest{border:2px solid #ffd43b;box-shadow:0 0 0 1px rgba(255,212,59,.35),0 0 22px rgba(255,200,58,.45)}
+.pub.dest::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,240,180,.28) 50%,transparent 65%);background-size:250% 100%;animation:brilloPub 4.5s ease-in-out infinite}
+@keyframes brilloPub{0%,55%{background-position:130% 0}100%{background-position:-30% 0}}
+body.liviano .pub.dest::after{animation:none;display:none}
 .pub .pi{padding:9px 12px 11px;display:flex;flex-direction:column;gap:5px}.pub .pi>b{font-size:14px;line-height:1.3}
 .pub .pa{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gris);min-width:0}.pub .pa img{width:15px;height:15px;border-radius:3px;flex:none}.pub .pa svg{width:15px;height:15px;flex:none}.pub .pa span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .pub .ps{display:flex;margin-left:auto}.pub .ps img{width:22px;height:22px;border-radius:50%;border:2px solid #1a0f2b;margin-left:-6px;object-fit:cover}.pub .ps img:first-child{margin-left:0}
@@ -46,7 +50,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pubEnvFotos{display:flex;gap:8px;flex-wrap:wrap}.pubEnvFotos:empty{display:none}.pubEnvFotos label{position:relative;cursor:pointer}.pubEnvFotos img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:2px solid var(--oro);display:block}.pubEnvFotos input{position:absolute;top:6px;left:6px;width:18px;height:18px}.pubEnvFotos input:not(:checked)+img{opacity:.35;border-color:transparent}
 #fPubEnv textarea{width:100%;font:inherit;padding:10px 12px;border-radius:11px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);color:#fff;resize:vertical}
 .pubMas{height:40px}.pubV{text-align:center;color:var(--gris);padding:40px 0}
-@media (max-width:760px){.pubG{columns:2;column-gap:8px}.pub{margin-bottom:8px;border-radius:12px}.pub .pi{padding:7px 9px 9px}.pub .pi>b{font-size:12.5px}}
+@media (max-width:760px){.pubG,.pubCol{gap:8px}.pub{border-radius:12px}.pub .pi{padding:7px 9px 9px}.pub .pi>b{font-size:12.5px}}
 /* Menú ☰ (solo teléfono) */
 .bMenu,.navTit{display:none}
 .menuM{position:fixed;inset:0;z-index:60;background:rgba(6,3,14,.6);display:none}.menuM.on{display:block}
@@ -1994,7 +1998,7 @@ function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.da
 // ---- Admin: Mejores publicaciones (imágenes: fan arts, memes, capturas) ----
 function admPintarPub(L){ if(!ADM.pub){ ADM.pub=JSON.parse(JSON.stringify(ADM.datos.publicaciones||[])); ADM.pubSucio=false; }
   const arr=ADM.pub, cab=document.createElement("div"); cab.className="parCab";
-  cab.innerHTML=`<input id="pubEnl" placeholder="🔗 Pega el enlace de la publicación (Twitter, Instagram…)" style="flex:1 1 320px;min-width:0"><button class="btn sm prim" id="pubDet">✨ Detectar</button><button class="btn sm" id="pubNueva">➕ Subir imagen</button><span id="pubMsg" style="flex:1 1 100%;color:var(--gris);font-size:13px">También puedes pegar una imagen con Ctrl+V o arrastrarla aquí. 📌 = destacada (sale arriba).</span><button class="btn sm prim" id="pubGuardar" ${ADM.pubSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="pubDesc" ${ADM.pubSucio?"":"disabled"}>↩ Descartar</button>`;
+  cab.innerHTML=`<input id="pubEnl" placeholder="🔗 Pega el enlace de la publicación (Twitter, Instagram…)" style="flex:1 1 320px;min-width:0"><button class="btn sm prim" id="pubDet">✨ Detectar</button><button class="btn sm" id="pubNueva">➕ Subir imagen</button><span id="pubMsg" style="flex:1 1 100%;color:var(--gris);font-size:13px">También puedes pegar una imagen con Ctrl+V o arrastrarla aquí. 📌 Destacada = marco brillante; 5 al azar salen arriba en cada visita.</span><button class="btn sm prim" id="pubGuardar" ${ADM.pubSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="pubDesc" ${ADM.pubSucio?"":"disabled"}>↩ Descartar</button>`;
   L.appendChild(cab);
   const marcar=()=>{ ADM.pubSucio=true; cab.querySelector("#pubGuardar").disabled=false; cab.querySelector("#pubDesc").disabled=false; };
   if(!arr.length){ const v=document.createElement("div"); v.className="vacioM"; v.textContent="Aún no hay publicaciones. Pega una imagen con Ctrl+V."; L.appendChild(v); }
@@ -2903,19 +2907,27 @@ function vzAplicar(){ $("#visorImg").style.transform=`translate(${VZ.x}px,${VZ.y
 
 // ===== Mejores publicaciones =====
 let PUBS=null, PUB_N=0; const PUB_PASO=24;
-function pubOrden(l){ return [...l.filter(x=>x.fijado),...l.filter(x=>!x.fijado)]; }
-async function pubCargar(){ if(PUBS===null){ $("#pubG").innerHTML=""; $("#pubMas").innerHTML='<div class="pubV">Cargando…</div>';
+// Arriba: 5 destacadas al azar (cambian en cada visita). El resto, en su orden; las destacadas igual llevan su marco.
+function pubOrden(l){ const f=l.filter(x=>x.fijado); for(let i=f.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [f[i],f[j]]=[f[j],f[i]]; } const top=f.slice(0,5); return [...top,...l.filter(x=>!top.includes(x))]; }
+async function pubCargar(){ if(PUBS===null){ $("#pubG").innerHTML=""; PUB_COLS=[]; $("#pubMas").innerHTML='<div class="pubV">Cargando…</div>';
     try{ PUBS=pubOrden((await fetch("/api/publicaciones").then(r=>r.json())).publicaciones||[]); }catch(e){ PUBS=null; $("#pubMas").innerHTML='<div class="pubV">No se pudo cargar. Intenta otra vez.</div>'; return; }
     PUB_N=0; $("#pubMas").innerHTML= PUBS.length? "" : '<div class="pubV">Muy pronto habrá publicaciones aquí 🖼</div>'; pubMas(); } }
-function pubTarjeta(o){ const b=document.createElement("div"); b.className="pub"; b.tabIndex=0; b.setAttribute("role","button");
-  b.innerHTML=`<img class="im" loading="lazy" decoding="async" alt="" width="${o.w||1}" height="${o.h||1}">${o.fijado?'<span class="fij">📌 Destacada</span>':""}${o.titulo||o.autor||(o.streamers||[]).length?`<div class="pi">${o.titulo?"<b></b>":""}<div class="pa">${o.autor?(ICO_RED[o.red]||"")+"<span></span>":"<span></span>"}<span class="ps"></span></div></div>`:""}`;
+function pubTarjeta(o){ const b=document.createElement("div"); b.className="pub"+(o.fijado?" dest":""); b.tabIndex=0; b.setAttribute("role","button");
+  b.innerHTML=`<img class="im" loading="lazy" decoding="async" alt="" width="${o.w||1}" height="${o.h||1}">${o.fijado?'<span class="fij">⭐ Destacada</span>':""}${o.titulo||o.autor||(o.streamers||[]).length?`<div class="pi">${o.titulo?"<b></b>":""}<div class="pa">${o.autor?(ICO_RED[o.red]||"")+"<span></span>":"<span></span>"}<span class="ps"></span></div></div>`:""}`;
   b.querySelector(".im").src=o.img; const t=b.querySelector(".pi>b"); if(t) t.textContent=o.titulo;
   const a=b.querySelector(".pa span:not(.ps)"); if(a) a.textContent=o.autor? o.autor : "";
   const ps=b.querySelector(".ps"); if(ps) (o.streamers||[]).slice(0,3).forEach(sl=>{ const av=avatar(sl); const im=av.tagName==="IMG"? av : av.querySelector&&av.querySelector("img"); if(im){ im.title=nombre(sl); ps.appendChild(im); } });
   if(o.url){ const a=document.createElement("a"); a.className="pubIr"; a.href=o.url; a.target="_blank"; a.rel="noopener"; const nm={Twitter:"X",Instagram:"Instagram",TikTok:"TikTok",Kick:"Kick",YouTube:"YouTube"}[o.red]||"Ver";
     a.innerHTML=`${ICO_RED[o.red]||""}<span></span> ↗`; a.querySelector("span").textContent=nm; a.title="Abrir la publicación original"; a.onclick=e=>e.stopPropagation(); b.appendChild(a); }
   b.onclick=()=>verPub(o); b.onkeydown=e=>{ if(e.key==="Enter") verPub(o); }; return b; }
-function pubMas(){ if(!PUBS) return; const G=$("#pubG"), fin=Math.min(PUBS.length,PUB_N+PUB_PASO); for(;PUB_N<fin;PUB_N++) G.appendChild(pubTarjeta(PUBS[PUB_N])); }
+// Columnas tipo Pinterest llenadas en orden de fila (cada tarjeta va a la columna más baja), así las destacadas quedan en la primera fila
+let PUB_COLS=[], PUB_ALT=[];
+function pubNCol(){ const W=$("#pubG").clientWidth||innerWidth; return innerWidth<=760? 2 : Math.max(2,Math.min(7,Math.floor((W+12)/(210+12)))); }
+function pubColumnas(){ const G=$("#pubG"), n=pubNCol(); G.innerHTML=""; PUB_COLS=[]; PUB_ALT=[]; for(let i=0;i<n;i++){ const c=document.createElement("div"); c.className="pubCol"; G.appendChild(c); PUB_COLS.push(c); PUB_ALT.push(0); } }
+function pubPoner(o){ if(!PUB_COLS.length||PUB_COLS[0].parentNode!==$("#pubG")) pubColumnas(); let k=0; PUB_ALT.forEach((h,i)=>{ if(h<PUB_ALT[k]-1) k=i; });
+  PUB_COLS[k].appendChild(pubTarjeta(o)); PUB_ALT[k]+= (o.h||1)/(o.w||1) + ((o.titulo||o.autor)?0.28:0) + 0.06; }
+function pubMas(){ if(!PUBS) return; const fin=Math.min(PUBS.length,PUB_N+PUB_PASO); for(;PUB_N<fin;PUB_N++) pubPoner(PUBS[PUB_N]); }
+{ let t, nAnt=0; addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(!PUBS||!PUB_COLS.length) return; const n=pubNCol(); if(n===nAnt||n===PUB_COLS.length){ nAnt=n; return; } nAnt=n; const hasta=PUB_N; pubColumnas(); for(let i=0;i<hasta;i++) pubPoner(PUBS[i]); },200); }); }
 new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)&&$("#publicaciones").classList.contains("on")) pubMas(); },{rootMargin:"900px 0px"}).observe($("#pubMas"));
 
 // ===== Envía tu publicación (fans) =====
