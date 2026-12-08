@@ -1923,6 +1923,10 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
       const pn=ed.querySelector(".eqPanel"); if(ADM.eqSel===s){ const st=pn.scrollTop, y=scrollY; pintarPanel(); pn.scrollTop=st; scrollTo(0,y); pn.querySelector("h3").textContent=nombre(s)+" · guardado ✓"; } }
     catch(err){ if(gu){ gu.disabled=false; gu.textContent="💾 Guardar equipo"; } await confirmar("No se pudo guardar: "+err.message,"Ok"); } };
   ADM.eqGuardarSel=guardarUno;
+  // Ctrl+↓ / Ctrl+↑: pasar al siguiente / anterior participante de la lista
+  ADM.eqMover=d=>{ const bs=[...ed.querySelectorAll(".eqLst button")]; if(!bs.length) return; let i=bs.findIndex(b=>b.classList.contains("on")); i=i<0? 0 : Math.max(0,Math.min(bs.length-1,i+d));
+    if(document.activeElement&&ed.contains(document.activeElement)) document.activeElement.blur();
+    bs[i].click(); const nb=ed.querySelectorAll(".eqLst button")[i]; if(nb) nb.scrollIntoView({block:"nearest"}); };
   const pintarLst=()=>{ const lb=ed.querySelector(".eqLst"), q=sinTildes(ADM.eqBusca||""); lb.innerHTML="";
     for(const o of lista){ if(q&&!sinTildes(o.n).includes(q)&&!o.slug.includes(q)) continue; const pk=((ADM.eq[o.slug]||{}).pk)||[];
       const b=document.createElement("button"); b.className=(o.slug===ADM.eqSel?"on ":"")+(ADM.eqCambios.has(o.slug)?"mod":""); b.innerHTML=`<span></span>`+(pk.length&&!ADM.eqCambios.has(o.slug)?`<span class="mi">${pk.map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">`).join("")}</span>`:(!pk.length?'<span class="cnt">vacío</span>':""));
@@ -1955,7 +1959,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
       g.appendChild(c); });
     ADM.eqAgregarAtajo=()=>{ const v=g.querySelector(".pkE.vac"); if(v) v.click(); else pcb.querySelector("[data-addpc]").click(); };
     if(!CDEX&&!ADM.eqCdexPidio){ ADM.eqCdexPidio=true; cdexCargar().then(()=>{ if(ed.isConnected) pintarPanel(); }); }
-    if(pk.length<6){ const v=document.createElement("div"); v.className="pkE vac"; v.innerHTML='➕ Agregar Pokémon <small style="opacity:.6;margin-left:6px">(tecla A)</small>'; v.onclick=()=>pkElegir("Agregar a "+nombre(s)).then(id=>{ if(id){ pk.push({id,nv:5}); marcar(s); pintarPanel(); setTimeout(()=>{ const ins=ed.querySelectorAll('.eqSlE [data-k="nv"]'); const u=ins[ins.length-1]; if(u){ u.focus(); u.select(); } },30); } }); g.appendChild(v); }
+    if(pk.length<6){ const v=document.createElement("div"); v.className="pkE vac"; v.innerHTML='➕ Agregar Pokémon <small style="opacity:.6;margin-left:6px">(tecla A · Ctrl+↓↑ cambia de participante)</small>'; v.onclick=()=>pkElegir("Agregar a "+nombre(s)).then(id=>{ if(id){ pk.push({id,nv:5}); marcar(s); pintarPanel(); setTimeout(()=>{ const ins=ed.querySelectorAll('.eqSlE [data-k="nv"]'); const u=ins[ins.length-1]; if(u){ u.focus(); u.select(); } },30); } }); g.appendChild(v); }
     // ---- PC: Pokémon guardados fuera del equipo ----
     const pcb=document.createElement("div"); pcb.className="pcBox"; pcb.innerHTML=`<div class="pcCab"><b>💻 PC (${pc.length})</b><button class="btn sm" data-addpc>➕ Agregar a la PC</button></div><div class="pcG"></div>`; pn.insertBefore(pcb,pn.querySelector(".nota"));
     const pg2=pcb.querySelector(".pcG");
@@ -1989,6 +1993,7 @@ function fusionarEquipo(act,nuevos,modo){ const eq=JSON.parse(JSON.stringify(act
   return {...eq,pk:nuevoPk,pc:nuevoPc}; }
 addEventListener("keydown",e=>{ const t=e.target, escribe=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
   if(!escribe&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==="a"||e.key==="A"||e.key==="+")&&ADM.vista==="eq"&&ADM.eqAgregarAtajo&&$("#admin")&&$("#admin").offsetParent&&!$("#cPk").classList.contains("on")&&!document.querySelector(".capa.on")){ e.preventDefault(); ADM.eqAgregarAtajo(); } });
+addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&(e.key==="ArrowDown"||e.key==="ArrowUp")&&ADM.vista==="eq"&&ADM.eqMover&&$("#admin")&&$("#admin").offsetParent&&!document.querySelector(".capa.on")){ e.preventDefault(); ADM.eqMover(e.key==="ArrowDown"?1:-1); } });
 addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&ADM.vista==="eq"&&ADM.eqGuardarSel&&$("#admin")&&$("#admin").offsetParent){ e.preventDefault(); ADM.eqGuardarSel(); } });
 async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=true; b.textContent="Guardando…"; }
   const cambios={}; for(const s of (ADM.eqCambios||[])){ const e=ADM.eq[s]||{}; cambios[s]={pk:e.pk||[],pc:e.pc||[]}; }
