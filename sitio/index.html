@@ -344,6 +344,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .part .av img,.part .av .ini{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #1a1030}
 .part.vivo .av img{border-color:var(--rojo)}
 .part .nom{font-family:Burbank,Impact,sans-serif;font-size:19px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.verEq{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin-top:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,200,58,.3);border-radius:10px;padding:5px 6px;color:#fff;cursor:pointer;font:inherit}.verEq:hover{background:rgba(255,200,58,.14);border-color:var(--oro)}
+.verEq .mi{display:flex;justify-content:center;gap:1px;min-height:26px}.verEq .mi img{width:26px;height:26px;image-rendering:pixelated}.verEq b{font-size:11.5px;color:var(--oro);letter-spacing:.3px}
 .part .redes{display:flex;gap:6px;justify-content:center;margin-top:8px}
 .enVivo{position:absolute;top:10px;left:10px;background:var(--rojo);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px}
 .ini{display:grid;place-items:center;border-radius:50%;background:#2a1d45;font-family:Burbank,Impact,sans-serif;color:var(--gris);font-size:28px}
@@ -1160,7 +1162,10 @@ function pintarParticipantes(){ if(pagActual()!=="participantes"){ PART_PEND=tru
     else { const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(p.slug)); a.appendChild(c); }
     if(v.vivo){ const b=document.createElement("span"); b.className="enVivo"; b.textContent="EN VIVO"; a.appendChild(b); }
     d.appendChild(a); const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n);
-    d.appendChild(redesDe(p)); g.appendChild(d); }
+    d.appendChild(redesDe(p));
+    const eq=EQ&&(EQ.equipos||{})[p.slug]; if(eq&&(eq.pk||[]).length){ const b=document.createElement("button"); b.className="verEq"; b.title="Ver el equipo de "+nombre(p.slug);
+      b.innerHTML=`<span class="mi">${eq.pk.slice(0,6).map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}">`).join("")}</span><b>Ver equipo</b>`; b.onclick=()=>{ eqVer(p.slug); ev("part:equipo:"+p.slug); }; d.appendChild(b); }
+    g.appendChild(d); }
   if(!L.length) g.innerHTML='<div class="vacio">Nadie con ese nombre</div>'; }
 $("#buscar").oninput=pintarParticipantes;
 
@@ -1800,7 +1805,7 @@ async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=en
   try{ const r=await fetch("/api/equipos",{cache:"no-store",headers:h}); EQ= r.ok? await r.json() : null; }catch(e){ EQ=null; }
   const tab=$("#tabEq"); if(!tab) return; tab.style.display=EQ?"":"none";
   if(typeof eqSubVis==="function") eqSubVis();
-  if(EQ){ await pkCargar(); $("#eqAviso").style.display=EQ.publico?"none":""; tab.title=EQ.publico?"":"Privado: solo lo ve el admin"; pintarEquipos(); }
+  if(EQ){ await pkCargar(); $("#eqAviso").style.display=EQ.publico?"none":""; tab.title=EQ.publico?"":"Privado: solo lo ve el admin"; pintarEquipos(); if(P) pintarParticipantes(); }
   else if(pagActual()==="equipos"&&!$("#tabDex").classList.contains("on")) ir("pokedex"); }
 function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElement("div"); d.className="pkS";
   d.title=(x.apodo?x.apodo+" ("+o.n+")":o.n)+" · Nv. "+x.nv+(x.shiny?" · Shiny":"");
