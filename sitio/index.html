@@ -1422,6 +1422,7 @@ function pedirImagen(){ return new Promise(ok=>{ const inp=document.createElemen
 async function subirMiniatura(file){ const img=await createImageBitmap(file), k=Math.min(1,960/Math.max(img.width,img.height)), cv=document.createElement("canvas"); cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k); cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
   const r=await admPedir("POST",{accion:"subirCarta",datos:{slug:"mini-"+Date.now().toString(36),imagen:cv.toDataURL("image/webp",0.84)}}); return r.url; }
 function miniDe(o){ if(o.mini&&/^\/api\/carta\//.test(o.mini)) return `<img src="${esc(o.mini)}" alt="">`; const id=ytId(o.url); if(id) return `<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="">`;
+  const kc=String(o.url||"").match(/kick\.com\/[\w-]+(?:\/clips?\/|\?clip=)(clip_\w+)/); if(kc) return `<img src="ico_kick.png" alt="" class="ic" data-kclip="${kc[1]}">`;
   if(/tiktok/.test(o.url)) return '<img src="ico_tt.png" alt="" class="ic">'; if(/instagram/.test(o.url)) return '<img src="ico_ig.png" alt="" class="ic">'; if(/(x|twitter)\.com/.test(o.url)) return '<img src="ico_x.png" alt="" class="ic">'; return "🔗"; }
 const esVert=o=>o.formato==="vertical"||(o.formato!=="horizontal"&&/shorts\/|tiktok\.com|instagram\.com/.test(String(o.url||"")));
 function admTexto(o){ const T=((V.youtube||{}).titulos)||{}, id=ytId(o.url), ti=T[id]||{}; return sinTildes([o.titulo,ti.titulo,o.enviadoPor,ti.autor,o.autor,o.url,o.streamer&&slugDe(o.streamer)?nombre(slugDe(o.streamer)):o.streamer].join(" ")); }
@@ -1488,6 +1489,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
         <div class="info"><a target="_blank" rel="noopener"></a></div>
         <div class="info">${o.fecha?new Date(o.fecha).toLocaleDateString("es"):""}${o.auto?" · 🆕 automático":""}${o.prueba?" · 🧪 prueba":""}</div></div>
         <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><button class="btn sm" data-m="mini" title="Subir tu propia miniatura (también puedes pegar con Ctrl+V después de hacer clic)">🖼 ${o.mini&&/^\/api\/carta\//.test(o.mini)?"Cambiar":"Miniatura"}</button>${o.mini&&/^\/api\/carta\//.test(o.mini)?'<button class="btn sm" data-m="sinmini" title="Volver a la miniatura automática">✖</button>':""}<span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
+      const kq=t.querySelector("[data-kclip]"); if(kq) kickMini(kq.dataset.kclip).then(k=>{ if(k&&k.thumb){ kq.src=k.thumb; kq.classList.remove("ic"); } }); // miniatura real del clip de Kick
       const a=t.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
       t.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=inp.oninput=()=>{ o[inp.dataset.k]=inp.value; marcar(); });
       t.querySelector('[data-kb="propietario"]').onchange=e=>{ o.propietario=e.target.checked; t.querySelector(".propN").style.display=e.target.checked?"":"none"; marcar(); };
