@@ -1941,7 +1941,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
       c.querySelector("b").textContent=o.n; c.querySelector('[data-k="nv"]').value=x.nv; c.querySelector('[data-k="apodo"]').value=x.apodo||"";
       c.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{ const k=inp.dataset.k; if(k==="nv"){ const v=Math.trunc(+inp.value); if(v>=1&&v<=100) x.nv=v; } else { const v=inp.value.trim(); if(v) x.apodo=v; else delete x.apodo; } marcar(s); });
       c.querySelector('[data-k="nv"]').onblur=e2=>{ e2.target.value=x.nv; };
-      c.querySelectorAll("input").forEach(inp=>inp.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); inp.blur(); } });
+      c.querySelectorAll("input").forEach(inp=>{ inp.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); inp.blur(); } }; selTodo(inp); });
       const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       c.querySelector("img").onclick=cambiar; c.querySelector("b").onclick=cambiar;
       const eb=c.querySelector("[data-evo]"); if(eb) eb.onclick=async()=>{ const op=evosDe(x.id); let nid=op.length===1? op[0].id : await pkElegir("¿A qué evoluciona "+(x.apodo||o.n)+"?",op);
@@ -1961,7 +1961,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     const pg2=pcb.querySelector(".pcG");
     pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk";
       d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button><button data-a="del" title="Quitar">🗑</button></div>`;
-      d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } }; nv.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); nv.blur(); } };
+      d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } }; nv.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); nv.blur(); } }; selTodo(nv);
       d.querySelector("img").onclick=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       d.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
         if(a==="up"){ if(pk.length>=6){ await confirmar("El equipo ya tiene 6. Manda uno a la PC primero (botón 💻).","Ok"); return; } pk.push(...pc.splice(i,1)); }
@@ -2021,6 +2021,9 @@ function pkElegir(titulo,opciones){ return new Promise(async ok=>{ await pkCarga
     q.placeholder= opciones? "🔍 Elige la evolución" : "🔍 Nombre o número (ej. garchomp, 445) · ↓ para elegir con flechas";
     pintar(); c.classList.add("on"); q.focus(); setTimeout(()=>{ if(document.activeElement!==q&&!R.contains(document.activeElement)) q.focus(); },50); }); }
 // Evoluciones posibles de un Pokémon (datos de Cobblemon), respetando la forma regional
+// Al entrar a un campo (clic o Tab) se selecciona todo, para escribir encima o borrar de una
+function selTodo(inp){ inp.addEventListener("focus",()=>{ inp.select(); inp._rec=true; setTimeout(()=>{ inp._rec=false; },400); });
+  inp.addEventListener("mouseup",e=>{ if(inp._rec){ e.preventDefault(); inp._rec=false; inp.select(); } }); }
 function evosDe(id){ if(!CDEX||!CDEX.dex) return []; const o=PKID[id]; if(!o) return []; const e=CDEX.dex[o.d]; if(!e) return [];
   const asp=aspDe(o.n), f=asp&&e.fo&&e.fo[asp], ev=(f&&f.ev)||e.ev||[], vis=new Set(), out=[];
   for(const v of ev){ const x=CDEX.porK[v.a]; if(!x) continue; const a2=v.asp!==undefined&&v.asp!==""? v.asp : asp;
