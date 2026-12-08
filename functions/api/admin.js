@@ -101,6 +101,41 @@ export async function onRequest({ request, env, waitUntil }) {
     await env.BUZON.put("horario", JSON.stringify(h)); await borrarCache("horario");
     return resp({ ok: true, horario: h });
   }
+  if (accion === "detectarPub") {
+    // Lee una publicación (Twitter/X con fxtwitter; el resto por sus etiquetas og:) y trae sus imágenes como data URL
+    const url = String(datos.url || "").trim().slice(0, 500);
+    if (!/^https?:\/\//i.test(url)) return resp({ ok: false, error: "Enlace inválido" }, 400);
+    const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+    const r = { titulo: "", autor: "", red: "", imagenes: [] }; let fotos = [];
+    const dec = t => String(t || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim();
+    try {
+      const tw = url.match(/(?:twitter|x)\.com\/([\w]+)\/status\/(\d+)/i);
+      if (tw) {
+        r.red = "Twitter";
+        const j = await fetch(`https://api.fxtwitter.com/${tw[1]}/status/${tw[2]}`, { headers: { "User-Agent": UA } }).then(x => x.ok ? x.json() : null);
+        const t = j && j.tweet;
+        if (t) { r.titulo = String(t.text || "").replace(/\s*https?:\/\/t\.co\/\S+/g, "").trim(); r.autor = "@" + ((t.author || {}).screen_name || tw[1]);
+          const m = t.media || {}; fotos = (m.photos || []).map(f => f.url); if (!fotos.length) fotos = (m.videos || []).map(v => v.thumbnail_url).filter(Boolean); }
+        else r.autor = "@" + tw[1];
+      } else {
+        const h = new URL(url).hostname;
+        r.red = /instagram/.test(h) ? "Instagram" : /tiktok/.test(h) ? "TikTok" : /kick/.test(h) ? "Kick" : /youtu/.test(h) ? "YouTube" : "";
+        const html = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "es,en;q=0.8" }, redirect: "follow" }).then(x => x.ok ? x.text() : "");
+        const meta = k => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, "i")); return m ? dec(m[1]) : ""; };
+        r.titulo = meta("og:description") || meta("og:title") || meta("twitter:title");
+        r.autor = meta("twitter:creator") || meta("author") || "";
+        const im = meta("og:image") || meta("twitter:image"); if (im) fotos = [im];
+        const ig = url.match(/instagram\.com\/([\w.]+)\/(?:p|reel)\//); if (!r.autor && ig) r.autor = "@" + ig[1];
+      }
+    } catch (e) {}
+    for (const f of fotos.slice(0, 4)) {
+      try { const x = await fetch(f, { headers: { "User-Agent": UA } }); if (!x.ok) continue; const buf = new Uint8Array(await x.arrayBuffer()); if (buf.length > 6000000) continue;
+        let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+        r.imagenes.push("data:" + (x.headers.get("content-type") || "image/jpeg").split(";")[0] + ";base64," + btoa(bin)); } catch (e) {}
+    }
+    r.titulo = r.titulo.slice(0, 200); r.autor = r.autor.slice(0, 60);
+    return resp({ ok: true, ...r });
+  }
   if (accion === "subirPub") {
     // Imagen de una publicación (ya encuadrada y comprimida en el navegador)
     const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
@@ -240,6 +275,8 @@ export async function onRequest({ request, env, waitUntil }) {
   const edit = {};
   for (const k of Object.keys(LIM)) if (datos[k] !== undefined) edit[k] = String(datos[k]).trim().slice(0, LIM[k]);
   if (Array.isArray(datos.streamers)) { const ss = [...new Set(datos.streamers.map(x => String(x).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40)).filter(Boolean))].slice(0, 60); edit.streamers = ss; edit.streamer = ss[0] || ""; }
+  // Miniatura propia puesta antes de publicar (solo imágenes ya subidas a la página)
+  if (typeof datos.mini === "string" && /^\/api\/carta\/[\w-]+(\?v=\d+)?$/.test(datos.mini)) { edit.mini = datos.mini; if (["vertical", "horizontal"].includes(datos.formato)) edit.formato = datos.formato; }
 
   if (accion === "borrar") {
     const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
