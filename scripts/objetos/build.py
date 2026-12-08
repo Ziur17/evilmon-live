@@ -61,16 +61,28 @@ def ing_tok(x):
         cob=[x for x in m if x.startswith("cobblemon:")]
         if not cob and m:
             ns=[VAN.get(x) or VAN.get(x.replace("#","#")) for x in m]; ns=[x for x in ns if x]
-            if ns: return {"n":" o ".join(dict.fromkeys(ns))}
+            if ns:
+                vid=van_id(m[0]) if m else None
+                if vid: usado.add(vid)
+                return {"n":" o ".join(dict.fromkeys(ns)),"i":vid}
         if cob: usado.add(cob[0])
         return {"n":(nm or t.replace("_"," "))+" (cualquiera)","i":cob[0] if cob else None}
-    n=VAN.get(v)
+    n=VAN.get(v); vid=van_id(v)
+    if vid: usado.add(vid)
+    if n and vid: return {"n":n,"i":vid}
     if not n:
         base=v.split(":")[-1].split("/")[-1].replace("_"," ")
         n=base.capitalize()+(" (cualquiera)" if v.startswith("#") else "")
         faltan.add(v)
     return {"n":n}
 usado=set(); faltan=set()
+REPR={"#c:bones":"bone","#c:bricks/normal":"brick","#c:buckets/empty":"bucket","#c:concretes":"white_concrete","#c:dusts/glowstone":"glowstone_dust","#c:dusts/redstone":"redstone","#c:feathers":"feather","#c:fertilizers":"bone_meal","#c:gems/amethyst":"amethyst_shard","#c:gems/diamond":"diamond","#c:gems/lapis":"lapis_lazuli","#c:gems/prismarine":"prismarine_crystals","#c:gems/quartz":"quartz","#c:gunpowders":"gunpowder","#c:ingots/copper":"copper_ingot","#c:ingots/gold":"gold_ingot","#c:ingots/iron":"iron_ingot","#c:ingots/netherite":"netherite_ingot","#c:leathers":"leather","#c:nuggets/gold":"gold_nugget","#c:nuggets/iron":"iron_nugget","#c:raw_materials/gold":"raw_gold","#c:rods/blaze":"blaze_rod","#c:rods/wooden":"stick","#c:seeds":"wheat_seeds","#c:slime_balls":"slime_ball","#c:storage_blocks/iron":"iron_block","#c:strings":"string","#c:tools/shield":"shield","#c:chains":"chain","#c:chests/wooden":"chest","#c:crops/wheat":"wheat","#minecraft:buttons":"oak_button","#minecraft:wooden_slabs":"oak_slab","#minecraft:wool":"white_wool","#minecraft:planks":"oak_planks","#minecraft:enchantable/fishing":"fishing_rod","#minecraft:trimmable_armor":"iron_chestplate","#minecraft:trim_materials":"iron_ingot"}
+for k in list(REPR): pass
+import re as _re
+for d in ["red","white","black","pink","yellow","green","orange","brown","cyan","lime","light_gray","purple","blue","gray","magenta","light_blue"]: REPR[f"#c:dyes/{d}"]=f"{d}_dye"
+def van_id(v):
+    if v.startswith("#"): r=REPR.get(v); return ("minecraft:"+r) if r else None
+    return v
 TIPOS={"minecraft:crafting_shaped":"mesa","minecraft:crafting_shapeless":"mesa","minecraft:smelting":"horno","minecraft:blasting":"horno de fundición","minecraft:smoking":"ahumador","minecraft:campfire_cooking":"fogata","minecraft:stonecutting":"cortapiedras","minecraft:smithing_transform":"mesa de herrería"}
 def receta(r,count):
     t=r.get("type")
@@ -141,6 +153,22 @@ for k in keys:
     items[k]=it; usado.add(iid)
 # --- icons atlas ---
 def tex_de(iid):
+    k=iid.split(":")[1]; m=lj(f"{B}/assets/cobblemon/models/item/{k}.json"); seen=0; texs={}
+    while m and seen<6:
+        for kk,vv in (m.get("textures") or {}).items(): texs.setdefault(kk,vv)
+        p=m.get("parent","")
+        if not p or p.startswith("builtin"): break
+        ns,pp=(p.split(":",1) if ":" in p else ("minecraft",p))
+        base=f"{B}/assets/cobblemon/models/{pp}.json" if ns=="cobblemon" else f"/home/claude/mcjar/assets/minecraft/models/{pp}.json"
+        m=lj(base); seen+=1
+    for kk in ("layer0","all","front","side","top","texture","particle","cross","end"):
+        t=texs.get(kk)
+        if t and not t.startswith("#"):
+            ns,pp=(t.split(":",1) if ":" in t else ("minecraft",t))
+            p=f"{B}/assets/{ns}/textures/{pp}.png" if ns=="cobblemon" else f"/home/claude/mcjar/assets/minecraft/textures/{pp}.png"
+            if os.path.exists(p): return p
+    return tex_de_viejo(iid)
+def tex_de_viejo(iid):
     k=iid.split(":")[1]; m=lj(f"{B}/assets/cobblemon/models/item/{k}.json"); seen=0
     while m and "textures" not in m and seen<4:
         p=m.get("parent","")
@@ -152,10 +180,33 @@ def tex_de(iid):
         p=f"{B}/assets/cobblemon/textures/item/{k}.png"; return p if os.path.exists(p) else None
     ns,path=t.split(":",1) if ":" in t else ("minecraft",t)
     p=f"{B}/assets/{ns}/textures/{path}.png"; return p if os.path.exists(p) else None
+MC="/home/claude/mcjar/assets/minecraft"
+def mcj(p):
+    try: return json.load(open(p))
+    except Exception: return None
+def tex_mc(iid):
+    k=iid.split(":")[1]
+    m=mcj(f"{MC}/models/item/{k}.json"); seen=0; texs={}
+    while m and seen<6:
+        for kk,vv in (m.get("textures") or {}).items(): texs.setdefault(kk,vv)
+        p=m.get("parent","").replace("minecraft:","")
+        if not p or p.startswith("builtin"): break
+        m=mcj(f"{MC}/models/{p}.json"); seen+=1
+    for kk in ("layer0","all","front","side","top","texture","particle","end","cross","pattern","wool"):
+        t=texs.get(kk)
+        if t and not t.startswith("#"):
+            t=t.replace("minecraft:","")
+            p=f"{MC}/textures/{t}.png"
+            if os.path.exists(p): return p
+    for c in (f"{MC}/textures/item/{k}.png",f"{MC}/textures/block/{k}.png"):
+        if os.path.exists(c): return c
+    return None
 S=32; iconos={}; imgs=[]
 for iid in sorted(usado):
-    p=tex_de(iid)
-    if not p: continue
+    p=tex_de(iid) if iid.startswith("cobblemon:") else tex_mc(iid)
+    if not p:
+        if not iid.startswith("cobblemon:"): print("sin textura:",iid)
+        continue
     im=Image.open(p).convert("RGBA"); w,h=im.size
     if h>w: im=im.crop((0,0,w,w))
     im=im.resize((S,S),Image.NEAREST); iconos[iid]=len(imgs); imgs.append(im)
@@ -163,6 +214,7 @@ C=32; R=(len(imgs)+C-1)//C; at=Image.new("RGBA",(C*S,R*S))
 for i,im in enumerate(imgs): at.paste(im,((i%C)*S,(i//C)*S))
 at.save("/home/claude/evilmon-live/sitio/objetos.png",optimize=True)
 def fix(t):
+    if t and isinstance(t.get("i"),int): return
     if t and t.get("i") in iconos: t["i"]=iconos[t["i"]]
     elif t: t.pop("i",None)
 for it in items.values():
