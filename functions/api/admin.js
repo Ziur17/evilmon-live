@@ -2,7 +2,7 @@ import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { leerEstadisticas } from "./evento.js";
-import { eqlogMarcar, eqlogLeer, eqlogRegistrar } from "../../lib/eqlog.js";
+import { eqlogMarcar, eqlogLeer, eqlogRegistrar, eqlogBorrar } from "../../lib/eqlog.js";
 import { cargarHorario } from "../../lib/horario.js";
 import { borrarCache } from "../../lib/cache.js";
 // Panel privado: solo con la contraseña ADMIN_CLAVE (secreto en Cloudflare).
@@ -209,7 +209,7 @@ export async function onRequest({ request, env }) {
   if (accion === "borrar") {
     const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
     await env.BUZON.delete(id);
-    if (id.startsWith("eqp:")) await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado");
+    if (id.startsWith("eqp:")) { if (uso === "borrado") await eqlogBorrar(env, id); else await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado"); }
     return resp({ ok: true });
   }
   if (accion === "hecha" && id.startsWith("sug:")) {
