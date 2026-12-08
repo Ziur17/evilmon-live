@@ -1310,6 +1310,9 @@ function tarjetaVideo({tipo,id,url,titulo,sub,vertical,mini,subIco,pieIzq,pieDer
   if(pieIzq||pieDer){ const p=document.createElement("div"); p.className="pie2"; p.innerHTML=`<span class="izq">${pieIzq||""}</span><span class="der">${pieDer||""}</span>`; d.querySelector(".tx").appendChild(p); }
   else if(sub){ const s=document.createElement("small"); s.textContent=sub; if(subIco){ const i=document.createElement("span"); i.className="ired"; i.innerHTML=subIco; s.prepend(i); } d.querySelector(".tx").appendChild(s); }
   return d; }
+// Ventanas: solo se cierran con un clic que EMPIEZA y termina afuera. Si sombreas texto adentro y sueltas afuera, no se cierra.
+let MD_OBJ=null; addEventListener("pointerdown",e=>{ MD_OBJ=e.target; },true);
+addEventListener("click",e=>{ const t=e.target; if(t&&t.classList&&t.classList.contains("capa")&&MD_OBJ!==t){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
 function abrirReproductor(tipo,id,vertical,titulo,url,cr){
   // Créditos debajo del video, con el nombre completo (en la tarjeta se corta si es muy largo)
   cr=cr||{}; let pie="";
