@@ -2862,7 +2862,8 @@ function pintarEst(){ const R=$("#estRes"); if(!EQ||!P||!PKX){ R.innerHTML='<div
      <h4 style="margin-top:12px">🕒 Últimos equipos actualizados</h4>${ultimos.map(([s,e])=>`<div class="topPk" data-eq="${s}"><span class="pos">•</span><span data-av="${s}"></span><b>${esc(nombre(s))}</b><span style="font-weight:600;color:var(--gris);font-size:12px">${haceT(e.act)}</span></div>`).join("")}</div></div>
    <p class="nota" style="text-align:center;margin-top:12px">Con los equipos registrados en la página${EQ.act?" · actualizado "+haceT(EQ.act):""}.</p>`;
   { const sb=R.querySelector(".estSub b"); if(sb&&mejor) sb.textContent=nombre(mejor[0]); }
-  { const bm=R.querySelector("#estExclMas"); if(bm) bm.onclick=()=>{ const G=R.querySelector("#estExcl"); G.innerHTML=excl.map(pkMiniE).join(""); G.querySelectorAll("[data-id]").forEach(d=>d.onclick=()=>ficha(+d.dataset.id)); bm.remove(); }; }
+  { const bm=R.querySelector("#estExclMas"); let abierto=false; if(bm) bm.onclick=()=>{ abierto=!abierto; const G=R.querySelector("#estExcl"); G.innerHTML=(abierto?excl:excl.slice(0,12)).map(pkMiniE).join(""); G.querySelectorAll("[data-id]").forEach(d=>d.onclick=()=>ficha(+d.dataset.id));
+      bm.textContent= abierto? "▲ Ver menos" : `Ver todos (${excl.length})`; if(!abierto) G.closest(".estB").scrollIntoView({block:"nearest",behavior:"smooth"}); }; }
   R.querySelectorAll("[data-av]").forEach(x=>{ const a=avatar(x.dataset.av); a.classList.add("av2"); x.replaceWith(a); }); R.querySelectorAll("[data-id]").forEach(d=>d.onclick=()=>ficha(+d.dataset.id)); R.querySelectorAll("[data-eq]").forEach(d=>d.onclick=()=>eqVer(d.dataset.eq)); }
 // ---- Imagen para compartir el equipo (1080x1350, lista para Twitter/Instagram) ----
 const cargaImg=src=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=src; });
