@@ -1973,7 +1973,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
         marcar(s); pintarPanel(); });
       pg2.appendChild(d); });
     if(!pc.length) pg2.innerHTML='<div style="color:var(--gris);font-size:13px">Vacía. Aquí van los Pokémon que tiene fuera de su equipo de 6.</div>';
-    pcb.querySelector("[data-addpc]").onclick=()=>pkElegir("Agregar a la PC de "+nombre(s)).then(id=>{ if(id){ pc.push({id,nv:5}); marcar(s); pintarPanel(); } }); };
+    pcb.querySelector("[data-addpc]").onclick=()=>pkElegir("Agregar a la PC de "+nombre(s)).then(id=>{ if(id){ pc.push({id,nv:5}); marcar(s); pintarPanel(); setTimeout(()=>{ const ins=ed.querySelectorAll(".pcPk input"); const u=ins[ins.length-1]; if(u){ u.scrollIntoView({block:"nearest"}); u.focus(); u.select(); } },30); } }); };
   cab.querySelector("#eqLB").oninput=e=>{ ADM.eqBusca=e.target.value; pintarLst(); };
   cab.querySelector("#eqPub").onclick=async()=>{ const nuevo=!ADM.eqPub;
     if(!(await confirmar(nuevo?"¿Hacer pública la pestaña Equipos? Todos los visitantes la verán.":"¿Volver a ponerla privada? Solo la verás tú.", nuevo?"Sí, hacer pública":"Sí, privada"))) return;
