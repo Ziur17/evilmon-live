@@ -2,6 +2,7 @@ import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { cargarPublicaciones } from "../../lib/publicaciones.js";
+import { buzonLeer, buzonBorrar, buzonUno, buzonGuardar } from "../../lib/buzon.js";
 import { leerEstadisticas } from "./evento.js";
 import { avisarAnuncio } from "../../lib/fans.js";
 import { eqlogMarcar, eqlogLeer, eqlogRegistrar, eqlogBorrar } from "../../lib/eqlog.js";
@@ -30,7 +31,13 @@ export async function autorizado(request, env, { contar = true } = {}) {
   if (contar) { try { await caches.default.put(claveIntentos(request), new Response(String(n + 1), { headers: { "Cache-Control": "max-age=" + BLOQUEO_SEG } })); } catch (e) {} }
   return false;
 }
+// Envíos pendientes: lista de KV + lo que está en D1 y KV todavía no muestra (KV tarda hasta un minuto)
 async function listar(env, prefix) {
+  const [kv, d1] = await Promise.all([listarKV(env, prefix), buzonLeer(env, prefix)]);
+  const ya = new Set(kv.map(x => x.id));
+  return [...d1.filter(x => !ya.has(x.id)), ...kv];
+}
+async function listarKV(env, prefix) {
   const out = []; let cursor;
   do {
     const r = await env.BUZON.list({ prefix, cursor });
@@ -270,7 +277,7 @@ export async function onRequest({ request, env, waitUntil }) {
     return resp({ ok: true });
   }
   if (!id || !/^(env|pub|pubp|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
-  const actual = (await env.BUZON.getWithMetadata(id, "json")).value;
+  const actual = (await env.BUZON.getWithMetadata(id, "json")).value || await buzonUno(env, id);
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
   const edit = {};
   for (const k of Object.keys(LIM)) if (datos[k] !== undefined) edit[k] = String(datos[k]).trim().slice(0, LIM[k]);
@@ -282,12 +289,12 @@ export async function onRequest({ request, env, waitUntil }) {
     const img = String((actual && actual.img) || ""); if (img.startsWith("/api/carta/eqp-")) await env.BUZON.delete("carta:" + img.slice(11));
     // Publicación enviada: al borrarla se borran sus imágenes, salvo que se haya publicado (conservar: true)
     if (id.startsWith("pubp:") && !datos.conservar) for (const x of ((actual && actual.imgs) || [])) { const u = String(x.img || ""); if (u.startsWith("/api/carta/pub-")) await env.BUZON.delete("carta:" + u.slice(11)); }
-    await env.BUZON.delete(id);
+    await env.BUZON.delete(id); await buzonBorrar(env, id);
     if (id.startsWith("eqp:")) { if (uso === "borrado") await eqlogBorrar(env, id); else await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado"); }
     return resp({ ok: true });
   }
   if (accion === "hecha" && id.startsWith("sug:")) {
-    const n = { ...actual, hecha: !actual.hecha }; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); return resp({ ok: true });
+    const n = { ...actual, hecha: !actual.hecha }; delete n.id; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); await buzonGuardar(env, id, n); return resp({ ok: true });
   }
   if (accion === "aprobar" && id.startsWith("env:")) {
     const credito = actual.propio ? (actual.usuario || actual.nombre || "") : "";
@@ -296,11 +303,11 @@ export async function onRequest({ request, env, waitUntil }) {
     const m = await cargarMomentos(env, request.url);
     m.otros = [pub, ...(m.otros || [])];
     await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");
-    await env.BUZON.delete(id);
+    await env.BUZON.delete(id); await buzonBorrar(env, id);
     return resp({ ok: true });
   }
   if (accion === "editar") {
-    const n = { ...actual, ...edit }; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); return resp({ ok: true });
+    const n = { ...actual, ...edit }; delete n.id; const meta = { ...n }; if (meta.pk) { meta.n = meta.pk.length; delete meta.pk; } await env.BUZON.put(id, JSON.stringify(n), { metadata: meta }); await buzonGuardar(env, id, n); return resp({ ok: true });
   }
   return resp({ ok: false, error: "acción no válida" }, 400);
 }

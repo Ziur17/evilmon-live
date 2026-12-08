@@ -1,6 +1,7 @@
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { eqlogRegistrar } from "../../lib/eqlog.js";
 import { avisarAdmin } from "../../lib/push.js";
+import { buzonGuardar } from "../../lib/buzon.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
 const MAX = { url: 300, titulo: 200, autorPub: 60, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -98,6 +99,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   // La lista de Pokémon va solo en el valor (la metadata de KV admite ~1 KB y con 30 Pokémon no cabe)
   const meta = { ...item }; if (meta.pk) { meta.n = meta.pk.length; delete meta.pk; }
   await env.BUZON.put(id, JSON.stringify(item), { metadata: meta });
+  await buzonGuardar(env, id, item);
   if (tipo === "equipo") await eqlogRegistrar(env, id, item);
   await caches.default.put(clave, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
   // Estadística: se cuenta aquí (en el servidor) cada envío que llegó bien, se publique o no.
