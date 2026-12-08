@@ -186,6 +186,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .chkProp{display:flex;align-items:center;gap:7px;color:#e6dcf7;font-weight:700;cursor:pointer}.chkProp input{width:16px!important;height:16px;accent-color:var(--oro)}
 .momTarj .info{color:var(--gris);font-size:11.5px}.momTarj .info a{color:#cfc4e6}
 .momTarj .tAcc{display:flex;gap:6px;padding:6px 10px 10px;margin-top:auto}
+/* Admin: tarjetas más anchas, que se vea toda la info y todos los botones (sin cortar) */
+.momGrid.v{grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}.momGrid.h{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+.momGrid.v .tMini{aspect-ratio:auto;height:240px}
+.momTarj .tAcc{flex-wrap:wrap;row-gap:6px}.momTarj .tAcc .btn{white-space:nowrap}
+.momTarj .info a{word-break:break-all;white-space:normal}
+.momTarj .cred{flex-wrap:wrap}.momTarj .cred input{flex:1 1 150px}.momTarj .cred select{flex:0 0 auto}
+.momTarj .strSel select{flex:1 1 100%}
+.momTarj textarea{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 9px;color:#fff;font:inherit;outline:0;width:100%;resize:vertical;box-sizing:border-box}
 .momCab input{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:8px 11px;color:#fff;font:inherit;outline:0;min-width:200px}
 .momFila{display:grid;grid-template-columns:30px 150px 1fr auto;gap:12px;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
 .momFila .pos{font-family:Burbank,Impact,sans-serif;font-size:20px;color:var(--gris);text-align:center}
@@ -1570,7 +1578,7 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
       const id=ytId(o.url), T=((V.youtube||{}).titulos||{})[id]||{};
       if(ADM.sel.has(o)) t.classList.add("sel");
       t.innerHTML=`<div class="tMini">${miniDe(o)}<label class="chkSel" title="Seleccionar"><input type="checkbox" ${ADM.sel.has(o)?"checked":""}></label><span class="pos" title="Orden de publicación">${arr.length-i}</span><span class="asa" title="Arrastrar">⠿</span></div>
-        <div class="tCampos"><input data-k="titulo" value="${esc(o.titulo||"")}" placeholder="${esc(T.titulo||"Título del clip")}">
+        <div class="tCampos"><textarea data-k="titulo" rows="2" placeholder="${esc(T.titulo||"Título del clip")}">${esc(o.titulo||"")}</textarea>
         <label class="chkProp"><input type="checkbox" data-kb="propietario" ${o.propietario!==false?"checked":""}> Mostrar propietario</label>
         <input data-k="propNombre" class="propN" value="${esc(o.propNombre||"")}" placeholder="${esc((T.autor||o.autor||"Nombre del canal")+" (detectado)")}" ${o.propietario===false?'style="display:none"':""}>
         ${sec==="otros"? `<div class="strSel"></div>` : ""}
@@ -1580,11 +1588,11 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
         <div class="tAcc"><button class="btn sm" data-m="izq" title="Antes">◀</button><button class="btn sm" data-m="der" title="Después">▶</button><button class="btn sm" data-m="fmt" title="${tipo==="v"?"Está en Shorts: pasarlo a Videos (horizontal)":"Está en Videos: pasarlo a Shorts (vertical)"}">${tipo==="v"?"🎬 A Videos":"📱 A Shorts"}</button><button class="btn sm" data-m="mini" title="Subir tu propia miniatura (también puedes pegar con Ctrl+V después de hacer clic)">🖼 ${o.mini&&/^\/api\/carta\//.test(o.mini)?"Cambiar":"Miniatura"}</button>${o.mini&&/^\/api\/carta\//.test(o.mini)?'<button class="btn sm" data-m="sinmini" title="Volver a la miniatura automática">✖</button>':""}<span style="flex:1"></span><button class="btn sm bDel" data-m="del">🗑 Quitar</button></div>`;
       const kq=t.querySelector("[data-kclip]"); if(kq) kickMini(kq.dataset.kclip).then(k=>{ if(k&&k.thumb){ kq.src=k.thumb; kq.classList.remove("ic"); } }); // miniatura real del clip de Kick
       const ss=t.querySelector(".strSel"); if(ss) ss.replaceWith(selStreamers(o,marcar));
-      const a=t.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"").slice(0,48);
+      const a=t.querySelector(".info a"); a.href=o.url; a.textContent=o.url.replace(/^https?:\/\/(www\.)?/,"");
       t.querySelectorAll("[data-k]").forEach(inp=>inp.onchange=inp.oninput=()=>{ o[inp.dataset.k]=inp.value; marcar(); });
       t.querySelector('[data-kb="propietario"]').onchange=e=>{ o.propietario=e.target.checked; t.querySelector(".propN").style.display=e.target.checked?"":"none"; marcar(); };
       t.querySelector(".chkSel input").onchange=e=>{ if(e.target.checked) ADM.sel.add(o); else ADM.sel.delete(o); ADM.ult={arr,o}; refrescarSel(); };
-      t.onclick=e=>{ if(e.target.closest("input,select,button,a,label,.chkSel")) return;
+      t.onclick=e=>{ if(e.target.closest("input,textarea,select,button,a,label,.chkSel")) return;
         if(e.shiftKey&&ADM.ult&&ADM.ult.arr===arr){ const a=arr.indexOf(ADM.ult.o), b=i; if(a<0) return; if(!(e.ctrlKey||e.metaKey)) ADM.sel=new Set();
           for(let k=Math.min(a,b);k<=Math.max(a,b);k++){ const tt=grid.children[k]; if(!tt||tt.style.display!=="none") ADM.sel.add(arr[k]); } refrescarSel(); return; }
         if(e.ctrlKey||e.metaKey||ADM.modoSel){ if(ADM.sel.has(o)) ADM.sel.delete(o); else ADM.sel.add(o); ADM.ult={arr,o}; refrescarSel(); } };
