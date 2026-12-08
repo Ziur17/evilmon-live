@@ -36,7 +36,11 @@ export async function onRequest({ request, env }) {
     const ant = datos.equipos[slug] || {};
     const pk = limpia(Array.isArray(lista) ? lista : lista && lista.pk).slice(0, 6);
     const pc = (Array.isArray(lista) ? limpia(ant.pc) : limpia(lista && lista.pc)).slice(0, 150);
-    if (pk.length || pc.length) { datos.equipos[slug] = { pk, act: ahora }; if (pc.length) datos.equipos[slug].pc = pc; } else delete datos.equipos[slug];
+    if (pk.length || pc.length) { datos.equipos[slug] = { pk, act: ahora }; if (pc.length) datos.equipos[slug].pc = pc;
+      // Si este guardado viene de un envío de la comunidad: "Actualizado por un fan" (+ su usuario y red si los dejó). Si lo edita el admin, se quita.
+      const f = !Array.isArray(lista) && lista && lista.fan;
+      if (f && typeof f === "object") { const u = String(f.u || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60), red = String(f.red || "").trim().slice(0, 20); datos.equipos[slug].fan = u ? { u, red } : {}; }
+    } else delete datos.equipos[slug];
   }
   if (typeof b.publico === "boolean") datos.publico = b.publico;
   datos.act = ahora;
