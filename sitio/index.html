@@ -670,6 +670,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .eqNum{font-family:Burbank,Impact,sans-serif;font-size:18px;color:var(--oro);min-width:30px;text-align:center}
 .eqCab{display:flex;align-items:center;gap:10px;min-width:0}.eqCab .av{width:38px;height:38px;flex:0 0 38px}.eqCab .av img,.eqCab .av .ini{width:38px;height:38px;border-radius:50%;object-fit:cover}
 .eqCab .nm{flex:1;min-width:0}.eqCab .nm b{display:block;font-family:Burbank,Impact,sans-serif;font-size:21px;letter-spacing:.4px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqCab .nm small{color:var(--gris);font-size:11.5px}
+.actF,.actH{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.actH{opacity:.75;font-size:.95em}
 .eqSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .pkS{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px 4px 6px;text-align:center;min-width:0}
 .pkS img{width:72px;height:72px;image-rendering:pixelated;display:block;margin:-8px auto -4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
@@ -725,7 +726,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .ehP{color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ehP b{color:#fff}.ehE{font-weight:800;white-space:nowrap}.ehT{color:var(--gris);text-align:right;white-space:nowrap}
 @media (max-width:700px){.ehF{grid-template-columns:1fr auto}.ehP,.ehT{grid-column:1/-1;text-align:left}}
 .eqAyuda{font-size:13px;color:var(--gris);margin:-4px 0 8px}.eqAyuda b{color:#53fc18}
-.pkE .top{position:relative}.evoB{position:absolute;top:-2px;right:-2px;width:30px;height:30px;border-radius:9px;border:1px solid rgba(83,252,24,.45);background:rgba(83,252,24,.12);cursor:pointer;font-size:15px;line-height:1;padding:0}.evoB:hover{background:rgba(83,252,24,.3)}
+.pkE .top{position:relative}.evoBx{position:absolute;top:-2px;right:-2px;display:flex;gap:4px}.evoB.des{border-color:rgba(255,200,58,.45);background:rgba(255,200,58,.12)}.evoB.des:hover{background:rgba(255,200,58,.3)}.evoB{width:30px;height:30px;border-radius:9px;border:1px solid rgba(83,252,24,.45);background:rgba(83,252,24,.12);cursor:pointer;font-size:15px;line-height:1;padding:0}.evoB:hover{background:rgba(83,252,24,.3)}
 .pkRes button:focus{outline:2px solid var(--oro);outline-offset:1px}
 .eqPCab{display:flex;align-items:center;gap:10px;margin-bottom:8px}.eqPCab h3{flex:1;min-width:0;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eqPCab .btn{flex:0 0 auto}.eqPCab .btn:disabled{opacity:.55}
 .eqTv{margin-bottom:12px}.eqDer{min-width:0}
@@ -1812,7 +1813,7 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagAc
   $("#nEqP").textContent=Object.keys(E).length||"";
   for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
     d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':'<button class="btn sm bEnvEq" data-env title="Enviar o actualizar su equipo">📤</button>'}</div><div class="eqSlots"></div>`;
-    d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
+    d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").innerHTML=e.pk.length? actHTML(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x){ const ps=pkSlot(x); ps.title+=" · Toca para ver su ficha"; ps.onclick=ev2=>{ ev2.stopPropagation(); ficha(x.id); }; sl.appendChild(ps); } else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
     if((e.pc||[]).length){ const pcn=document.createElement("div"); pcn.className="eqPcN"; pcn.textContent="💻 +"+e.pc.length+" en la PC"; d.appendChild(pcn); }
     const be=d.querySelector("[data-env]"); if(be) be.onclick=e2=>{ e2.stopPropagation(); eqEnviar(p.slug); };
@@ -1826,7 +1827,7 @@ const porNum=()=>[...P.participantes].sort((a,b)=>(+a.num||9999)-(+b.num||9999)|
 let EQVER=null;
 function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[]}, p=P.participantes.find(x=>x.slug===slug)||{slug};
   $("#evNum").textContent=p.num?"#"+p.num:""; const av=$("#evAv"); av.innerHTML=""; av.appendChild(avatar(slug)); $("#evNom").textContent=nombre(slug);
-  $("#evAct").textContent=e.pk.length? "Actualizado: "+fechaAct(e.act) : "Sin equipo todavía";
+  $("#evAct").innerHTML=e.pk.length? actHTML(e.act) : "Sin equipo todavía";
   const G=$("#evG"); G.innerHTML="";
   for(let i=0;i<6;i++){ const x=e.pk[i], c=document.createElement("div");
     if(!x){ c.className="pkG vac"; c.textContent="?"; G.appendChild(c); continue; }
@@ -1846,6 +1847,8 @@ $("#cEqVer").onclick=e=>{ if(e.target.id==="cEqVer") $("#cEqVer").classList.remo
 document.addEventListener("keydown",e=>{ if(!$("#cEqVer").classList.contains("on")) return; if(e.key==="ArrowRight") eqMover(1); else if(e.key==="ArrowLeft") eqMover(-1); });
 // ---- la comunidad envía equipos ----
 let EQENV=[], EQIMG="";
+// "Actualizado: 7 dic, 20:16" y debajo "hace 37 min"
+const actHTML=iso=>{ const d=new Date(iso); if(isNaN(d)) return ""; return `<span class="actF">Actualizado: ${d.toLocaleDateString("es",{day:"numeric",month:"short"}).replace(".","")}, ${d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})}</span><span class="actH">${esc(haceT(iso))}</span>`; };
 const fechaAct=iso=>{ const d=new Date(iso); if(isNaN(d)) return ""; return d.toLocaleDateString("es",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+" ("+haceT(iso)+")"; };
 // Captura: se reduce en el navegador (máx. 1600 px, WebP) antes de enviarla
 $("#eqEnvImg").onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const m=$("#msgEqEnv");
@@ -1966,7 +1969,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     const ay=ultimaAyuda(s); if(ay){ const d=document.createElement("div"); d.className="eqAyuda"; d.innerHTML=`🙏 Última actualización enviada por <b></b> · ${haceT(ay.t)}`; d.querySelector("b").textContent=ay.q; pn.querySelector(".eqPCab").after(d); }
     const g=pn.querySelector(".eqSlE");
     pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"; c.draggable=false; c.dataset.i=i;
-      c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div>${evosDe(x.id).length?'<button class="evoB" data-evo title="Evolucionar${evosDe(x.id).length>1?" (elige cuál)":" a "+esc((PKID[evosDe(x.id)[0].id]||{}).n||"")}">🧬</button>':""}</div>
+      c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div><div class="evoBx">${evosDe(x.id).length?`<button class="evoB" data-evo title="Evolucionar${evosDe(x.id).length>1?" (elige cuál)":" a "+esc((PKID[evosDe(x.id)[0].id]||{}).n||"")}">🧬</button>`:""}${preDe(x.id)?`<button class="evoB des" data-des title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}</div></div>
         <div class="fl"><input type="number" min="1" max="100" data-k="nv" title="Nivel" placeholder="Nv."><input data-k="apodo" maxlength="24" placeholder="Apodo (opcional)"></div>
         <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
       c.querySelector("b").textContent=o.n; c.querySelector('[data-k="nv"]').value=x.nv; c.querySelector('[data-k="apodo"]').value=x.apodo||"";
@@ -1975,8 +1978,8 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
       c.querySelectorAll("input").forEach(inp=>{ inp.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); inp.blur(); } }; selTodo(inp); });
       const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       c.querySelector("img").onclick=cambiar; c.querySelector("b").onclick=cambiar;
-      const eb=c.querySelector("[data-evo]"); if(eb) eb.onclick=async()=>{ const op=evosDe(x.id); let nid=op.length===1? op[0].id : await pkElegir("¿A qué evoluciona "+(x.apodo||o.n)+"?",op);
-        if(nid){ x.id=nid; marcar(s); pintarPanel(); } };
+      const eb=c.querySelector("[data-evo]"); if(eb) eb.onclick=()=>evolucionar(x,o,()=>{ marcar(s); pintarPanel(); });
+      const db=c.querySelector("[data-des]"); if(db) db.onclick=()=>desevolucionar(x,()=>{ marcar(s); pintarPanel(); });
       c.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ const t=b.dataset.t; if(t==="del"){ pk.splice(i,1); } else if(t==="pc"){ pc.unshift(...pk.splice(i,1)); } else { if(x[t]) delete x[t]; else x[t]=true; } marcar(s); pintarPanel(); });
       const asa=c.querySelector(".asa"); asa.onmousedown=()=>c.draggable=true; asa.ontouchstart=()=>c.draggable=true; c.onmouseup=()=>c.draggable=false;
       c.ondragstart=ev2=>{ ADM.eqArr=i; c.classList.add("arr"); ev2.dataTransfer.effectAllowed="move"; try{ ev2.dataTransfer.setData("text/plain",String(i)); }catch(_){} };
@@ -1991,10 +1994,12 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     const pcb=document.createElement("div"); pcb.className="pcBox"; pcb.innerHTML=`<div class="pcCab"><b>💻 PC (${pc.length})</b><button class="btn sm" data-addpc>➕ Agregar a la PC</button></div><div class="pcG"></div>`; pn.insertBefore(pcb,pn.querySelector(".nota"));
     const pg2=pcb.querySelector(".pcG");
     pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk";
-      d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button><button data-a="del" title="Quitar">🗑</button></div>`;
+      d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}" title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button>${evosDe(x.id).length?`<button data-a="evo" class="evoP" title="Evolucionar">🧬</button>`:""}${preDe(x.id)?`<button data-a="des" title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}<button data-a="del" title="Quitar">🗑</button></div>`;
       d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } }; nv.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); nv.blur(); } }; selTodo(nv);
       d.querySelector("img").onclick=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       d.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
+        if(a==="evo"){ evolucionar(x,o,()=>{ marcar(s); pintarPanel(); }); return; }
+        if(a==="des"){ desevolucionar(x,()=>{ marcar(s); pintarPanel(); }); return; }
         if(a==="up"){ if(pk.length>=6){ await confirmar("El equipo ya tiene 6. Manda uno a la PC primero (botón 💻).","Ok"); return; } pk.push(...pc.splice(i,1)); }
         else if(a==="sh"){ if(x.shiny) delete x.shiny; else x.shiny=true; } else pc.splice(i,1);
         marcar(s); pintarPanel(); });
@@ -2056,6 +2061,13 @@ function pkElegir(titulo,opciones){ return new Promise(async ok=>{ await pkCarga
 // Al entrar a un campo (clic o Tab) se selecciona todo, para escribir encima o borrar de una
 function selTodo(inp){ inp.addEventListener("focus",()=>{ inp.select(); inp._rec=true; setTimeout(()=>{ inp._rec=false; },400); });
   inp.addEventListener("mouseup",e=>{ if(inp._rec){ e.preventDefault(); inp._rec=false; inp.select(); } }); }
+// Pre-evolución (para deshacer una evolución): devuelve el id o null
+function preDe(id){ if(!CDEX||!CDEX.dex) return null; const o=PKID[id]; if(!o) return null; const e=CDEX.dex[o.d]; if(!e) return null;
+  const asp=aspDe(o.n), f=asp&&e.fo&&e.fo[asp], pre=f&&f.pre!==undefined? f.pre : e.pre; if(!pre) return null;
+  const x=CDEX.porK[String(pre).split(" ")[0]]; if(!x) return null; let nid=idDe(x.d,asp); if(!PKID[nid]) nid=x.d; return PKID[nid]? nid : null; }
+// Evolucionar / deshacer, para equipo y PC
+async function evolucionar(x,o,listo){ const op=evosDe(x.id); if(!op.length) return; const nid=op.length===1? op[0].id : await pkElegir("¿A qué evoluciona "+(x.apodo||o.n)+"?",op); if(nid){ x.id=nid; listo(); } }
+function desevolucionar(x,listo){ const p=preDe(x.id); if(p){ x.id=p; listo(); } }
 function evosDe(id){ if(!CDEX||!CDEX.dex) return []; const o=PKID[id]; if(!o) return []; const e=CDEX.dex[o.d]; if(!e) return [];
   const asp=aspDe(o.n), f=asp&&e.fo&&e.fo[asp], ev=(f&&f.ev)||e.ev||[], vis=new Set(), out=[];
   for(const v of ev){ const x=CDEX.porK[v.a]; if(!x) continue; const a2=v.asp!==undefined&&v.asp!==""? v.asp : asp;
@@ -2236,7 +2248,8 @@ const tiposPk=x=>((PKID[x.id]||{}).t)||[];
 const golpea=(atk,def)=>atk.some(a=>{ let m=1; for(const d of def) m*=((EF[a]||{})[d]??1); return m>=2; });
 function pintarCmp(){ if(!EQ||!P) return; const E=EQ.equipos||{}, con=porNum().filter(p=>((E[p.slug]||{}).pk||[]).length);
   const A=$("#cmpA"), B=$("#cmpB"), opts=con.map(p=>`<option value="${p.slug}">${p.num?"#"+p.num+" ":""}${esc(nombre(p.slug))}</option>`).join("");
-  if(A.options.length!==con.length){ const va=A.value, vb=B.value; A.innerHTML=opts; B.innerHTML=opts; A.value=va||(con[0]||{}).slug||""; B.value=vb||(con[1]||con[0]||{}).slug||""; A.onchange=B.onchange=pintarCmp; }
+  if(A.options.length!==con.length){ const va=A.value, vb=B.value; A.innerHTML=opts; B.innerHTML=opts; const hay=sl=>con.some(p=>p.slug===sl)? sl : ""; /* por defecto: los dueños de la serie */
+    A.value=va||hay("soarinng")||(con[0]||{}).slug||""; B.value=vb||hay("conterstine")||(con.find(p=>p.slug!==A.value)||con[0]||{}).slug||""; A.onchange=B.onchange=pintarCmp; }
   const R=$("#cmpRes"); if(con.length<2){ R.innerHTML='<div class="vacio">Hacen falta al menos 2 equipos registrados.</div>'; return; }
   const ta=(E[A.value]||{}).pk||[], tb=(E[B.value]||{}).pk||[];
   const col=(eq,otro,slug)=>`<div class="cmpCol"><h3>${esc(nombre(slug))}</h3>${eq.map(x=>{ const o=PKID[x.id]||{n:"?"}, t=tiposPk(x);
