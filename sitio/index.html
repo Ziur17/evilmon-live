@@ -8,7 +8,7 @@
 <meta name="description" content="EvilMon: quién está en vivo, todos los participantes y sus redes. La serie de Minecraft Cobblemon de Soarinng y Conterstine en Kick.">
 <meta property="og:title" content="EvilMon Live">
 <meta property="og:description" content="Equipos Pokémon de cada streamer, quién está en vivo y los mejores momentos de EvilMon, la serie de Minecraft Cobblemon en Kick.">
-<meta property="og:image" content="https://evilmonlive.com/og_evilmon2.jpg">
+<meta property="og:image" content="https://evilmonlive.com/og_evilmon3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://evilmonlive.com/">
@@ -16,9 +16,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="EvilMon Live">
 <meta name="twitter:description" content="Equipos Pokémon de cada streamer, quién está en vivo y los mejores momentos de EvilMon, la serie de Minecraft Cobblemon en Kick.">
-<meta name="twitter:image" content="https://evilmonlive.com/og_evilmon2.jpg">
+<meta name="twitter:image" content="https://evilmonlive.com/og_evilmon3.jpg">
 <link rel="canonical" href="https://evilmonlive.com/">
-<link rel="icon" href="evilmon_icono2.png">
+<link rel="icon" href="evilmon_icono3.png">
 <style>
 @font-face{font-family:Burbank;src:url(burbank.otf);font-display:swap}
 :root{--rojo:#ff2d3d;--naranja:#ff7a1a;--oro:#ffc83a;--fondo:#0c0618;--txt:#f6f1ff;--gris:#c2b8da;--kick:#53fc18;--sombra:0 2px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
@@ -1257,7 +1257,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 <main>
   <section class="pag on" id="inicio">
     <div class="hero">
-      <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="evilmon_logo2.webp" alt="EvilMon"></a>
+      <a href="https://x.com/EvilMon_SC" target="_blank" rel="noopener" title="EvilMon en Twitter" style="display:contents"><img class="logo" src="evilmon_logo3.webp" alt="EvilMon"></a>
       <div class="srv" id="srv"><div class="fecha">📅 Inicio: 7 de diciembre</div></div>
       <div class="stats">
         <div class="stat vivo" data-ir="vivo"><b id="sVivo">–</b><span><i class="lgD">En vivo ahora</i><i class="lgM">En vivo</i></span></div>
@@ -1812,7 +1812,7 @@ $("#bAvisos").onclick=()=>abrirLista("avisos");
 function avisarNuevos(){ const ahora=new Set(Object.keys(V.canales).filter(s=>V.canales[s].vivo));
   if(VIVOS_ANTES && AVISOS && !pushActivo() && "Notification" in window && Notification.permission==="granted")
     for(const s of ahora) if(!VIVOS_ANTES.has(s) && AV_CANALES.has(s) && P.participantes.some(p=>p.slug===s)){
-      const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"evilmon_icono2.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
+      const v=V.canales[s]; try{ const n=new Notification(`🔴 ${nombre(s)} está en vivo`,{body:v.titulo||"EvilMon", icon:v.foto||"evilmon_icono3.png", tag:"ev-"+s}); n.onclick=()=>{ window.open(kUrl(s),"_blank"); n.close(); }; }catch(e){} }
   VIVOS_ANTES=ahora; }
 
 const ytId=u=>{ const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
@@ -2752,12 +2752,12 @@ $("#bAvisoAn").onclick=async()=>{ if(!("Notification" in window)){ confirmar("Tu
   if(r!=="granted"){ confirmar("Bloqueaste las notificaciones de esta página. Actívalas desde el candado 🔒 junto a la dirección.","Entendido"); return; }
   guardar("evAvisoAn","1"); ev("avisos:anuncios"); if(ANUNCIOS[0]) guardar("evAvisoAnUlt",ANUNCIOS[0].id||ANUNCIOS[0].fecha); pintarBotonAvisoAn();
   const ok=await fanSync();
-  try{ new Notification("🔔 Avisos activados",{body: ok? "Te avisaremos cuando EvilMon publique un anuncio nuevo, aunque tengas la página cerrada." : "Te avisaremos cuando EvilMon publique un anuncio nuevo (con la página abierta).",icon:"evilmon_icono2.png"}); }catch(e){} };
+  try{ new Notification("🔔 Avisos activados",{body: ok? "Te avisaremos cuando EvilMon publique un anuncio nuevo, aunque tengas la página cerrada." : "Te avisaremos cuando EvilMon publique un anuncio nuevo (con la página abierta).",icon:"evilmon_icono3.png"}); }catch(e){} };
 async function revisarAnuncios(){ try{ const r=await fetch("/api/anuncios",{cache:"no-store"}); if(!r.ok) return; const j=await r.json(), L=j.anuncios||[]; if(!L.length) return;
     const ult=L[0], idU=ult.id||ult.fecha, antes=ANUNCIOS[0]&&(ANUNCIOS[0].id||ANUNCIOS[0].fecha); ANUNCIOS=L;
     if(guardado("evAnuncioVisto","")!==idU) $("#dotAn").style.display="";
     if(guardado("evAvisoAn","")==="1"&&!pushActivo()&&Notification.permission==="granted"&&guardado("evAvisoAnUlt","")!==idU&&idU!==undefined){
-      guardar("evAvisoAnUlt",idU); const n=new Notification("📣 "+(ult.titulo||"Nuevo anuncio de EvilMon"),{body:(ult.texto||"").slice(0,160),icon:"evilmon_icono2.png",tag:"ev-anuncio"});
+      guardar("evAvisoAnUlt",idU); const n=new Notification("📣 "+(ult.titulo||"Nuevo anuncio de EvilMon"),{body:(ult.texto||"").slice(0,160),icon:"evilmon_icono3.png",tag:"ev-anuncio"});
       n.onclick=()=>{ window.focus(); $("#bAnuncios").onclick(); n.close(); }; } }catch(e){} }
 let ULT_AN=0; setInterval(()=>{ if(!document.hidden||Date.now()-ULT_AN>300000){ ULT_AN=Date.now(); revisarAnuncios(); } },90000);
 pintarBotonAvisoAn();
@@ -3483,12 +3483,12 @@ const cargaImg=src=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i
 async function eqImagen(slug){ const e=(EQ.equipos||{})[slug]; if(!e) return; const p=P.participantes.find(x=>x.slug===slug)||{slug};
   const W=1080,H=1350, c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
   try{ await document.fonts.load('60px Burbank'); }catch(_){}
-  const [fondo,logo,carta]=await Promise.all([cargaImg("f1.jpg"),cargaImg("evilmon_logo2.webp"),p.carta?cargaImg(p.carta):null]);
+  const [fondo,logo,carta]=await Promise.all([cargaImg("f1.jpg"),cargaImg("evilmon_logo3.webp"),p.carta?cargaImg(p.carta):null]);
   const spr=await Promise.all(e.pk.map(x=>cargaImg(pkImg(x.id,x.shiny))));
   g.fillStyle="#0c0618"; g.fillRect(0,0,W,H);
   if(fondo){ const k=Math.max(W/fondo.width,H/fondo.height); g.globalAlpha=.35; g.drawImage(fondo,(W-fondo.width*k)/2,(H-fondo.height*k)/2,fondo.width*k,fondo.height*k); g.globalAlpha=1; }
   const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,"rgba(12,6,24,.55)"); gr.addColorStop(1,"rgba(12,6,24,.92)"); g.fillStyle=gr; g.fillRect(0,0,W,H);
-  if(logo){ const lw=420, lh=logo.height*lw/logo.width; g.drawImage(logo,(W-lw)/2,34,lw,lh); }
+  if(logo){ const lh=212, lw=logo.width*lh/logo.height; g.drawImage(logo,(W-lw)/2,34,lw,lh); }
   const F=(t,sz,col,x,y,al="center",mw)=>{ g.font=`${sz}px Burbank, Impact, sans-serif`; g.fillStyle=col; g.textAlign=al; g.textBaseline="alphabetic"; g.shadowColor="rgba(0,0,0,.8)"; g.shadowBlur=10; mw? g.fillText(t,x,y,mw) : g.fillText(t,x,y); g.shadowBlur=0; };
   let y=290;
   if(carta){ const ch=230, cw=carta.width*ch/carta.height; g.save(); g.shadowColor="rgba(0,0,0,.7)"; g.shadowBlur=24; g.drawImage(carta,70,y-30,cw,ch); g.restore(); F("EQUIPO DE",40,"#ffc83a",70+cw+40,y+40,"left"); F(nombre(slug).toUpperCase(),86,"#ffffff",70+cw+40,y+125,"left",W-(70+cw+40)-50); F((p.num?"PARTICIPANTE #"+p.num+" · ":"")+new Date(e.act).toLocaleDateString("es",{day:"numeric",month:"long"}).toUpperCase(),30,"#c2b8da",70+cw+40,y+175,"left"); y+=250; }
