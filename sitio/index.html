@@ -649,6 +649,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .visorTxt{display:none;max-height:32vh;overflow:auto;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.1);background:rgba(20,10,36,.9);color:#fff}
 .visor.conTxt .visorTxt{display:block}.visor.conTxt .visorZona img{max-height:calc(68vh - 70px)}
 .visorTxt p{margin:0 auto;max-width:760px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.visorTxt p:empty{display:none}
+.visorTxt .vtIr{display:flex;align-items:center;justify-content:center;gap:10px;max-width:420px;margin:14px auto 0;padding:13px 22px;border-radius:14px;font-weight:900;font-size:17px;color:#fff;text-decoration:none;background:linear-gradient(90deg,var(--rojo),var(--naranja,#ff8a1f));box-shadow:0 6px 22px rgba(255,80,40,.4);transition:transform .15s}.visorTxt .vtIr:hover{transform:translateY(-2px)}.visorTxt .vtIr:not([href]){display:none}.visorTxt .vtIr img,.visorTxt .vtIr svg{width:22px;height:22px;border-radius:5px;background:#000;padding:2px}
 .visorTxt .vtA{max-width:760px;margin:8px auto 0;display:flex;align-items:center;gap:8px;color:var(--gris);font-size:13px}.visorTxt .vtA:empty{display:none}.visorTxt .vtA svg,.visorTxt .vtA img{width:16px;height:16px;border-radius:3px}
 .visorZona img{max-width:96vw;max-height:calc(100vh - 70px);object-fit:contain;transform-origin:center;user-select:none;-webkit-user-drag:none;transition:transform .06s linear;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .anImg,.horImg{cursor:zoom-in}
@@ -1308,7 +1309,7 @@ body.tactil .encVacio::before{content:"📷 Toca para elegir una imagen";font-we
     <p class="nota">Solo se cambia lo que elijas. Se aplica al guardar.</p>
   </div>
   <div class="pi"><span style="flex:1"></span><button class="btn" id="mvNo">Cancelar</button><button class="btn prim" id="mvSi">Aplicar a los seleccionados</button></div></div></div>
-<div id="visor" class="visor"><div class="visorBar"><span><i class="lgD" style="font-style:normal">🔍 Rueda o doble clic para zoom · arrastra para mover</i><i class="lgM" style="font-style:normal">🔍 Pellizca o toca dos veces para zoom</i></span><a id="visorAbrir" target="_blank" rel="noopener" class="btn sm">Abrir original ↗</a><button class="btn sm" id="visorX">✕</button></div><div class="visorZona" id="visorZona"><img id="visorImg" alt=""></div><div class="visorTxt" id="visorTxt"><p></p><div class="vtA"></div></div></div>
+<div id="visor" class="visor"><div class="visorBar"><span><i class="lgD" style="font-style:normal">🔍 Rueda o doble clic para zoom · arrastra para mover</i><i class="lgM" style="font-style:normal">🔍 Pellizca o toca dos veces para zoom</i></span><a id="visorAbrir" target="_blank" rel="noopener" class="btn sm">Abrir original ↗</a><button class="btn sm" id="visorX">✕</button></div><div class="visorZona" id="visorZona"><img id="visorImg" alt=""></div><div class="visorTxt" id="visorTxt"><p></p><div class="vtA"></div><a class="vtIr" id="vtIr" target="_blank" rel="noopener"></a></div></div>
 <div class="capa" id="cHorario" style="z-index:72"><div class="modal hor"><div class="cab"><b>📅 Horario oficial del servidor</b><button class="btn sm" id="xHorario">✕</button></div>
   <p class="eAyuda">Apertura y cierre del servidor de EvilMon <b>todos los días</b>. Busca la hora de tu país.</p>
   <a href="horario_v1.jpg" class="horImg" onclick="event.preventDefault();verImagen(this.href)"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
@@ -3226,7 +3227,8 @@ $("#fPubEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviada! La revisamos pronto 💜"; f.reset(); pubEnvLimpiar(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; tsReset(f); };
 function verPub(o){ verImagen(o.img); const v=$("#visorTxt"), A=v.querySelector(".vtA"); v.querySelector("p").textContent=o.titulo||""; A.innerHTML=o.autor?(ICO_RED[o.red]||"")+"<span></span>":""; if(o.autor) A.querySelector("span").textContent=o.autor;
-  $("#visor").classList.toggle("conTxt",!!(o.titulo||o.autor)); v.scrollTop=0; const a=$("#visorAbrir"); if(o.url){ a.href=o.url; a.textContent="Ver publicación original ↗"; } else a.textContent="Abrir original ↗"; }
+  const ir=$("#vtIr"); if(o.url){ const nm={Twitter:"X",Instagram:"Instagram",TikTok:"TikTok",Kick:"Kick",YouTube:"YouTube"}[o.red]||"la página original"; ir.href=o.url; ir.innerHTML=(ICO_RED[o.red]||"")+"<span></span> ↗"; ir.querySelector("span").textContent="Ver publicación en "+nm; } else ir.removeAttribute("href");
+  $("#visor").classList.toggle("conTxt",!!(o.titulo||o.autor||o.url)); v.scrollTop=0; const a=$("#visorAbrir"); if(o.url){ a.href=o.url; a.textContent="Ver publicación original ↗"; } else a.textContent="Abrir original ↗"; }
 function verImagen(src){ VZ.e=1; VZ.x=VZ.y=0; const i=$("#visorImg"); i.src=src; vzAplicar(); $("#visorAbrir").href=src; $("#visorAbrir").textContent="Abrir original ↗"; $("#visor").classList.remove("conTxt"); $("#visor").classList.add("on"); }
 function cerrarVisor(){ $("#visor").classList.remove("on"); }
 $("#visorX").onclick=cerrarVisor;
