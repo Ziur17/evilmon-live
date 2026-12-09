@@ -1105,6 +1105,25 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
   .sobre .sbRed{padding:4px 12px min(16px,2dvh);gap:6px}.sobre .sbRed a{padding:min(8px,1.2dvh) 12px;font-size:min(14px,2.25dvh)}
   .sobre .sbRed a img,.sobre .sbRed a svg{width:18px;height:18px}
 }
+
+/* Filtros de Pokémon por región y tipo (Pokédex y admin de equipos) */
+.pkFil{display:flex;flex-direction:column;gap:8px;margin:4px 0 14px}.pkFil:empty{display:none}
+.pkFil .fFila{display:flex;align-items:center;gap:8px}.pkFil .fFila>b{flex:0 0 auto;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);min-width:62px}
+.pkFil .fCh{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.pkFil .fR{border:2px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:800;font-size:13px;padding:6px 13px;border-radius:999px;cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.pkFil .fR:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.4)}
+.pkFil .fR.on{background:linear-gradient(90deg,var(--rojo),var(--naranja,#ff8a1f));border-color:transparent;box-shadow:0 4px 14px rgba(255,80,40,.35)}
+.pkFil .fR small{opacity:.7;font-weight:700;margin-left:4px;font-size:11px}
+.pkFil .tp.fT{font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer;border:2px solid transparent;font-family:inherit;transition:transform .12s,opacity .12s,box-shadow .12s}
+.pkFil .tp.fT:hover{transform:translateY(-1px)}
+.pkFil.conT .tp.fT{opacity:.35}.pkFil.conT .tp.fT.on{opacity:1;border-color:#fff;box-shadow:0 0 14px rgba(255,255,255,.3);transform:scale(1.06)}
+.pkFil .fX{border:0;background:none;color:var(--oro);font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;padding:4px 6px}
+#cPk .pkFil{margin:0}#cPk .pkFil .fR{font-size:12px;padding:5px 10px}#cPk .pkFil .tp.fT{font-size:11px;padding:4px 9px}
+@media (max-width:760px){
+  .pkFil .fFila{align-items:flex-start;flex-direction:column;gap:5px}
+  .pkFil .fCh{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}.pkFil .fCh::-webkit-scrollbar{display:none}
+  .pkFil .fR,.pkFil .tp.fT{flex:0 0 auto;min-height:0!important;height:auto!important;line-height:1.2;min-width:0!important}.pkFil .tp.fT{padding:6px 11px!important;font-size:11.5px!important}.pkFil .fR{padding:6px 12px!important}
+}
 </style>
 </head>
 <body class="inicio">
@@ -1226,8 +1245,8 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
       </div>
       <div class="sv" id="sv_dex">
         <h2>Pokédex</h2>
-        <div class="barra"><input id="dexQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><select id="dexT"><option value="">Todos los tipos</option></select><select id="dexB"><option value="">📍 Cualquier bioma</option></select></div>
-        <div class="dexG" id="dexG"></div><div style="text-align:center;margin-top:12px"><button class="btn" id="dexMas" style="display:none">Ver más</button></div>
+        <div class="barra"><input id="dexQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><select id="dexB"><option value="">📍 Cualquier bioma</option></select></div>
+        <div class="pkFil" id="dexF"></div><div class="dexG" id="dexG"></div><div style="text-align:center;margin-top:12px"><button class="btn" id="dexMas" style="display:none">Ver más</button></div>
         <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
       </div>
       <div class="sv" id="sv_obj">
@@ -1355,7 +1374,7 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
     <div class="pi2"><span id="msgPubEnv"></span><button class="btn prim" type="submit" id="okPubEnv">Enviar</button></div>
   </form></div></div>
 <div class="capa" id="cPk" style="z-index:76"><div class="modal ancho" style="max-width:760px"><div class="cab"><b id="pkTit">Elegir Pokémon</b><button class="btn sm" id="xPk">✕</button></div>
-  <div class="pkBus"><input id="pkQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><div class="pkRes" id="pkRes"></div></div></div></div>
+  <div class="pkBus"><input id="pkQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><div class="pkFil" id="pkF"></div><div class="pkRes" id="pkRes"></div></div></div></div>
 <div class="capa" id="cMasivo" style="z-index:75"><div class="modal"><div class="cab"><b id="mvTit">Editar varios</b></div>
   <div class="buzon">
     <label id="mvStreamerFila">Streamer<select id="mvStreamer"></select></label>
@@ -2622,6 +2641,19 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
 let EQ=null, PKX=null, PKID={};
 async function pkCargar(){ if(PKX) return PKX; try{ PKX=await fetch("pokedex.json").then(r=>r.json()); PKX.forEach(o=>{ PKID[o.id]=o; o.q=sinTildes(o.n); }); }catch(e){ PKX=[]; } return PKX; }
 const pkImg=(id,shiny)=>`pkm/${shiny?"s":"n"}/${id}.webp`;
+// Región de un Pokémon: por su forma regional (nombre) o por su número de Pokédex
+const REGIONES=[["kanto","Kanto",1,151],["johto","Johto",152,251],["hoenn","Hoenn",252,386],["sinnoh","Sinnoh",387,493],["teselia","Teselia",494,649],["kalos","Kalos",650,721],["alola","Alola",722,809],["galar","Galar",810,898],["hisui","Hisui",899,905],["paldea","Paldea",906,1025]];
+function regionDe(o){ const n=String((o&&o.n)||""); const f=n.match(/\b(Alola|Galar|Hisui|Paldea)\b/i); if(f) return f[1].toLowerCase(); const d=+(o&&o.d)||0; const r=REGIONES.find(x=>d>=x[2]&&d<=x[3]); return r? r[0] : ""; }
+function pkPasaFiltro(o,F){ if(!F) return true; if(F.reg&&regionDe(o)!==F.reg) return false; if(F.tps&&F.tps.length&&!F.tps.every(t=>(o.t||[]).includes(t))) return false; return true; }
+// Pinta los chips de región y tipo en "box"; F = {reg:"", tps:[]} se modifica y se llama cambio()
+function filtroPk(box,F,cambio){ if(!box) return; box.innerHTML="";
+  const fr=document.createElement("div"); fr.className="fFila"; fr.innerHTML='<b>Región</b><div class="fCh"></div>'; const cr=fr.querySelector(".fCh");
+  [["","Todas"],...REGIONES.map(x=>[x[0],x[1]])].forEach(([k,t])=>{ const b=document.createElement("button"); b.type="button"; b.className="fR"+(F.reg===k?" on":""); b.textContent=t; b.onclick=()=>{ F.reg=k; filtroPk(box,F,cambio); cambio(); }; cr.appendChild(b); });
+  const ft=document.createElement("div"); ft.className="fFila"; ft.innerHTML='<b>Tipo</b><div class="fCh"></div>'; const ct=ft.querySelector(".fCh");
+  TIPOS.forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.className="tp fT "+t+((F.tps||[]).includes(t)?" on":""); b.textContent=({electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}[t]||t);
+    b.onclick=()=>{ let L=(F.tps||[]).slice(); if(L.includes(t)) L=L.filter(x=>x!==t); else { L.push(t); if(L.length>2) L.shift(); } F.tps=L; filtroPk(box,F,cambio); cambio(); }; ct.appendChild(b); });
+  if((F.tps||[]).length||F.reg){ const x=document.createElement("button"); x.type="button"; x.className="fX"; x.textContent="✕ Quitar filtros"; x.onclick=()=>{ F.reg=""; F.tps=[]; filtroPk(box,F,cambio); cambio(); }; ct.appendChild(x); }
+  box.classList.toggle("conT",!!(F.tps||[]).length); box.append(fr,ft); }
 const pkTipos=o=>`<div class="tps">${((o&&o.t)||[]).map(t=>`<span class="tp ${t}">${{electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}[t]||t}</span>`).join("")}</div>`;
 const haceT=iso=>{ const t=Date.parse(iso); if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"hace un momento":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; };
 async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=encodeURIComponent(c);
@@ -2968,16 +3000,17 @@ async function eqGuardar(conPub){ const b=$("#eqGuardar"); if(b){ b.disabled=tru
   catch(e){ if(b){ b.disabled=false; b.textContent="💾 Guardar cambios"; } await confirmar("No se pudo guardar: "+e.message,"Ok"); } }
 // ---- buscador de Pokémon ----
 // opciones: [{id,c}] para elegir solo entre esas (p. ej. evoluciones). Teclado: ↓ baja a los resultados, flechas para moverte, Enter elige, ↑ desde la primera fila vuelve al texto.
-function pkElegir(titulo,opciones){ return new Promise(async ok=>{ await pkCargar(); const c=$("#cPk"), q=$("#pkQ"), R=$("#pkRes"); $("#pkTit").textContent=titulo||"Elegir Pokémon"; q.value=""; let res=[], sel=0;
+function pkElegir(titulo,opciones){ return new Promise(async ok=>{ await pkCargar(); const c=$("#cPk"), q=$("#pkQ"), R=$("#pkRes"); $("#pkTit").textContent=titulo||"Elegir Pokémon"; q.value=""; let res=[], sel=0; const PF={reg:"",tps:[]};
     const fin=v=>{ c.classList.remove("on"); c.onclick=null; q.onkeydown=null; R.onkeydown=null; ok(v); };
     const pintar=()=>{ const t=sinTildes(q.value.trim()), n=+t.replace(/^#/,"");
       const base= opciones? opciones.map(x=>({...(PKID[x.id]||{id:x.id,n:"#"+x.id,d:0}),q:sinTildes(String((PKID[x.id]||{}).n||"")),c:x.c})) : PKX;
-      res= !t? base.slice(0,60) : base.filter(o=>o.q.includes(t)||(n&&o.d===n)).sort((a,b)=>(!a.q.startsWith(t))-(!b.q.startsWith(t))||a.d-b.d||a.id-b.id).slice(0,60);
+      const fil=!opciones&&(PF.reg||PF.tps.length), lim=fil?400:60, b2=fil? base.filter(o=>pkPasaFiltro(o,PF)) : base;
+      res= !t? b2.slice(0,lim) : b2.filter(o=>o.q.includes(t)||(n&&o.d===n)).sort((a,b)=>(!a.q.startsWith(t))-(!b.q.startsWith(t))||a.d-b.d||a.id-b.id).slice(0,lim);
       sel=0; R.innerHTML= res.length? "" : '<div class="vacioM">No hay ningún Pokémon con ese nombre</div>';
       res.forEach((o,i)=>{ const b=document.createElement("button"); if(i===0&&(t||opciones)) b.className="sel"; b.innerHTML=`<img loading="lazy" alt="" src="${pkImg(o.id)}"><b></b><small></small>`; b.querySelector("b").textContent=o.n; b.querySelector("small").textContent=o.c||("#"+o.d); if(o.c) b.title=o.c; b.onclick=()=>fin(o.id); R.appendChild(b); }); };
     const cols=()=>Math.max(1,getComputedStyle(R).gridTemplateColumns.split(" ").length);
     const ir=i=>{ const bs=R.querySelectorAll("button"); if(!bs.length) return; sel=Math.max(0,Math.min(bs.length-1,i)); bs.forEach((b,j)=>b.classList.toggle("sel",j===sel)); bs[sel].focus({preventScroll:true}); bs[sel].scrollIntoView({block:"nearest"}); };
-    q.oninput=pintar;
+    q.oninput=pintar; const fb=$("#pkF"); if(opciones) fb.innerHTML=""; else filtroPk(fb,PF,pintar);
     q.onkeydown=e=>{ if(e.key==="Enter"&&res[sel]){ e.preventDefault(); fin(res[sel].id); } else if(e.key==="ArrowDown"&&res.length){ e.preventDefault(); ir(0); } else if(e.key==="Escape"){ e.preventDefault(); fin(null); } };
     R.onkeydown=e=>{ const k=e.key, cl=cols();
       if(k==="ArrowRight"){ e.preventDefault(); ir(sel+1); } else if(k==="ArrowLeft"){ e.preventDefault(); ir(sel-1); }
@@ -3152,14 +3185,15 @@ async function verObj(o){ OBJ_ACT=o; ev("objeto:"+o.k); const cat=(OBJ.cats.find
   if(L.length){ const D=$("#objDrop"); D.innerHTML=`<h4>🐾 Lo sueltan al derrotarlos (${L.length})</h4><div class="objDr">${L.slice(0,60).map(x=>`<button data-id="${x.d}"><img loading="lazy" alt="" src="${pkImg(x.d)}"><b>${esc((PKID[x.d]||{}).n||x.n)}</b><small>${x.p!=null?x.p+"%":"siempre"}</small></button>`).join("")}</div>`;
     D.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ $("#cObj").classList.remove("on"); ficha(+b.dataset.id); }); } }
 $("#xObj").onclick=()=>$("#cObj").classList.remove("on"); $("#cObj").onclick=e=>{ if(e.target.id==="cObj") $("#cObj").classList.remove("on"); };
-async function pintarDex(){ await Promise.all([pkCargar(),cdexCargar()]); const sel=$("#dexT"); dexBiomas(); if(sel.options.length<2) TIPOS.forEach(t=>{ const op=document.createElement("option"); op.value=t; op.textContent=tipoN(t)[0].toUpperCase()+tipoN(t).slice(1); sel.appendChild(op); });
-  const q=sinTildes($("#dexQ").value.trim()), tp=sel.value, n=+q.replace(/^#/,"");
+const DEX_F={reg:"",tps:[]};
+async function pintarDex(){ await Promise.all([pkCargar(),cdexCargar()]); dexBiomas(); const fb=$("#dexF"); if(fb&&!fb.children.length) filtroPk(fb,DEX_F,()=>{ DEX_N=120; pintarDex(); });
+  const q=sinTildes($("#dexQ").value.trim()), n=+q.replace(/^#/,"");
   const bio=$("#dexB").value, RZ=bio? (BIOMAS[bio]||{}) : null;
-  let L=PKX.filter(o=>(!q||o.q.includes(q)||(n&&o.d===n))&&(!tp||(o.t||[]).includes(tp))&&(!RZ||RZ[o.d+"|"+aspDe(o.n)]!==undefined));
+  let L=PKX.filter(o=>(!q||o.q.includes(q)||(n&&o.d===n))&&pkPasaFiltro(o,DEX_F)&&(!RZ||RZ[o.d+"|"+aspDe(o.n)]!==undefined));
   if(RZ) L=L.sort((a,b)=>RZ[a.d+"|"+aspDe(a.n)]-RZ[b.d+"|"+aspDe(b.n)]||a.d-b.d);
   const G=$("#dexG"); G.innerHTML=""; L.slice(0,DEX_N).forEach(o=>{ const b=document.createElement("button"); if(rrDe(o)) b.className=rr(o).trim(); const rzI=RZ? RZ[o.d+"|"+aspDe(o.n)] : -1; b.innerHTML=`<img loading="lazy" alt="" src="${pkImg(o.id)}"><b></b><small>#${o.d}</small>${pkTipos(o)}${rzI>=0?`<span class="rzB rz ${RZN[rzI].split(" ")[0]}">${RZN[rzI]}</span>`:""}`; b.querySelector("b").textContent=o.n; b.onclick=()=>ficha(o.id); G.appendChild(b); });
   if(!L.length) G.innerHTML='<div class="vacio">Ningún Pokémon con esa búsqueda</div>'; $("#dexMas").style.display=L.length>DEX_N?"":"none"; }
-$("#dexQ").oninput=()=>{ DEX_N=120; pintarDex(); }; $("#dexB").onchange=()=>{ DEX_N=120; pintarDex(); ev("bioma:"+$("#dexB").value); }; $("#dexT").onchange=()=>{ DEX_N=120; pintarDex(); }; $("#dexMas").onclick=()=>{ DEX_N+=120; pintarDex(); };
+$("#dexQ").oninput=()=>{ DEX_N=120; pintarDex(); }; $("#dexB").onchange=()=>{ DEX_N=120; pintarDex(); ev("bioma:"+$("#dexB").value); }; $("#dexMas").onclick=()=>{ DEX_N+=120; pintarDex(); };
 let TIP_SEL=["fuego"];
 function pintarTipos(){ const S=$("#tipSel"); S.innerHTML=TIPOS.map(t=>`<span class="tp ${t}${TIP_SEL.includes(t)?" on":""}" data-t="${t}">${tipoN(t)}</span>`).join("");
   S.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>{ const t=x.dataset.t; if(TIP_SEL.includes(t)) TIP_SEL=TIP_SEL.filter(y=>y!==t); else { TIP_SEL.push(t); if(TIP_SEL.length>2) TIP_SEL.shift(); } pintarTipos(); });
