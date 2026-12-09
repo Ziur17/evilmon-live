@@ -1049,7 +1049,7 @@ body.tactil .encVacio::before{content:"📷 Toca para elegir una imagen";font-we
 @media (max-width:900px),(hover:none) and (pointer:coarse){.kcSoloPc{display:none!important}}
 
 /* Ventanas abiertas: la rueda/dedo no mueve la página de atrás */
-.capa,.capa *,.visor,.visor *{overscroll-behavior:contain}
+.capa,.capa .modal,.visor,.visorTxt{overscroll-behavior:contain}
 html:has(.capa.on),html:has(.visor.on){overflow:hidden}
 </style>
 </head>
