@@ -1,5 +1,6 @@
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { conCache } from "../../lib/cache.js";
+import { cargarRoleadores } from "../../lib/roleadores.js";
 import { detectarVivos } from "../../lib/fans.js";
 import { anunciarMomentos } from "../../lib/autoanuncio.js";
 // Cloudflare Pages Function: /api/vivo
@@ -18,7 +19,10 @@ async function json(url, opts) {
 const lotes = (xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
 async function leerKick(env, origen) {
-  const slugs = (await conCache("participantes", 60, () => cargarParticipantes(env, origen))).map(p => p.slug);
+  const parts = (await conCache("participantes", 60, () => cargarParticipantes(env, origen))).map(p => p.slug);
+  // Roleadores: se consultan igual, pero van aparte (datos.rol) para no contar como participantes
+  const roles = (await conCache("roleadores", 60, () => cargarRoleadores(env))).map(r => String(r.slug || "").toLowerCase()).filter(s => s && !parts.includes(s));
+  const slugs = [...parts, ...roles];
   const tok = (await json("https://id.kick.com/oauth/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -57,7 +61,8 @@ async function leerKick(env, origen) {
   }));
   let youtube = null;
   try { youtube = (await json(RESPALDO)).youtube || null; } catch (e) {}
-  return { actualizado: new Date().toISOString().replace(/\.\d+Z$/, "Z"), canales, noExisten: slugs.filter(s => !canales[s]), youtube, fuente: "cloudflare" };
+  const rol = {}; for (const s of roles) if (canales[s]) { rol[s] = canales[s]; delete canales[s]; }
+  return { actualizado: new Date().toISOString().replace(/\.\d+Z$/, "Z"), canales, rol, noExisten: parts.filter(s => !canales[s]), youtube, fuente: "cloudflare" };
 }
 
 export async function onRequestGet({ request, env, waitUntil }) {

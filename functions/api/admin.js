@@ -2,6 +2,7 @@ import { cargarMomentos } from "../../lib/momentos.js";
 import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { cargarPublicaciones } from "../../lib/publicaciones.js";
+import { cargarRoleadores } from "../../lib/roleadores.js";
 import { buzonLeer, buzonBorrar, buzonUno, buzonGuardar } from "../../lib/buzon.js";
 import { respGuardar, respDeIds, respBorrar } from "../../lib/respuestas.js";
 import { vapid, enviarUno } from "../../lib/push.js";
@@ -60,7 +61,7 @@ export async function onRequest({ request, env, waitUntil }) {
   if (aut === "bloqueado") return resp({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
   if (aut !== true) return resp({ ok: false, error: "Contraseña incorrecta" }, 401);
   if (request.method === "GET") {
-    const [pend, sug, eqp, pubp, horario, momentos, participantes, anuncios, publicaciones] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), listar(env, "pubp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url), cargarPublicaciones(env)]);
+    const [pend, sug, eqp, pubp, rolp, roleadores, horario, momentos, participantes, anuncios, publicaciones] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), listar(env, "pubp:"), listar(env, "rolp:"), cargarRoleadores(env), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url), cargarPublicaciones(env)]);
     // Equipos enviados: la lista de Pokémon está en el valor, no en la metadata
     await Promise.all(eqp.map(async it => { if (!it.pk) { try { const v = await env.BUZON.get(it.id, "json"); if (v && v.pk) it.pk = v.pk; } catch (e) {} } }));
     let stats = { activo: false }; try { stats = await leerEstadisticas(env); } catch (e) { stats = { activo: false, error: String(e).slice(0, 120) }; }
@@ -69,10 +70,17 @@ export async function onRequest({ request, env, waitUntil }) {
     const ya = new Set(eqlog.map(x => x.id)), faltan = eqp.filter(it => !ya.has(it.id));
     if (faltan.length) { for (const it of faltan.slice(0, 50)) await eqlogRegistrar(env, it.id, it); eqlog = await eqlogLeer(env); }
     const resps = await respDeIds(env, sug.map(x => x.id)); for (const x of sug) if (resps[x.id]) x.resp = resps[x.id];
-    return resp({ ok: true, pend, sug, eqp, pubp, horario, momentos, participantes, anuncios, publicaciones, stats, eqlog });
+    return resp({ ok: true, pend, sug, eqp, pubp, rolp, roleadores, horario, momentos, participantes, anuncios, publicaciones, stats, eqlog });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
   const { accion, id, datos = {}, uso } = await request.json().catch(() => ({}));
+  if (accion === "guardarRoleadores") {
+    const vistos = new Set();
+    const lista = (Array.isArray(datos.roleadores) ? datos.roleadores : []).map(r => ({ slug: String(r.slug || "").toLowerCase().replace(/^.*kick\.com\//, "").replace(/[^a-z0-9_-]/g, "").slice(0, 40), personaje: String(r.personaje || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60) }))
+      .filter(r => r.slug && !vistos.has(r.slug) && vistos.add(r.slug)).slice(0, 200);
+    await env.BUZON.put("roleadores", JSON.stringify(lista)); await borrarCache("roleadores"); await borrarCache("vivo");
+    return resp({ ok: true, roleadores: lista });
+  }
   if (accion === "guardarParticipantes") {
     const CP = ["slug", "nombre", "x", "youtube", "tiktok", "instagram", "carta", "num"];
     const vistos = new Set();
@@ -281,7 +289,7 @@ export async function onRequest({ request, env, waitUntil }) {
     await env.BUZON.put("momentos", JSON.stringify(m)); await borrarCache("momentos");
     return resp({ ok: true });
   }
-  if (!id || !/^(env|pub|pubp|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
+  if (!id || !/^(env|pub|pubp|rolp|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
   const actual = (await buzonUno(env, id)) || (await env.BUZON.getWithMetadata(id, "json")).value;
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
   const edit = {};

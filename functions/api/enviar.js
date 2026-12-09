@@ -5,7 +5,7 @@ import { buzonGuardar } from "../../lib/buzon.js";
 import { respRegistrar } from "../../lib/respuestas.js";
 import { endpointValido } from "../../lib/push.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
-const MAX = { url: 300, titulo: 200, autorPub: 60, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
+const MAX = { url: 300, titulo: 200, autorPub: 60, personaje: 60, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const resp = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     } catch (e) { ok = false; }
     if (!ok) return resp({ ok: false, error: "Confirma que no eres un robot e inténtalo otra vez" }, 400);
   }
-  const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : d.tipo === "publicacion" ? "publicacion" : "momento";
+  const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : d.tipo === "publicacion" ? "publicacion" : d.tipo === "roleador" ? "roleador" : "momento";
   const c = {};
   for (const k of Object.keys(MAX)) c[k] = limpiar(d[k], MAX[k]);
   c.propio = !!d.propio;
@@ -56,6 +56,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
       await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } });
       c.img = "/api/carta/" + k;
     }
+  } else if (tipo === "roleador") {
+    // Canal de un roleador que encontró un fan: debe ser un enlace (o nombre) de canal de Kick
+    const m = String(c.url || "").trim().match(/^(?:https?:\/\/)?(?:www\.)?kick\.com\/([\w-]{2,40})\/?$/i) || String(c.url || "").trim().match(/^@?([\w-]{2,40})$/);
+    if (!m) return resp({ ok: false, error: "Pega el enlace del canal de Kick (kick.com/nombre)" }, 400);
+    c.canal = m[1].toLowerCase(); c.url = "https://kick.com/" + c.canal; c.propio = false;
   } else if (tipo === "publicacion") {
     // Publicación (fan art, meme…): una imagen subida o las fotos del tuit (solo de pbs.twimg.com). Quedan en KV como carta:pub-… para no copiarlas al publicar.
     if (c.url && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "El enlace no es válido" }, 400);
@@ -81,6 +86,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
   }
   if (tipo !== "publicacion") delete c.autorPub;
+  if (tipo !== "roleador") delete c.personaje;
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
   if (tipo !== "momento" || !c.autorClip) delete c.autorClip;
 
@@ -104,7 +110,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const clave = new Request("https://buzon.local/limite/" + encodeURIComponent(ip));
   if (await caches.default.match(clave)) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
 
-  const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : tipo === "publicacion" ? "pubp:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
+  const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : tipo === "publicacion" ? "pubp:" : tipo === "roleador" ? "rolp:" : "sug:") + new Date().toISOString() + "-" + Math.random().toString(36).slice(2, 7);
   const item = { tipo, ...c, fecha: new Date().toISOString(), hecha: false };
   // La metadata de KV admite ~1 KB: si no cabe, se acorta el comentario.
   while (new TextEncoder().encode(JSON.stringify({ ...item, pk: undefined })).length > 1000 && item.comentario) item.comentario = item.comentario.slice(0, Math.max(0, item.comentario.length - 60));
@@ -132,6 +138,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const quien = c.usuario || c.nombre || "Alguien", para = (c.streamers || [c.streamer]).filter(Boolean).join(", ");
     const msg = tipo === "equipo" ? { titulo: "🛡️ Actualización de equipo", cuerpo: "Para " + (c.streamer ? c.streamer[0].toUpperCase() + c.streamer.slice(1) : "un participante"), url: "/#admin", tag: "equipo" }
+      : tipo === "roleador" ? { titulo: "🎭 Nuevo roleador", cuerpo: "kick.com/" + c.canal + (c.personaje ? " · " + c.personaje : ""), url: "/#admin", tag: "roleador" }
       : tipo === "publicacion" ? { titulo: "🖼 Nueva publicación", cuerpo: (c.autorPub ? "De " + c.autorPub : "Enviada por un fan") + (c.titulo ? " · " + c.titulo.slice(0, 80) : ""), url: "/#admin", tag: "publicacion" }
       : tipo === "sugerencia" ? { titulo: "💡 Nueva sugerencia" + (c.cat === "error" ? " (error)" : ""), cuerpo: `${quien}: ${(c.comentario || "").slice(0, 140)}`, url: "/#admin", tag: "sugerencia" }
       : { titulo: "🎬 Clip nuevo" + (para ? " de " + para : ""), cuerpo: `De ${quien}${c.titulo ? " · " + c.titulo : ""}`, url: "/#admin", tag: "clip" };
