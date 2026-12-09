@@ -1206,6 +1206,8 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .part.aband .nom{color:#8d86a0}
 .part.aband .abTag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(20,20,24,.85);color:#e6e6e6;border:2px solid #bbb;border-radius:8px;padding:5px 12px;font-weight:900;letter-spacing:.12em;font-size:14px;white-space:nowrap}
 .parFila.fuera{opacity:.6;filter:grayscale(.8)}.abB.on{background:#555!important;border-color:#aaa!important;color:#fff!important}
+
+.eqCard.eqFuera{filter:grayscale(1) brightness(.8);cursor:default!important}.eqCard.eqFuera:hover{transform:none!important;box-shadow:none!important}
 </style>
 </head>
 <body class="inicio">
@@ -2788,25 +2790,26 @@ function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagAc
   let L=porNum();
   if(q) L=L.filter(p=>sinTildes(nombre(p.slug)).includes(q)||p.slug.includes(q)||((E[p.slug]||{}).pk||[]).some(x=>sinTildes((PKID[x.id]||{}).n).includes(q)||sinTildes(x.apodo).includes(q)));
   $("#nEqP").textContent=Object.keys(E).length||"";
-  { const U=$("#eqUlt"), ult=Object.entries(E).filter(([s,e])=>e.act&&(e.pk||[]).length).sort((a,b)=>String(b[1].act).localeCompare(String(a[1].act))).slice(0,8); U.innerHTML="";
+  { const U=$("#eqUlt"), ult=Object.entries(E).filter(([s,e])=>e.act&&(e.pk||[]).length&&!esFuera(s)).sort((a,b)=>String(b[1].act).localeCompare(String(a[1].act))).slice(0,8); U.innerHTML="";
     if(ult.length&&!q){ U.innerHTML='<b class="eqUltT">🕒 Últimos equipos actualizados</b><div class="eqUltL"></div>'; const Lb=U.querySelector(".eqUltL");
       ult.forEach(([s,e])=>{ const b=document.createElement("button"); b.type="button"; b.className="eqUltB"; const av=document.createElement("span"); av.className="cmpAv"; av.appendChild(avatar(s)); b.appendChild(av); b.insertAdjacentHTML("beforeend","<span><b></b><small></small></span>"); b.querySelector("b").textContent=nombre(s); b.querySelector("small").textContent=haceT(e.act); b.onclick=()=>eqVer(s); Lb.appendChild(b); }); } }
-  for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq");
+  for(const p of L){ const e=E[p.slug]||{pk:[]}, d=document.createElement("div"); d.className="eqCard"+(e.pk.length?"":" sinEq"); const fue=p.fuera&&!ADM.datos; if(fue) d.classList.add("eqFuera");
     d.innerHTML=`<div class="eqCab">${p.num?`<span class="eqNum">#${p.num}</span>`:""}<div class="av"></div><div class="nm"><b></b><small></small></div>${ADM.datos?'<button class="btn sm" data-ed>✏ Editar</button>':(e.pk.length?'<button class="btn sm bEnvEq" data-img title="Descargar la imagen de su equipo">📸</button>':'<button class="btn sm bEnvEq" data-env title="Enviar su equipo">📤</button>')}</div><div class="eqSlots"></div>`;
     d.querySelector(".av").appendChild(avatar(p.slug)); d.querySelector(".nm b").textContent=nombre(p.slug); d.querySelector(".nm small").innerHTML=e.pk.length? actHTML(e.act) : "Sin equipo todavía";
     const sl=d.querySelector(".eqSlots"); for(let i=0;i<6;i++){ const x=e.pk[i]; if(x){ const ps=pkSlot(x); sl.appendChild(ps); } else { const v=document.createElement("div"); v.className="pkS vac"; v.textContent="·"; sl.appendChild(v); } }
     if((e.pc||[]).length){ const pcn=document.createElement("div"); pcn.className="eqPcN"; pcn.textContent="💻 +"+e.pc.length+" en la PC"; d.appendChild(pcn); }
     const be=d.querySelector("[data-env]"); if(be) be.onclick=e2=>{ e2.stopPropagation(); eqEnviar(p.slug); };
     const bi=d.querySelector("[data-img]"); if(bi) bi.onclick=e2=>{ e2.stopPropagation(); eqImagen(p.slug); };
-    d.onclick=e2=>{ if(!e2.target.closest("button,a")) eqVer(p.slug); };
+    if(fue) d.querySelectorAll(".bEnvEq").forEach(x=>x.remove()); else d.onclick=e2=>{ if(!e2.target.closest("button,a")) eqVer(p.slug); };
     const b=d.querySelector("[data-ed]"); if(b) b.onclick=async()=>{ ADM.eqSel=p.slug; ADM.vista="eq"; await ir("admin"); admPintar(); };
     g.appendChild(d); }
   if(!L.length) g.innerHTML='<div class="vacio">Nada con esa búsqueda</div>'; }
 $("#eqBusca").oninput=pintarEquipos;
+const esFuera=s=>!!((typeof P!=="undefined"&&P&&P.participantes||[]).find(x=>x.slug===s)||{}).fuera;
 const porNum=()=>[...P.participantes].sort((a,b)=>(+a.num||9999)-(+b.num||9999)||nombre(a.slug).localeCompare(nombre(b.slug)));
 // ---- ver un equipo en grande ----
 let EQVER=null;
-function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[]}, p=P.participantes.find(x=>x.slug===slug)||{slug};
+function eqVer(slug){ if(esFuera(slug)&&!ADM.datos) return; EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[]}, p=P.participantes.find(x=>x.slug===slug)||{slug};
   $("#evNum").textContent=p.num?"#"+p.num:""; const av=$("#evAv"); av.innerHTML=""; av.appendChild(avatar(slug)); $("#evNom").textContent=nombre(slug);
   $("#evAct").innerHTML=e.pk.length? actHTML(e.act) : "Sin equipo todavía";
   const G=$("#evG"); G.innerHTML="";
