@@ -1139,6 +1139,18 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
   #cTodos .buscaBar.abierto>select{display:block}
   #cTodos .buscaBar.abierto>#limpiarF{display:block;grid-column:1/-1}
 }
+
+/* Filtros: regiones en 1 línea y tipos en 2 (PC); ventana de elegir Pokémon más grande */
+.modal.pkModal{width:min(1120px,96vw);max-width:none}
+#cPk .pkRes{max-height:min(62vh,640px);grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+@media (min-width:761px){
+  .pkFil .fFila>b{min-width:70px}
+  .pkFil .fFila:first-child .fCh{flex-wrap:nowrap}
+  .pkFil .fFila:last-child .fCh{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));flex:1}
+  .pkFil .tp.fT{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cPk .pkFil .fR{font-size:12.5px;padding:6px 12px}#cPk .pkFil .tp.fT{font-size:12px;padding:6px 8px}
+  .pkFil .fX{white-space:nowrap}
+}
 </style>
 </head>
 <body class="inicio">
@@ -1388,7 +1400,7 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
 <div class="ts"></div>
     <div class="pi2"><span id="msgPubEnv"></span><button class="btn prim" type="submit" id="okPubEnv">Enviar</button></div>
   </form></div></div>
-<div class="capa" id="cPk" style="z-index:76"><div class="modal ancho" style="max-width:760px"><div class="cab"><b id="pkTit">Elegir Pokémon</b><button class="btn sm" id="xPk">✕</button></div>
+<div class="capa" id="cPk" style="z-index:76"><div class="modal ancho pkModal"><div class="cab"><b id="pkTit">Elegir Pokémon</b><button class="btn sm" id="xPk">✕</button></div>
   <div class="pkBus"><input id="pkQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><div class="pkFil" id="pkF"></div><div class="pkRes" id="pkRes"></div></div></div></div>
 <div class="capa" id="cMasivo" style="z-index:75"><div class="modal"><div class="cab"><b id="mvTit">Editar varios</b></div>
   <div class="buzon">
@@ -2667,7 +2679,7 @@ function filtroPk(box,F,cambio){ if(!box) return; box.innerHTML="";
   const ft=document.createElement("div"); ft.className="fFila"; ft.innerHTML='<b>Tipo</b><div class="fCh"></div>'; const ct=ft.querySelector(".fCh");
   TIPOS.forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.className="tp fT "+t+((F.tps||[]).includes(t)?" on":""); b.textContent=({electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}[t]||t);
     b.onclick=()=>{ let L=(F.tps||[]).slice(); if(L.includes(t)) L=L.filter(x=>x!==t); else { L.push(t); if(L.length>2) L.shift(); } F.tps=L; filtroPk(box,F,cambio); cambio(); }; ct.appendChild(b); });
-  if((F.tps||[]).length||F.reg){ const x=document.createElement("button"); x.type="button"; x.className="fX"; x.textContent="✕ Quitar filtros"; x.onclick=()=>{ F.reg=""; F.tps=[]; filtroPk(box,F,cambio); cambio(); }; ct.appendChild(x); }
+  if((F.tps||[]).length||F.reg){ const x=document.createElement("button"); x.type="button"; x.className="fX"; x.textContent="✕ Quitar filtros"; x.onclick=()=>{ F.reg=""; F.tps=[]; filtroPk(box,F,cambio); cambio(); }; cr.appendChild(x); }
   box.classList.toggle("conT",!!(F.tps||[]).length); box.append(fr,ft); }
 const pkTipos=o=>`<div class="tps">${((o&&o.t)||[]).map(t=>`<span class="tp ${t}">${{electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}[t]||t}</span>`).join("")}</div>`;
 const haceT=iso=>{ const t=Date.parse(iso); if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"hace un momento":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; };
