@@ -1,0 +1,1 @@
+{"jwk":{"kty":"EC","key_ops":["sign"],"ext":true,"crv":"P-256","x":"_6rYFiiwpn31TP9lbyP764-p1M6KFN_b4hi0HpzfIyQ","y":"kV-rM8-YBLERiIGyLFC3kGIVZdoQGCyC5wNQlqB0ZVE","d":"HtGv6I3ratNY_2Qv5O4zt4NYA2Kg1Z7foGkqGEphtZM"},"pub":"BP-q2BYosKZ99Uz_ZW8j--uPqdTOihTf2-IYtB6c3yMkkV-rM8-YBLERiIGyLFC3kGIVZdoQGCyC5wNQlqB0ZVE"}

@@ -1,0 +1,83 @@
+import { onRequestGet as __api_carta__slug__js_onRequestGet } from "/home/claude/evilmon-live/functions/api/carta/[slug].js"
+import { onRequestGet as __api_anuncios_js_onRequestGet } from "/home/claude/evilmon-live/functions/api/anuncios.js"
+import { onRequestPost as __api_enviar_js_onRequestPost } from "/home/claude/evilmon-live/functions/api/enviar.js"
+import { onRequestPost as __api_evento_js_onRequestPost } from "/home/claude/evilmon-live/functions/api/evento.js"
+import { onRequestGet as __api_horario_js_onRequestGet } from "/home/claude/evilmon-live/functions/api/horario.js"
+import { onRequestGet as __api_momentos_js_onRequestGet } from "/home/claude/evilmon-live/functions/api/momentos.js"
+import { onRequestGet as __api_participantes_js_onRequestGet } from "/home/claude/evilmon-live/functions/api/participantes.js"
+import { onRequestGet as __api_vivo_js_onRequestGet } from "/home/claude/evilmon-live/functions/api/vivo.js"
+import { onRequest as __api_admin_js_onRequest } from "/home/claude/evilmon-live/functions/api/admin.js"
+import { onRequest as __api_equipos_js_onRequest } from "/home/claude/evilmon-live/functions/api/equipos.js"
+
+export const routes = [
+    {
+      routePath: "/api/carta/:slug",
+      mountPath: "/api/carta",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_carta__slug__js_onRequestGet],
+    },
+  {
+      routePath: "/api/anuncios",
+      mountPath: "/api",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_anuncios_js_onRequestGet],
+    },
+  {
+      routePath: "/api/enviar",
+      mountPath: "/api",
+      method: "POST",
+      middlewares: [],
+      modules: [__api_enviar_js_onRequestPost],
+    },
+  {
+      routePath: "/api/evento",
+      mountPath: "/api",
+      method: "POST",
+      middlewares: [],
+      modules: [__api_evento_js_onRequestPost],
+    },
+  {
+      routePath: "/api/horario",
+      mountPath: "/api",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_horario_js_onRequestGet],
+    },
+  {
+      routePath: "/api/momentos",
+      mountPath: "/api",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_momentos_js_onRequestGet],
+    },
+  {
+      routePath: "/api/participantes",
+      mountPath: "/api",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_participantes_js_onRequestGet],
+    },
+  {
+      routePath: "/api/vivo",
+      mountPath: "/api",
+      method: "GET",
+      middlewares: [],
+      modules: [__api_vivo_js_onRequestGet],
+    },
+  {
+      routePath: "/api/admin",
+      mountPath: "/api",
+      method: "",
+      middlewares: [],
+      modules: [__api_admin_js_onRequest],
+    },
+  {
+      routePath: "/api/equipos",
+      mountPath: "/api",
+      method: "",
+      middlewares: [],
+      modules: [__api_equipos_js_onRequest],
+    },
+  ]

@@ -949,6 +949,16 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .tira .cab a:hover{background:rgba(255,200,58,.25)}
   .verTodos{font-size:16px;padding:9px 18px;border-radius:11px}
 }
+
+/* Celular: los dos botones de inicio caben en la pantalla, mismo ancho */
+@media (max-width:560px){
+  .ctaDos{width:100%;max-width:100%;box-sizing:border-box;flex-wrap:nowrap!important;gap:6px!important}
+  .ctaDos .ctaMom{flex:1 1 0;min-width:0;justify-content:center;margin:14px 0 0!important;padding:6px 10px 6px 6px!important;gap:6px!important}
+  .ctaDos .ctaMom .ico{width:28px!important;height:28px!important;min-width:28px;min-height:28px;font-size:15px!important}
+  .ctaDos .ctaMom b{font-size:15px!important;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ctaDos .ctaMom>span:nth-child(2){min-width:0}
+  .ctaDos .vr,.ctaDos .ctaMom .fl{display:none!important}
+}
 </style>
 </head>
 <body class="inicio">
@@ -978,7 +988,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
         <div class="stat" data-ir="participantes"><b id="sPart">–</b><span>Participantes</span></div>
         <div class="stat" data-ir="vivo"><b id="sVis">–</b><span>Espectadores</span></div>
       </div>
-      <div class="ctaDos"><a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b>Ver momentos</b></span><span class="fl">→</span></a><a class="ctaMom ctaPub" data-ir="publicaciones"><span class="ico">🖼</span><span><b>Ver publicaciones</b></span><span class="fl">→</span></a></div>
+      <div class="ctaDos"><a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b><span class="vr">Ver </span>momentos</b></span><span class="fl">→</span></a><a class="ctaMom ctaPub" data-ir="publicaciones"><span class="ico">🖼</span><span><b><span class="vr">Ver </span>publicaciones</b></span><span class="fl">→</span></a></div>
       <div class="tira" id="tira" style="display:none"><div class="cab"><b>En vivo ahora</b><a data-ir="vivo">Ver todos →</a></div><div class="tiraG" id="tiraG"></div></div>
       <div class="bajar">⌄</div>
     </div>

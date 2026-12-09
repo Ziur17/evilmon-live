@@ -1,0 +1,1898 @@
+var __defProp = Object.defineProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+
+// .wrangler/tmp/bundle-eYX1KN/strip-cf-connecting-ip-header.js
+function stripCfConnectingIPHeader(input, init) {
+  const request = new Request(input, init);
+  request.headers.delete("CF-Connecting-IP");
+  return request;
+}
+__name(stripCfConnectingIPHeader, "stripCfConnectingIPHeader");
+globalThis.fetch = new Proxy(globalThis.fetch, {
+  apply(target, thisArg, argArray) {
+    return Reflect.apply(target, thisArg, [
+      stripCfConnectingIPHeader.apply(null, argArray)
+    ]);
+  }
+});
+
+// .wrangler/tmp/pages-TKZ0HV/functionsWorker-0.256230201457762.mjs
+var __defProp2 = Object.defineProperty;
+var __name2 = /* @__PURE__ */ __name((target, value) => __defProp2(target, "name", { value, configurable: true }), "__name");
+function stripCfConnectingIPHeader2(input, init) {
+  const request = new Request(input, init);
+  request.headers.delete("CF-Connecting-IP");
+  return request;
+}
+__name(stripCfConnectingIPHeader2, "stripCfConnectingIPHeader");
+__name2(stripCfConnectingIPHeader2, "stripCfConnectingIPHeader");
+globalThis.fetch = new Proxy(globalThis.fetch, {
+  apply(target, thisArg, argArray) {
+    return Reflect.apply(target, thisArg, [
+      stripCfConnectingIPHeader2.apply(null, argArray)
+    ]);
+  }
+});
+async function onRequestGet({ env, params, request }) {
+  const slug = String(params.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  if (!env.BUZON || !slug)
+    return new Response("no", { status: 404 });
+  const c = caches.default, req = new Request("https://cache.evilmonlive.local/carta/" + slug + "?" + new URL(request.url).search);
+  const hit = await c.match(req);
+  if (hit)
+    return hit;
+  const { value, metadata } = await env.BUZON.getWithMetadata("carta:" + slug, "arrayBuffer");
+  if (!value)
+    return new Response("no", { status: 404 });
+  const r = new Response(value, { headers: { "Content-Type": metadata && metadata.tipo || "image/webp", "Cache-Control": "public, max-age=86400" } });
+  await c.put(req, r.clone());
+  return r;
+}
+__name(onRequestGet, "onRequestGet");
+__name2(onRequestGet, "onRequestGet");
+async function cargarAnuncios(env, origen) {
+  if (env.BUZON) {
+    const m = await env.BUZON.get("anuncios", "json");
+    if (m && Array.isArray(m))
+      return m;
+  }
+  let lista = [];
+  try {
+    lista = (await (await fetch(new URL("/anuncios.json", origen))).json()).anuncios || [];
+  } catch (e) {
+  }
+  if (env.BUZON)
+    await env.BUZON.put("anuncios", JSON.stringify(lista));
+  return lista;
+}
+__name(cargarAnuncios, "cargarAnuncios");
+__name2(cargarAnuncios, "cargarAnuncios");
+var url = /* @__PURE__ */ __name2((k) => new Request("https://cache.evilmonlive.local/" + encodeURIComponent(k)), "url");
+async function conCache(clave, seg, leer) {
+  const c = caches.default, req = url(clave);
+  try {
+    const r = await c.match(req);
+    if (r)
+      return await r.json();
+  } catch (e) {
+  }
+  const v = await leer();
+  try {
+    await c.put(req, new Response(JSON.stringify(v), { headers: { "Cache-Control": "max-age=" + seg } }));
+  } catch (e) {
+  }
+  return v;
+}
+__name(conCache, "conCache");
+__name2(conCache, "conCache");
+async function borrarCache(...claves) {
+  for (const k of claves) {
+    try {
+      await caches.default.delete(url(k));
+    } catch (e) {
+    }
+  }
+}
+__name(borrarCache, "borrarCache");
+__name2(borrarCache, "borrarCache");
+async function onRequestGet2({ env, request }) {
+  const anuncios = await conCache("anuncios", 60, () => cargarAnuncios(env, request.url));
+  return new Response(JSON.stringify({ anuncios }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=20" }
+  });
+}
+__name(onRequestGet2, "onRequestGet2");
+__name2(onRequestGet2, "onRequestGet");
+async function cargarParticipantes(env, origen) {
+  if (env.BUZON) {
+    const m = await env.BUZON.get("participantes", "json");
+    if (m && Array.isArray(m))
+      return m;
+  }
+  const base = await (await fetch(new URL("/participantes.json", origen))).json();
+  const lista = base.participantes || [];
+  if (env.BUZON)
+    await env.BUZON.put("participantes", JSON.stringify(lista));
+  return lista;
+}
+__name(cargarParticipantes, "cargarParticipantes");
+__name2(cargarParticipantes, "cargarParticipantes");
+var listo = false;
+async function preparar(db) {
+  if (listo)
+    return;
+  await db.prepare("CREATE TABLE IF NOT EXISTS eqlog (id TEXT PRIMARY KEY, fecha TEXT, streamer TEXT, nombre TEXT, usuario TEXT, red TEXT, n INTEGER, estado TEXT, cuando TEXT)").run();
+  listo = true;
+}
+__name(preparar, "preparar");
+__name2(preparar, "preparar");
+async function eqlogRegistrar(env, id, it) {
+  const db = env.STATS;
+  if (!db)
+    return;
+  try {
+    await preparar(db);
+    await db.prepare("INSERT OR IGNORE INTO eqlog (id, fecha, streamer, nombre, usuario, red, n, estado) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'pendiente')").bind(id, it.fecha || (/* @__PURE__ */ new Date()).toISOString(), it.streamer || "", it.nombre || "", it.usuario || "", it.red || "", (it.pk || []).length).run();
+  } catch (e) {
+  }
+}
+__name(eqlogRegistrar, "eqlogRegistrar");
+__name2(eqlogRegistrar, "eqlogRegistrar");
+var ESTADOS = ["agregado", "usado", "reemplazado", "descartado"];
+async function eqlogMarcar(env, id, estado) {
+  const db = env.STATS;
+  if (!db || !ESTADOS.includes(estado))
+    return;
+  try {
+    await preparar(db);
+    await db.prepare("UPDATE eqlog SET estado = ?2, cuando = ?3 WHERE id = ?1").bind(id, estado, (/* @__PURE__ */ new Date()).toISOString()).run();
+  } catch (e) {
+  }
+}
+__name(eqlogMarcar, "eqlogMarcar");
+__name2(eqlogMarcar, "eqlogMarcar");
+async function eqlogLeer(env, max = 200) {
+  const db = env.STATS;
+  if (!db)
+    return [];
+  try {
+    await preparar(db);
+    const r = await db.prepare("SELECT * FROM eqlog ORDER BY fecha DESC LIMIT ?1").bind(max).all();
+    return r.results || [];
+  } catch (e) {
+    return [];
+  }
+}
+__name(eqlogLeer, "eqlogLeer");
+__name2(eqlogLeer, "eqlogLeer");
+async function eqlogBorrar(env, id) {
+  const db = env.STATS;
+  if (!db)
+    return;
+  try {
+    await preparar(db);
+    await db.prepare("DELETE FROM eqlog WHERE id = ?1").bind(id).run();
+  } catch (e) {
+  }
+}
+__name(eqlogBorrar, "eqlogBorrar");
+__name2(eqlogBorrar, "eqlogBorrar");
+var MAX = { url: 300, titulo: 120, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10 };
+var limpiar = /* @__PURE__ */ __name2((v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n), "limpiar");
+var resp = /* @__PURE__ */ __name2((obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8" } }), "resp");
+async function onRequestPost({ request, env }) {
+  if (!env.BUZON)
+    return resp({ ok: false, error: "El buz\xF3n todav\xEDa no est\xE1 activado. Vuelve pronto." }, 503);
+  let d;
+  try {
+    d = await request.json();
+  } catch (e) {
+    return resp({ ok: false, error: "Datos inv\xE1lidos" }, 400);
+  }
+  if (d.web)
+    return resp({ ok: true });
+  if (env.TURNSTILE_SECRET) {
+    let ok = false;
+    try {
+      const f = new FormData();
+      f.append("secret", env.TURNSTILE_SECRET);
+      f.append("response", String(d.ts || ""));
+      f.append("remoteip", request.headers.get("CF-Connecting-IP") || "");
+      const v = await (await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f })).json();
+      ok = !!v.success;
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok)
+      return resp({ ok: false, error: "Confirma que no eres un robot e int\xE9ntalo otra vez" }, 400);
+  }
+  const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : "momento";
+  const c = {};
+  for (const k of Object.keys(MAX))
+    c[k] = limpiar(d[k], MAX[k]);
+  c.propio = !!d.propio;
+  if (tipo === "momento") {
+    if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url))
+      return resp({ ok: false, error: "Pega un enlace v\xE1lido (https://...)" }, 400);
+    if (!c.streamer)
+      return resp({ ok: false, error: "Elige el streamer del clip" }, 400);
+    if (c.propio && !c.nombre)
+      return resp({ ok: false, error: "Pon tu nombre o usuario para darte cr\xE9ditos" }, 400);
+    if (!c.propio) {
+      c.nombre = "";
+      c.usuario = "";
+      c.red = "";
+      c.comentario = "";
+    }
+  } else if (tipo === "equipo") {
+    if (!c.streamer)
+      return resp({ ok: false, error: "Elige el streamer" }, 400);
+    if (c.url && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url))
+      return resp({ ok: false, error: "El enlace de la prueba no es v\xE1lido" }, 400);
+    c.pk = (Array.isArray(d.pk) ? d.pk : []).map((o) => {
+      const id2 = Math.trunc(Number(o && o.id));
+      if (!(id2 >= 1 && id2 <= 2e4))
+        return null;
+      const n = { id: id2, nv: Math.min(100, Math.max(1, Math.trunc(Number(o.nv)) || 1)) };
+      const apodo = limpiar(o.apodo, 24);
+      if (apodo)
+        n.apodo = apodo;
+      if (o.shiny)
+        n.shiny = true;
+      if (o.ko)
+        n.ko = true;
+      return n;
+    }).filter(Boolean).slice(0, 30);
+    if (!c.pk.length)
+      return resp({ ok: false, error: "Agrega al menos un Pok\xE9mon" }, 400);
+    c.titulo = "";
+    c.propio = false;
+    const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (m) {
+      const bin = Uint8Array.from(atob(m[2]), (ch) => ch.charCodeAt(0));
+      if (bin.length > 15e5)
+        return resp({ ok: false, error: "La captura pesa mucho" }, 400);
+      const k = "eqp-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } });
+      c.img = "/api/carta/" + k;
+    }
+  } else if (!c.comentario)
+    return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
+  if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat))
+    delete c.cat;
+  if (!c.usuario)
+    c.red = "";
+  if (c.usuario && !c.usuario.startsWith("@") && !["YouTube", "Otra", "Discord"].includes(c.red))
+    c.usuario = "@" + c.usuario.replace(/^@+/, "");
+  if (c.streamer) {
+    try {
+      const lista = await cargarParticipantes(env, request.url);
+      const s = c.streamer.toLowerCase();
+      const ok = lista.some((p) => p.slug === s);
+      if (!ok)
+        return resp({ ok: false, error: "Elige el streamer de la lista" }, 400);
+      c.streamer = s;
+    } catch (e) {
+    }
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "x";
+  const clave = new Request("https://buzon.local/limite/" + encodeURIComponent(ip));
+  if (await caches.default.match(clave))
+    return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
+  const id = (tipo === "momento" ? "env:" : tipo === "equipo" ? "eqp:" : "sug:") + (/* @__PURE__ */ new Date()).toISOString() + "-" + Math.random().toString(36).slice(2, 7);
+  const item = { tipo, ...c, fecha: (/* @__PURE__ */ new Date()).toISOString(), hecha: false };
+  while (new TextEncoder().encode(JSON.stringify({ ...item, pk: void 0 })).length > 1e3 && item.comentario)
+    item.comentario = item.comentario.slice(0, Math.max(0, item.comentario.length - 60));
+  const meta = { ...item };
+  if (meta.pk) {
+    meta.n = meta.pk.length;
+    delete meta.pk;
+  }
+  await env.BUZON.put(id, JSON.stringify(item), { metadata: meta });
+  if (tipo === "equipo")
+    await eqlogRegistrar(env, id, item);
+  await caches.default.put(clave, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
+  if (env.STATS) {
+    try {
+      const dia = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
+      const claves = ["buzon:" + tipo];
+      if (c.streamer && tipo !== "sugerencia")
+        claves.push((tipo === "equipo" ? "eqenv:" : "clipenv:") + c.streamer);
+      await env.STATS.batch(claves.map((k) => env.STATS.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, ?2, 1) ON CONFLICT (dia, clave) DO UPDATE SET n = n + 1").bind(dia, k)));
+    } catch (e) {
+    }
+  }
+  return resp({ ok: true });
+}
+__name(onRequestPost, "onRequestPost");
+__name2(onRequestPost, "onRequestPost");
+var listo2 = false;
+async function preparar2(db) {
+  if (listo2)
+    return;
+  await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS contadores (dia TEXT, clave TEXT, n INTEGER, PRIMARY KEY (dia, clave))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS sesiones (id TEXT PRIMARY KEY, visto INTEGER)")
+  ]);
+  listo2 = true;
+}
+__name(preparar2, "preparar2");
+__name2(preparar2, "preparar");
+var limpiar2 = /* @__PURE__ */ __name2((t) => {
+  t = String(t || "");
+  return /^clip:/i.test(t) ? "clip:" + t.slice(5).replace(/[^A-Za-z0-9_:.\-]/g, "").slice(0, 110) : t.toLowerCase().replace(/[^a-z0-9_:.\-\/@]/g, "").slice(0, 120);
+}, "limpiar");
+async function onRequestPost2({ env, request }) {
+  const db = env.STATS;
+  if (!db)
+    return new Response(null, { status: 204 });
+  try {
+    await preparar2(db);
+    const j = await request.json();
+    const dia = new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
+    const evs = (Array.isArray(j.e) ? j.e : []).slice(0, 40).map(limpiar2).filter(Boolean);
+    const sid = String(j.s || "").replace(/[^a-z0-9]/gi, "").slice(0, 24);
+    if (evs.includes("vista")) {
+      const pais = limpiar2(request.cf && request.cf.country || "xx");
+      evs.push("pais:" + pais);
+    }
+    const st = [];
+    const cuenta = {};
+    for (const k of evs)
+      cuenta[k] = (cuenta[k] || 0) + 1;
+    for (const [k, n] of Object.entries(cuenta))
+      st.push(db.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, ?2, ?3) ON CONFLICT (dia, clave) DO UPDATE SET n = n + ?3").bind(dia, k, n));
+    if (sid) {
+      const ahora = Math.floor(Date.now() / 1e3);
+      st.push(db.prepare("INSERT INTO sesiones (id, visto) VALUES (?1, ?2) ON CONFLICT (id) DO UPDATE SET visto = ?2").bind(sid, ahora));
+    }
+    if (st.length)
+      await db.batch(st);
+    if (sid && Math.random() < 0.3) {
+      const ahora = Math.floor(Date.now() / 1e3);
+      const r = await db.prepare("SELECT COUNT(*) AS c FROM sesiones WHERE visto > ?1").bind(ahora - 300).first();
+      const c = r && r.c || 0;
+      await db.batch([
+        db.prepare("INSERT INTO contadores (dia, clave, n) VALUES (?1, 'pico', ?2) ON CONFLICT (dia, clave) DO UPDATE SET n = MAX(n, ?2)").bind(dia, c)
+      ]);
+      if (Math.random() < 0.1)
+        await db.prepare("DELETE FROM sesiones WHERE visto < ?1").bind(ahora - 3600).run();
+    }
+  } catch (e) {
+  }
+  return new Response(null, { status: 204 });
+}
+__name(onRequestPost2, "onRequestPost2");
+__name2(onRequestPost2, "onRequestPost");
+async function leerEstadisticas(env) {
+  const db = env.STATS;
+  if (!db)
+    return { activo: false };
+  await preparar2(db);
+  const ahora = Math.floor(Date.now() / 1e3);
+  const [filas, on] = await Promise.all([
+    db.prepare("SELECT dia, clave, n FROM contadores ORDER BY dia").all(),
+    db.prepare("SELECT COUNT(*) AS c FROM sesiones WHERE visto > ?1").bind(ahora - 300).first()
+  ]);
+  return { activo: true, filas: filas.results || [], conectados: on && on.c || 0 };
+}
+__name(leerEstadisticas, "leerEstadisticas");
+__name2(leerEstadisticas, "leerEstadisticas");
+var HOR_BASE = { inicio: "2026-12-07T17:00", abre: "17:00", cierra: "23:00", fin: "", forzar: "", nota: "" };
+async function cargarHorario(env) {
+  const h = env.BUZON ? await env.BUZON.get("horario", "json") : null;
+  return { ...HOR_BASE, ...h || {} };
+}
+__name(cargarHorario, "cargarHorario");
+__name2(cargarHorario, "cargarHorario");
+async function onRequestGet3({ env }) {
+  const h = await conCache("horario", 60, () => cargarHorario(env));
+  return new Response(JSON.stringify(h), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=20" } });
+}
+__name(onRequestGet3, "onRequestGet3");
+__name2(onRequestGet3, "onRequestGet");
+var resp2 = /* @__PURE__ */ __name2((o, seg) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=" + seg } }), "resp");
+async function onRequestGet4({ request, waitUntil }) {
+  const id = new URL(request.url).searchParams.get("id") || "";
+  if (!/^clip_[A-Za-z0-9]{10,40}$/.test(id))
+    return resp2({ ok: false, error: "id inv\xE1lido" }, 3600);
+  const c = caches.default, clave = new Request("https://cache.evilmonlive.local/kickclip/" + id);
+  const hit = await c.match(clave);
+  if (hit)
+    return hit;
+  let out = { ok: false };
+  try {
+    const r = await fetch("https://kick.com/api/v2/clips/" + id, { headers: { "Accept": "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" } });
+    if (r.ok) {
+      const j = await r.json(), k = j.clip || {};
+      if (k.thumbnail_url)
+        out = { ok: true, thumb: k.thumbnail_url, titulo: k.title || "", canal: (k.channel || {}).slug || "", dur: k.duration || 0 };
+    } else
+      out = { ok: false, status: r.status };
+  } catch (e) {
+    out = { ok: false };
+  }
+  const res = resp2(out, out.ok ? 7 * 86400 : 3600);
+  waitUntil(c.put(clave, res.clone()));
+  return res;
+}
+__name(onRequestGet4, "onRequestGet4");
+__name2(onRequestGet4, "onRequestGet");
+async function cargarMomentos(env, origen) {
+  let m = await env.BUZON.get("momentos", "json");
+  if (m) {
+    if (!m.ver || m.ver < 3) {
+      const vertical = /* @__PURE__ */ __name2((o) => /shorts\/|tiktok\.com|instagram\.com|vm\.tiktok/i.test(String(o.url || "")), "vertical");
+      const eufV = (m.eufonia || []).filter(vertical);
+      m.eufonia = (m.eufonia || []).filter((o) => !vertical(o));
+      m.otros = [...eufV, ...(m.otros || []).slice().reverse()];
+      m.ver = 3;
+      await env.BUZON.put("momentos", JSON.stringify(m));
+    }
+    return m;
+  }
+  let base = { eufonia: [], otros: [] };
+  try {
+    base = await (await fetch(new URL("/momentos.json", origen))).json();
+  } catch (e) {
+  }
+  const viejos = [];
+  let cursor;
+  do {
+    const r = await env.BUZON.list({ prefix: "pub:", cursor });
+    for (const k of r.keys)
+      if (k.metadata)
+        viejos.push(k.metadata);
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  m = { eufonia: base.eufonia || [], otros: [...viejos, ...base.otros || []], ocultos: [], ver: 3 };
+  await env.BUZON.put("momentos", JSON.stringify(m));
+  return m;
+}
+__name(cargarMomentos, "cargarMomentos");
+__name2(cargarMomentos, "cargarMomentos");
+async function onRequestGet5({ env, request }) {
+  if (!env.BUZON)
+    return new Response(JSON.stringify({ error: "sin almacenamiento" }), { status: 503 });
+  const m = await conCache("momentos", 45, () => cargarMomentos(env, request.url));
+  return new Response(JSON.stringify(m), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=15" }
+  });
+}
+__name(onRequestGet5, "onRequestGet5");
+__name2(onRequestGet5, "onRequestGet");
+async function onRequestGet6({ env, request }) {
+  const participantes = await conCache("participantes", 60, () => cargarParticipantes(env, request.url));
+  return new Response(JSON.stringify({ participantes }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=20", "Access-Control-Allow-Origin": "*" }
+  });
+}
+__name(onRequestGet6, "onRequestGet6");
+__name2(onRequestGet6, "onRequestGet");
+var API = "https://api.kick.com/public/v1";
+var RESPALDO = "https://raw.githubusercontent.com/Ziur17/evilmon-live/datos/vivo.json";
+var SEG = 60;
+async function json(url2, opts) {
+  const r = await fetch(url2, opts);
+  if (!r.ok)
+    throw new Error(`HTTP ${r.status} ${url2.split("?")[0]}`);
+  return r.json();
+}
+__name(json, "json");
+__name2(json, "json");
+var lotes = /* @__PURE__ */ __name2((xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n)), "lotes");
+async function leerKick(env, origen) {
+  const slugs = (await conCache("participantes", 60, () => cargarParticipantes(env, origen))).map((p) => p.slug);
+  const tok = (await json("https://id.kick.com/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: env.KICK_CLIENT_ID, client_secret: env.KICK_CLIENT_SECRET })
+  })).access_token;
+  const H = { headers: { Authorization: "Bearer " + tok, Accept: "application/json" } };
+  const canales = {}, ids = {};
+  await Promise.all(lotes(slugs, 25).map(async (g) => {
+    const q = new URLSearchParams(g.map((s) => ["slug", s]));
+    for (const c of (await json(`${API}/channels?${q}`, H)).data || []) {
+      const s = (c.slug || "").toLowerCase(), st = c.stream || {};
+      ids[c.broadcaster_user_id] = s;
+      canales[s] = {
+        vivo: !!st.is_live,
+        espectadores: st.viewer_count || 0,
+        inicio: st.start_time || "",
+        miniatura: st.thumbnail || "",
+        titulo: c.stream_title || "",
+        categoria: (c.category || {}).name || "",
+        banner: c.banner_picture || "",
+        foto: "",
+        nombre: s
+      };
+    }
+  }));
+  const todos = Object.keys(ids);
+  await Promise.all(lotes(todos, 25).map(async (g) => {
+    try {
+      const q = new URLSearchParams(g.map((i) => ["id", i]));
+      for (const u of (await json(`${API}/users?${q}`, H)).data || []) {
+        const s = ids[u.user_id];
+        if (s) {
+          canales[s].foto = u.profile_picture || "";
+          canales[s].nombre = u.name || s;
+        }
+      }
+    } catch (e) {
+    }
+  }));
+  const vivos = todos.filter((i) => canales[ids[i]].vivo);
+  await Promise.all(lotes(vivos, 25).map(async (g) => {
+    try {
+      const q = new URLSearchParams(g.map((i) => ["broadcaster_user_id", i]));
+      for (const l of (await json(`${API}/livestreams?${q}`, H)).data || []) {
+        const c = canales[ids[l.broadcaster_user_id]];
+        if (!c)
+          continue;
+        c.miniatura = l.thumbnail || c.miniatura;
+        c.espectadores = l.viewer_count || c.espectadores;
+        c.inicio = l.started_at || c.inicio;
+        c.titulo = l.stream_title || c.titulo;
+      }
+    } catch (e) {
+    }
+  }));
+  let youtube = null;
+  try {
+    youtube = (await json(RESPALDO)).youtube || null;
+  } catch (e) {
+  }
+  return { actualizado: (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "Z"), canales, noExisten: slugs.filter((s) => !canales[s]), youtube, fuente: "cloudflare" };
+}
+__name(leerKick, "leerKick");
+__name2(leerKick, "leerKick");
+async function onRequestGet7({ request, env, waitUntil }) {
+  const cache = caches.default;
+  const clave = new Request(new URL("/api/vivo", request.url).toString());
+  const guardado = await cache.match(clave);
+  if (guardado)
+    return guardado;
+  let datos;
+  try {
+    if (!env.KICK_CLIENT_ID || !env.KICK_CLIENT_SECRET)
+      throw new Error("faltan claves");
+    datos = await leerKick(env, request.url);
+  } catch (e) {
+    try {
+      datos = await json(RESPALDO);
+      datos.fuente = "github";
+      datos.error = String(e.message || e);
+    } catch (e2) {
+      return new Response(JSON.stringify({ error: "sin datos" }), { status: 503, headers: { "Content-Type": "application/json" } });
+    }
+  }
+  const resp5 = new Response(JSON.stringify(datos), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${SEG}`, "Access-Control-Allow-Origin": "*" }
+  });
+  waitUntil(cache.put(clave, resp5.clone()));
+  return resp5;
+}
+__name(onRequestGet7, "onRequestGet7");
+__name2(onRequestGet7, "onRequestGet");
+var resp3 = /* @__PURE__ */ __name2((obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }), "resp");
+var MAX_FALLOS = 5;
+var BLOQUEO_SEG = 15 * 60;
+var claveIntentos = /* @__PURE__ */ __name2((request) => new Request("https://cache.evilmonlive.local/intentos/" + encodeURIComponent(request.headers.get("CF-Connecting-IP") || "x")), "claveIntentos");
+async function fallos(request) {
+  try {
+    const r = await caches.default.match(claveIntentos(request));
+    return r ? Number(await r.text()) || 0 : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+__name(fallos, "fallos");
+__name2(fallos, "fallos");
+async function autorizado(request, env, { contar = true } = {}) {
+  let dada = request.headers.get("X-Clave") || "";
+  try {
+    dada = decodeURIComponent(dada);
+  } catch (e) {
+  }
+  if (!env.ADMIN_CLAVE || !dada)
+    return false;
+  const n = await fallos(request);
+  if (n >= MAX_FALLOS)
+    return "bloqueado";
+  const a = new TextEncoder().encode(dada), b = new TextEncoder().encode(env.ADMIN_CLAVE);
+  let x = a.length ^ b.length;
+  for (let i = 0; i < Math.min(a.length, b.length); i++)
+    x |= a[i] ^ b[i];
+  if (x === 0) {
+    if (n) {
+      try {
+        await caches.default.delete(claveIntentos(request));
+      } catch (e) {
+      }
+    }
+    return true;
+  }
+  await new Promise((r) => setTimeout(r, 400));
+  if (contar) {
+    try {
+      await caches.default.put(claveIntentos(request), new Response(String(n + 1), { headers: { "Cache-Control": "max-age=" + BLOQUEO_SEG } }));
+    } catch (e) {
+    }
+  }
+  return false;
+}
+__name(autorizado, "autorizado");
+__name2(autorizado, "autorizado");
+async function listar(env, prefix) {
+  const out = [];
+  let cursor;
+  do {
+    const r = await env.BUZON.list({ prefix, cursor });
+    for (const k of r.keys)
+      out.push({ ...k.metadata || {}, id: k.name });
+    cursor = r.list_complete ? null : r.cursor;
+  } while (cursor);
+  return out.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+}
+__name(listar, "listar");
+__name2(listar, "listar");
+var LIM = { url: 300, titulo: 120, streamer: 40, enviadoPor: 80, red: 20 };
+async function onRequest({ request, env }) {
+  if (!env.BUZON)
+    return resp3({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
+  const aut = await autorizado(request, env);
+  if (aut === "bloqueado")
+    return resp3({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
+  if (aut !== true)
+    return resp3({ ok: false, error: "Contrase\xF1a incorrecta" }, 401);
+  if (request.method === "GET") {
+    const [pend, sug, eqp, horario, momentos, participantes, anuncios] = await Promise.all([listar(env, "env:"), listar(env, "sug:"), listar(env, "eqp:"), cargarHorario(env), cargarMomentos(env, request.url), cargarParticipantes(env, request.url), cargarAnuncios(env, request.url)]);
+    await Promise.all(eqp.map(async (it) => {
+      if (!it.pk) {
+        try {
+          const v = await env.BUZON.get(it.id, "json");
+          if (v && v.pk)
+            it.pk = v.pk;
+        } catch (e) {
+        }
+      }
+    }));
+    let stats = { activo: false };
+    try {
+      stats = await leerEstadisticas(env);
+    } catch (e) {
+      stats = { activo: false, error: String(e).slice(0, 120) };
+    }
+    let eqlog = await eqlogLeer(env);
+    const ya = new Set(eqlog.map((x) => x.id)), faltan = eqp.filter((it) => !ya.has(it.id));
+    if (faltan.length) {
+      for (const it of faltan.slice(0, 50))
+        await eqlogRegistrar(env, it.id, it);
+      eqlog = await eqlogLeer(env);
+    }
+    return resp3({ ok: true, pend, sug, eqp, horario, momentos, participantes, anuncios, stats, eqlog });
+  }
+  if (request.method !== "POST")
+    return resp3({ ok: false }, 405);
+  const { accion, id, datos = {}, uso } = await request.json().catch(() => ({}));
+  if (accion === "guardarParticipantes") {
+    const CP = ["slug", "nombre", "x", "youtube", "tiktok", "instagram", "carta", "num"];
+    const vistos = /* @__PURE__ */ new Set();
+    const lista = (Array.isArray(datos.participantes) ? datos.participantes : []).slice(0, 300).map((o) => {
+      const n = {};
+      for (const k of CP)
+        if (o && o[k] !== void 0 && o[k] !== "")
+          n[k] = k === "num" ? Number(o[k]) || 0 : String(o[k]).trim().slice(0, 200);
+      n.slug = String(n.slug || "").toLowerCase().replace(/^https?:\/\/(www\.)?kick\.com\//, "").replace(/[^a-z0-9_-]/g, "");
+      return n;
+    }).filter((o) => o.slug && !vistos.has(o.slug) && vistos.add(o.slug));
+    if (!lista.length)
+      return resp3({ ok: false, error: "La lista no puede quedar vac\xEDa" }, 400);
+    await env.BUZON.put("participantes", JSON.stringify(lista));
+    await borrarCache("participantes");
+    const ren = (Array.isArray(datos.renombres) ? datos.renombres : []).map((r) => ({ de: String(r.de || "").toLowerCase().replace(/[^a-z0-9_-]/g, ""), a: String(r.a || "").toLowerCase().replace(/[^a-z0-9_-]/g, "") })).filter((r) => r.de && r.a && r.de !== r.a).slice(0, 50);
+    if (ren.length) {
+      if (env.STATS) {
+        try {
+          const st = [];
+          for (const r of ren)
+            for (const pre of ["kick:", "carta:"]) {
+              st.push(env.STATS.prepare("INSERT INTO contadores (dia, clave, n) SELECT dia, ?2, n FROM contadores WHERE clave = ?1 ON CONFLICT (dia, clave) DO UPDATE SET n = contadores.n + excluded.n").bind(pre + r.de, pre + r.a));
+              st.push(env.STATS.prepare("DELETE FROM contadores WHERE clave = ?1").bind(pre + r.de));
+            }
+          await env.STATS.batch(st);
+        } catch (e) {
+        }
+      }
+      const m = await cargarMomentos(env, request.url);
+      let cambio = false;
+      for (const k of ["eufonia", "otros"])
+        for (const o of m[k] || []) {
+          const r = ren.find((x) => String(o.streamer || "").toLowerCase() === x.de);
+          if (r) {
+            o.streamer = r.a;
+            cambio = true;
+          }
+        }
+      if (cambio) {
+        m.ver = 3;
+        await env.BUZON.put("momentos", JSON.stringify(m));
+        await borrarCache("momentos");
+      }
+      const eq = await env.BUZON.get("equipos", "json");
+      if (eq && eq.equipos) {
+        let c2 = false;
+        for (const r of ren)
+          if (eq.equipos[r.de]) {
+            eq.equipos[r.a] = eq.equipos[r.de];
+            delete eq.equipos[r.de];
+            c2 = true;
+          }
+        if (c2)
+          await env.BUZON.put("equipos", JSON.stringify(eq));
+      }
+    }
+    return resp3({ ok: true });
+  }
+  if (accion === "guardarHorario") {
+    const hora = /* @__PURE__ */ __name2((v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || "")) ? String(v) : "", "hora");
+    const fecha = /* @__PURE__ */ __name2((v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(String(v || "")) ? String(v) : "", "fecha");
+    const h = {
+      inicio: fecha(datos.inicio),
+      abre: hora(datos.abre),
+      cierra: hora(datos.cierra),
+      fin: fecha(datos.fin),
+      forzar: ["", "abierto", "cerrado"].includes(datos.forzar) ? datos.forzar : "",
+      nota: String(datos.nota || "").trim().slice(0, 120)
+    };
+    if (!h.abre || !h.cierra)
+      return resp3({ ok: false, error: "Pon la hora de apertura y de cierre" }, 400);
+    await env.BUZON.put("horario", JSON.stringify(h));
+    await borrarCache("horario");
+    return resp3({ ok: true, horario: h });
+  }
+  if (accion === "guardarAnuncios") {
+    const lista = (Array.isArray(datos.anuncios) ? datos.anuncios : []).slice(0, 200).map((o) => ({
+      id: String(o.id || Date.now()).replace(/[^a-z0-9_-]/gi, "").slice(0, 60) || String(Date.now()),
+      fecha: String(o.fecha || "").slice(0, 30),
+      titulo: String(o.titulo || "").trim().slice(0, 150),
+      texto: String(o.texto || "").trim().slice(0, 3e3),
+      imagen: String(o.imagen || "").trim().slice(0, 300),
+      enlaces: (Array.isArray(o.enlaces) ? o.enlaces : []).slice(0, 10).map((l) => ({ tipo: String(l.tipo || "web").slice(0, 20), texto: String(l.texto || "").trim().slice(0, 60), url: String(l.url || "").trim().slice(0, 500) })).filter((l) => /^https?:\/\//i.test(l.url))
+    })).filter((o) => o.titulo || o.texto);
+    lista.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    await env.BUZON.put("anuncios", JSON.stringify(lista));
+    await borrarCache("anuncios");
+    return resp3({ ok: true, anuncios: lista });
+  }
+  if (accion === "detectar") {
+    const url2 = String(datos.url || "").trim();
+    if (!/^https?:\/\/\S+$/i.test(url2))
+      return resp3({ ok: false, error: "Enlace inv\xE1lido" }, 400);
+    const h = (() => {
+      try {
+        return new URL(url2).hostname.replace(/^www\.|^m\.|^mobile\./, "");
+      } catch (e) {
+        return "";
+      }
+    })();
+    const r = { url: url2, red: "web", vertical: false };
+    let oe = "";
+    if (/youtube\.com|youtu\.be/.test(h)) {
+      r.red = "youtube";
+      r.vertical = /\/shorts\//.test(url2);
+      oe = "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url2);
+    } else if (/tiktok\.com/.test(h)) {
+      r.red = "tiktok";
+      r.vertical = true;
+      oe = "https://www.tiktok.com/oembed?url=" + encodeURIComponent(url2);
+    } else if (/(^|\.)x\.com$|twitter\.com/.test(h)) {
+      r.red = "twitter";
+      oe = "https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=" + encodeURIComponent(url2.replace(/\/\/(www\.)?x\.com/, "//twitter.com"));
+    } else if (/instagram\.com/.test(h)) {
+      r.red = "instagram";
+      r.vertical = /\/reels?\//.test(url2) || true;
+    } else if (/kick\.com/.test(h)) {
+      r.red = "kick";
+    }
+    if (oe) {
+      try {
+        const x = await fetch(oe, { headers: { "User-Agent": "Mozilla/5.0 (compatible; EvilMonLive/1.0)" } });
+        if (x.ok) {
+          const j = await x.json();
+          r.titulo = j.title || "";
+          r.autor = j.author_name || "";
+          r.autorUrl = j.author_url || "";
+          r.miniatura = j.thumbnail_url || "";
+          if (j.author_unique_id)
+            r.usuario = "@" + j.author_unique_id;
+          if (r.red === "twitter" && j.html) {
+            const t = (j.html.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || "";
+            r.titulo = t.replace(/<br\s*\/?>/g, " ").replace(/<a[^>]*>(pic\.twitter\.com|https?:\/\/t\.co)[^<]*<\/a>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+            const u = (r.autorUrl.match(/(?:twitter|x)\.com\/(\w+)/) || [])[1];
+            if (u)
+              r.usuario = "@" + u;
+          }
+        } else
+          r.aviso = r.red + " no dio datos (" + x.status + ")";
+      } catch (e) {
+        r.aviso = "No se pudo leer " + r.red;
+      }
+    }
+    if (!r.usuario) {
+      const m = url2.match(/tiktok\.com\/@([\w.]+)/);
+      if (m)
+        r.usuario = "@" + m[1];
+    }
+    if (r.miniatura && r.red === "tiktok" && env.BUZON) {
+      try {
+        const im = await fetch(r.miniatura);
+        if (im.ok) {
+          const buf = await im.arrayBuffer();
+          if (buf.byteLength < 15e5) {
+            const k = "mini-" + Date.now().toString(36);
+            await env.BUZON.put("carta:" + k, buf, { metadata: { tipo: im.headers.get("content-type") || "image/jpeg" } });
+            r.miniatura = "/api/carta/" + k;
+          }
+        }
+      } catch (e) {
+      }
+    }
+    return resp3({ ok: true, ...r });
+  }
+  if (accion === "guardarMini") {
+    const u = String(datos.url || "");
+    let host = "";
+    try {
+      host = new URL(u).hostname;
+    } catch (e) {
+    }
+    if (!/^https:/.test(u) || !/(tiktokcdn[\w-]*\.com|tiktokv\.com|ibyteimg\.com|byteimg\.com)$/.test(host))
+      return resp3({ ok: false, error: "Miniatura no permitida" }, 400);
+    try {
+      const im = await fetch(u);
+      const tipo = im.headers.get("content-type") || "";
+      if (!im.ok || !tipo.startsWith("image/"))
+        return resp3({ ok: false, error: "No se pudo bajar (" + im.status + ")" }, 400);
+      const buf = await im.arrayBuffer();
+      if (buf.byteLength > 15e5)
+        return resp3({ ok: false, error: "Muy pesada" }, 400);
+      const k = "mini-" + Date.now().toString(36);
+      await env.BUZON.put("carta:" + k, buf, { metadata: { tipo } });
+      return resp3({ ok: true, url: "/api/carta/" + k });
+    } catch (e) {
+      return resp3({ ok: false, error: "No se pudo bajar" }, 400);
+    }
+  }
+  if (accion === "unirEstadistica") {
+    if (!env.STATS)
+      return resp3({ ok: false, error: "Estad\xEDsticas no conectadas" }, 400);
+    const de = String(datos.de || ""), a2 = String(datos.a || "");
+    if (!de || !a2 || de === a2)
+      return resp3({ ok: false, error: "Datos inv\xE1lidos" }, 400);
+    await env.STATS.batch([
+      env.STATS.prepare("INSERT INTO contadores (dia, clave, n) SELECT dia, ?2, n FROM contadores WHERE clave = ?1 ON CONFLICT (dia, clave) DO UPDATE SET n = contadores.n + excluded.n").bind(de, a2),
+      env.STATS.prepare("DELETE FROM contadores WHERE clave = ?1").bind(de)
+    ]);
+    return resp3({ ok: true });
+  }
+  if (accion === "borrarEstadistica") {
+    if (!env.STATS)
+      return resp3({ ok: false, error: "Estad\xEDsticas no conectadas" }, 400);
+    const clave = String(datos.clave || ""), dia = String(datos.dia || ""), pref = String(datos.prefijo || "");
+    if (datos.todo === true)
+      await env.STATS.batch([env.STATS.prepare("DELETE FROM contadores"), env.STATS.prepare("DELETE FROM sesiones")]);
+    else if (dia && !clave)
+      await env.STATS.prepare("DELETE FROM contadores WHERE dia = ?1").bind(dia).run();
+    else if (clave)
+      await env.STATS.prepare("DELETE FROM contadores WHERE clave = ?1").bind(clave).run();
+    else if (pref)
+      await env.STATS.prepare("DELETE FROM contadores WHERE clave LIKE ?1").bind(pref.replace(/[%_]/g, "") + "%").run();
+    else
+      return resp3({ ok: false, error: "Nada que borrar" }, 400);
+    return resp3({ ok: true });
+  }
+  if (accion === "subirCarta") {
+    const slug = String(datos.slug || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,(.+)$/);
+    if (!slug || !m)
+      return resp3({ ok: false, error: "Imagen inv\xE1lida" }, 400);
+    const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+    if (bin.length > 15e5)
+      return resp3({ ok: false, error: "Imagen muy pesada" }, 400);
+    await env.BUZON.put("carta:" + slug, bin, { metadata: { tipo: m[1] } });
+    return resp3({ ok: true, url: "/api/carta/" + slug + "?v=" + Date.now() });
+  }
+  if (accion === "guardarMomentos") {
+    const CAMPOS = ["url", "titulo", "streamer", "enviadoPor", "red", "fecha", "autor", "prueba", "propietario", "propNombre", "formato", "mini"];
+    const lim = /* @__PURE__ */ __name2((arr) => (Array.isArray(arr) ? arr : []).slice(0, 5e3).filter((o) => o && /^https?:\/\//.test(String(o.url || ""))).map((o) => {
+      const n = {};
+      for (const k of CAMPOS)
+        if (o[k] !== void 0 && o[k] !== "")
+          n[k] = k === "prueba" || k === "propietario" ? !!o[k] : String(o[k]).slice(0, 300);
+      return n;
+    }), "lim");
+    const m = { eufonia: lim(datos.eufonia), otros: lim(datos.otros), ocultos: (Array.isArray(datos.ocultos) ? datos.ocultos : []).map(String).slice(0, 5e3), ver: 3 };
+    await env.BUZON.put("momentos", JSON.stringify(m));
+    await borrarCache("momentos");
+    return resp3({ ok: true });
+  }
+  if (!id || !/^(env|pub|sug|eqp):/.test(id))
+    return resp3({ ok: false, error: "id inv\xE1lido" }, 400);
+  const actual = (await env.BUZON.getWithMetadata(id, "json")).value;
+  if (!actual && accion !== "borrar")
+    return resp3({ ok: false, error: "Ya no existe" }, 404);
+  const edit = {};
+  for (const k of Object.keys(LIM))
+    if (datos[k] !== void 0)
+      edit[k] = String(datos[k]).trim().slice(0, LIM[k]);
+  if (accion === "borrar") {
+    const img = String(actual && actual.img || "");
+    if (img.startsWith("/api/carta/eqp-"))
+      await env.BUZON.delete("carta:" + img.slice(11));
+    await env.BUZON.delete(id);
+    if (id.startsWith("eqp:")) {
+      if (uso === "borrado")
+        await eqlogBorrar(env, id);
+      else
+        await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado");
+    }
+    return resp3({ ok: true });
+  }
+  if (accion === "hecha" && id.startsWith("sug:")) {
+    const n = { ...actual, hecha: !actual.hecha };
+    await env.BUZON.put(id, JSON.stringify(n), { metadata: n });
+    return resp3({ ok: true });
+  }
+  if (accion === "aprobar" && id.startsWith("env:")) {
+    const credito = actual.propio ? actual.usuario || actual.nombre || "" : "";
+    const pub = { url: actual.url, titulo: actual.titulo || "", streamer: actual.streamer || "", enviadoPor: credito, red: actual.red || "", fecha: (/* @__PURE__ */ new Date()).toISOString(), ...edit };
+    const m = await cargarMomentos(env, request.url);
+    m.otros = [pub, ...m.otros || []];
+    await env.BUZON.put("momentos", JSON.stringify(m));
+    await borrarCache("momentos");
+    await env.BUZON.delete(id);
+    return resp3({ ok: true });
+  }
+  if (accion === "editar") {
+    const n = { ...actual, ...edit };
+    await env.BUZON.put(id, JSON.stringify(n), { metadata: n });
+    return resp3({ ok: true });
+  }
+  return resp3({ ok: false, error: "acci\xF3n no v\xE1lida" }, 400);
+}
+__name(onRequest, "onRequest");
+__name2(onRequest, "onRequest");
+var resp4 = /* @__PURE__ */ __name2((obj, status = 200, cache = "no-store") => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cache } }), "resp");
+var vacio = /* @__PURE__ */ __name2(() => ({ publico: false, act: "", equipos: {} }), "vacio");
+var limpiarPk = /* @__PURE__ */ __name2((o) => {
+  const id = Math.trunc(Number(o && o.id));
+  if (!(id >= 1 && id <= 2e4))
+    return null;
+  const n = { id, nv: Math.min(100, Math.max(1, Math.trunc(Number(o.nv)) || 1)) };
+  const apodo = String(o.apodo || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 24);
+  if (apodo)
+    n.apodo = apodo;
+  if (o.shiny)
+    n.shiny = true;
+  if (o.ko)
+    n.ko = true;
+  return n;
+}, "limpiarPk");
+async function onRequest2({ request, env }) {
+  if (!env.BUZON)
+    return resp4({ ok: false, error: "Falta conectar el almacenamiento (BUZON)" }, 503);
+  const leerKV = /* @__PURE__ */ __name2(async () => await env.BUZON.get("equipos", "json") || vacio(), "leerKV");
+  if (request.method === "GET") {
+    if (request.headers.get("X-Clave") && await autorizado(request, env, { contar: false }) === true)
+      return resp4({ ok: true, ...await leerKV() });
+    const pub = await conCache("equipos", 30, leerKV);
+    if (pub.publico)
+      return resp4({ ok: true, ...pub }, 200, "public, max-age=20");
+    return resp4({ ok: false, privado: true }, 404);
+  }
+  if (request.method !== "POST")
+    return resp4({ ok: false }, 405);
+  const aut = await autorizado(request, env);
+  if (aut === "bloqueado")
+    return resp4({ ok: false, error: "Demasiados intentos. Espera 15 minutos." }, 429);
+  if (aut !== true)
+    return resp4({ ok: false, error: "Contrase\xF1a incorrecta" }, 401);
+  const b = await request.json().catch(() => ({}));
+  const datos = await leerKV();
+  const ahora = (/* @__PURE__ */ new Date()).toISOString();
+  for (const [slugCrudo, lista] of Object.entries(b.cambios || {}).slice(0, 300)) {
+    const slug = String(slugCrudo).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    if (!slug)
+      continue;
+    const limpia = /* @__PURE__ */ __name2((v) => (Array.isArray(v) ? v : []).map(limpiarPk).filter(Boolean), "limpia");
+    const ant = datos.equipos[slug] || {};
+    const pk = limpia(Array.isArray(lista) ? lista : lista && lista.pk).slice(0, 6);
+    const pc = (Array.isArray(lista) ? limpia(ant.pc) : limpia(lista && lista.pc)).slice(0, 150);
+    if (pk.length || pc.length) {
+      datos.equipos[slug] = { pk, act: ahora };
+      if (pc.length)
+        datos.equipos[slug].pc = pc;
+    } else
+      delete datos.equipos[slug];
+  }
+  if (typeof b.publico === "boolean")
+    datos.publico = b.publico;
+  datos.act = ahora;
+  await env.BUZON.put("equipos", JSON.stringify(datos));
+  await borrarCache("equipos");
+  return resp4({ ok: true, ...datos });
+}
+__name(onRequest2, "onRequest2");
+__name2(onRequest2, "onRequest");
+var routes = [
+  {
+    routePath: "/api/carta/:slug",
+    mountPath: "/api/carta",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet]
+  },
+  {
+    routePath: "/api/anuncios",
+    mountPath: "/api",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet2]
+  },
+  {
+    routePath: "/api/enviar",
+    mountPath: "/api",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost]
+  },
+  {
+    routePath: "/api/evento",
+    mountPath: "/api",
+    method: "POST",
+    middlewares: [],
+    modules: [onRequestPost2]
+  },
+  {
+    routePath: "/api/horario",
+    mountPath: "/api",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet3]
+  },
+  {
+    routePath: "/api/kickclip",
+    mountPath: "/api",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet4]
+  },
+  {
+    routePath: "/api/momentos",
+    mountPath: "/api",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet5]
+  },
+  {
+    routePath: "/api/participantes",
+    mountPath: "/api",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet6]
+  },
+  {
+    routePath: "/api/vivo",
+    mountPath: "/api",
+    method: "GET",
+    middlewares: [],
+    modules: [onRequestGet7]
+  },
+  {
+    routePath: "/api/admin",
+    mountPath: "/api",
+    method: "",
+    middlewares: [],
+    modules: [onRequest]
+  },
+  {
+    routePath: "/api/equipos",
+    mountPath: "/api",
+    method: "",
+    middlewares: [],
+    modules: [onRequest2]
+  }
+];
+function lexer(str) {
+  var tokens = [];
+  var i = 0;
+  while (i < str.length) {
+    var char = str[i];
+    if (char === "*" || char === "+" || char === "?") {
+      tokens.push({ type: "MODIFIER", index: i, value: str[i++] });
+      continue;
+    }
+    if (char === "\\") {
+      tokens.push({ type: "ESCAPED_CHAR", index: i++, value: str[i++] });
+      continue;
+    }
+    if (char === "{") {
+      tokens.push({ type: "OPEN", index: i, value: str[i++] });
+      continue;
+    }
+    if (char === "}") {
+      tokens.push({ type: "CLOSE", index: i, value: str[i++] });
+      continue;
+    }
+    if (char === ":") {
+      var name = "";
+      var j = i + 1;
+      while (j < str.length) {
+        var code = str.charCodeAt(j);
+        if (
+          // `0-9`
+          code >= 48 && code <= 57 || // `A-Z`
+          code >= 65 && code <= 90 || // `a-z`
+          code >= 97 && code <= 122 || // `_`
+          code === 95
+        ) {
+          name += str[j++];
+          continue;
+        }
+        break;
+      }
+      if (!name)
+        throw new TypeError("Missing parameter name at ".concat(i));
+      tokens.push({ type: "NAME", index: i, value: name });
+      i = j;
+      continue;
+    }
+    if (char === "(") {
+      var count = 1;
+      var pattern = "";
+      var j = i + 1;
+      if (str[j] === "?") {
+        throw new TypeError('Pattern cannot start with "?" at '.concat(j));
+      }
+      while (j < str.length) {
+        if (str[j] === "\\") {
+          pattern += str[j++] + str[j++];
+          continue;
+        }
+        if (str[j] === ")") {
+          count--;
+          if (count === 0) {
+            j++;
+            break;
+          }
+        } else if (str[j] === "(") {
+          count++;
+          if (str[j + 1] !== "?") {
+            throw new TypeError("Capturing groups are not allowed at ".concat(j));
+          }
+        }
+        pattern += str[j++];
+      }
+      if (count)
+        throw new TypeError("Unbalanced pattern at ".concat(i));
+      if (!pattern)
+        throw new TypeError("Missing pattern at ".concat(i));
+      tokens.push({ type: "PATTERN", index: i, value: pattern });
+      i = j;
+      continue;
+    }
+    tokens.push({ type: "CHAR", index: i, value: str[i++] });
+  }
+  tokens.push({ type: "END", index: i, value: "" });
+  return tokens;
+}
+__name(lexer, "lexer");
+__name2(lexer, "lexer");
+function parse(str, options) {
+  if (options === void 0) {
+    options = {};
+  }
+  var tokens = lexer(str);
+  var _a = options.prefixes, prefixes = _a === void 0 ? "./" : _a, _b = options.delimiter, delimiter = _b === void 0 ? "/#?" : _b;
+  var result = [];
+  var key = 0;
+  var i = 0;
+  var path = "";
+  var tryConsume = /* @__PURE__ */ __name2(function(type) {
+    if (i < tokens.length && tokens[i].type === type)
+      return tokens[i++].value;
+  }, "tryConsume");
+  var mustConsume = /* @__PURE__ */ __name2(function(type) {
+    var value2 = tryConsume(type);
+    if (value2 !== void 0)
+      return value2;
+    var _a2 = tokens[i], nextType = _a2.type, index = _a2.index;
+    throw new TypeError("Unexpected ".concat(nextType, " at ").concat(index, ", expected ").concat(type));
+  }, "mustConsume");
+  var consumeText = /* @__PURE__ */ __name2(function() {
+    var result2 = "";
+    var value2;
+    while (value2 = tryConsume("CHAR") || tryConsume("ESCAPED_CHAR")) {
+      result2 += value2;
+    }
+    return result2;
+  }, "consumeText");
+  var isSafe = /* @__PURE__ */ __name2(function(value2) {
+    for (var _i = 0, delimiter_1 = delimiter; _i < delimiter_1.length; _i++) {
+      var char2 = delimiter_1[_i];
+      if (value2.indexOf(char2) > -1)
+        return true;
+    }
+    return false;
+  }, "isSafe");
+  var safePattern = /* @__PURE__ */ __name2(function(prefix2) {
+    var prev = result[result.length - 1];
+    var prevText = prefix2 || (prev && typeof prev === "string" ? prev : "");
+    if (prev && !prevText) {
+      throw new TypeError('Must have text between two parameters, missing text after "'.concat(prev.name, '"'));
+    }
+    if (!prevText || isSafe(prevText))
+      return "[^".concat(escapeString(delimiter), "]+?");
+    return "(?:(?!".concat(escapeString(prevText), ")[^").concat(escapeString(delimiter), "])+?");
+  }, "safePattern");
+  while (i < tokens.length) {
+    var char = tryConsume("CHAR");
+    var name = tryConsume("NAME");
+    var pattern = tryConsume("PATTERN");
+    if (name || pattern) {
+      var prefix = char || "";
+      if (prefixes.indexOf(prefix) === -1) {
+        path += prefix;
+        prefix = "";
+      }
+      if (path) {
+        result.push(path);
+        path = "";
+      }
+      result.push({
+        name: name || key++,
+        prefix,
+        suffix: "",
+        pattern: pattern || safePattern(prefix),
+        modifier: tryConsume("MODIFIER") || ""
+      });
+      continue;
+    }
+    var value = char || tryConsume("ESCAPED_CHAR");
+    if (value) {
+      path += value;
+      continue;
+    }
+    if (path) {
+      result.push(path);
+      path = "";
+    }
+    var open = tryConsume("OPEN");
+    if (open) {
+      var prefix = consumeText();
+      var name_1 = tryConsume("NAME") || "";
+      var pattern_1 = tryConsume("PATTERN") || "";
+      var suffix = consumeText();
+      mustConsume("CLOSE");
+      result.push({
+        name: name_1 || (pattern_1 ? key++ : ""),
+        pattern: name_1 && !pattern_1 ? safePattern(prefix) : pattern_1,
+        prefix,
+        suffix,
+        modifier: tryConsume("MODIFIER") || ""
+      });
+      continue;
+    }
+    mustConsume("END");
+  }
+  return result;
+}
+__name(parse, "parse");
+__name2(parse, "parse");
+function match(str, options) {
+  var keys = [];
+  var re = pathToRegexp(str, keys, options);
+  return regexpToFunction(re, keys, options);
+}
+__name(match, "match");
+__name2(match, "match");
+function regexpToFunction(re, keys, options) {
+  if (options === void 0) {
+    options = {};
+  }
+  var _a = options.decode, decode = _a === void 0 ? function(x) {
+    return x;
+  } : _a;
+  return function(pathname) {
+    var m = re.exec(pathname);
+    if (!m)
+      return false;
+    var path = m[0], index = m.index;
+    var params = /* @__PURE__ */ Object.create(null);
+    var _loop_1 = /* @__PURE__ */ __name2(function(i2) {
+      if (m[i2] === void 0)
+        return "continue";
+      var key = keys[i2 - 1];
+      if (key.modifier === "*" || key.modifier === "+") {
+        params[key.name] = m[i2].split(key.prefix + key.suffix).map(function(value) {
+          return decode(value, key);
+        });
+      } else {
+        params[key.name] = decode(m[i2], key);
+      }
+    }, "_loop_1");
+    for (var i = 1; i < m.length; i++) {
+      _loop_1(i);
+    }
+    return { path, index, params };
+  };
+}
+__name(regexpToFunction, "regexpToFunction");
+__name2(regexpToFunction, "regexpToFunction");
+function escapeString(str) {
+  return str.replace(/([.+*?=^!:${}()[\]|/\\])/g, "\\$1");
+}
+__name(escapeString, "escapeString");
+__name2(escapeString, "escapeString");
+function flags(options) {
+  return options && options.sensitive ? "" : "i";
+}
+__name(flags, "flags");
+__name2(flags, "flags");
+function regexpToRegexp(path, keys) {
+  if (!keys)
+    return path;
+  var groupsRegex = /\((?:\?<(.*?)>)?(?!\?)/g;
+  var index = 0;
+  var execResult = groupsRegex.exec(path.source);
+  while (execResult) {
+    keys.push({
+      // Use parenthesized substring match if available, index otherwise
+      name: execResult[1] || index++,
+      prefix: "",
+      suffix: "",
+      modifier: "",
+      pattern: ""
+    });
+    execResult = groupsRegex.exec(path.source);
+  }
+  return path;
+}
+__name(regexpToRegexp, "regexpToRegexp");
+__name2(regexpToRegexp, "regexpToRegexp");
+function arrayToRegexp(paths, keys, options) {
+  var parts = paths.map(function(path) {
+    return pathToRegexp(path, keys, options).source;
+  });
+  return new RegExp("(?:".concat(parts.join("|"), ")"), flags(options));
+}
+__name(arrayToRegexp, "arrayToRegexp");
+__name2(arrayToRegexp, "arrayToRegexp");
+function stringToRegexp(path, keys, options) {
+  return tokensToRegexp(parse(path, options), keys, options);
+}
+__name(stringToRegexp, "stringToRegexp");
+__name2(stringToRegexp, "stringToRegexp");
+function tokensToRegexp(tokens, keys, options) {
+  if (options === void 0) {
+    options = {};
+  }
+  var _a = options.strict, strict = _a === void 0 ? false : _a, _b = options.start, start = _b === void 0 ? true : _b, _c = options.end, end = _c === void 0 ? true : _c, _d = options.encode, encode = _d === void 0 ? function(x) {
+    return x;
+  } : _d, _e = options.delimiter, delimiter = _e === void 0 ? "/#?" : _e, _f = options.endsWith, endsWith = _f === void 0 ? "" : _f;
+  var endsWithRe = "[".concat(escapeString(endsWith), "]|$");
+  var delimiterRe = "[".concat(escapeString(delimiter), "]");
+  var route = start ? "^" : "";
+  for (var _i = 0, tokens_1 = tokens; _i < tokens_1.length; _i++) {
+    var token = tokens_1[_i];
+    if (typeof token === "string") {
+      route += escapeString(encode(token));
+    } else {
+      var prefix = escapeString(encode(token.prefix));
+      var suffix = escapeString(encode(token.suffix));
+      if (token.pattern) {
+        if (keys)
+          keys.push(token);
+        if (prefix || suffix) {
+          if (token.modifier === "+" || token.modifier === "*") {
+            var mod = token.modifier === "*" ? "?" : "";
+            route += "(?:".concat(prefix, "((?:").concat(token.pattern, ")(?:").concat(suffix).concat(prefix, "(?:").concat(token.pattern, "))*)").concat(suffix, ")").concat(mod);
+          } else {
+            route += "(?:".concat(prefix, "(").concat(token.pattern, ")").concat(suffix, ")").concat(token.modifier);
+          }
+        } else {
+          if (token.modifier === "+" || token.modifier === "*") {
+            throw new TypeError('Can not repeat "'.concat(token.name, '" without a prefix and suffix'));
+          }
+          route += "(".concat(token.pattern, ")").concat(token.modifier);
+        }
+      } else {
+        route += "(?:".concat(prefix).concat(suffix, ")").concat(token.modifier);
+      }
+    }
+  }
+  if (end) {
+    if (!strict)
+      route += "".concat(delimiterRe, "?");
+    route += !options.endsWith ? "$" : "(?=".concat(endsWithRe, ")");
+  } else {
+    var endToken = tokens[tokens.length - 1];
+    var isEndDelimited = typeof endToken === "string" ? delimiterRe.indexOf(endToken[endToken.length - 1]) > -1 : endToken === void 0;
+    if (!strict) {
+      route += "(?:".concat(delimiterRe, "(?=").concat(endsWithRe, "))?");
+    }
+    if (!isEndDelimited) {
+      route += "(?=".concat(delimiterRe, "|").concat(endsWithRe, ")");
+    }
+  }
+  return new RegExp(route, flags(options));
+}
+__name(tokensToRegexp, "tokensToRegexp");
+__name2(tokensToRegexp, "tokensToRegexp");
+function pathToRegexp(path, keys, options) {
+  if (path instanceof RegExp)
+    return regexpToRegexp(path, keys);
+  if (Array.isArray(path))
+    return arrayToRegexp(path, keys, options);
+  return stringToRegexp(path, keys, options);
+}
+__name(pathToRegexp, "pathToRegexp");
+__name2(pathToRegexp, "pathToRegexp");
+var escapeRegex = /[.+?^${}()|[\]\\]/g;
+function* executeRequest(request) {
+  const requestPath = new URL(request.url).pathname;
+  for (const route of [...routes].reverse()) {
+    if (route.method && route.method !== request.method) {
+      continue;
+    }
+    const routeMatcher = match(route.routePath.replace(escapeRegex, "\\$&"), {
+      end: false
+    });
+    const mountMatcher = match(route.mountPath.replace(escapeRegex, "\\$&"), {
+      end: false
+    });
+    const matchResult = routeMatcher(requestPath);
+    const mountMatchResult = mountMatcher(requestPath);
+    if (matchResult && mountMatchResult) {
+      for (const handler of route.middlewares.flat()) {
+        yield {
+          handler,
+          params: matchResult.params,
+          path: mountMatchResult.path
+        };
+      }
+    }
+  }
+  for (const route of routes) {
+    if (route.method && route.method !== request.method) {
+      continue;
+    }
+    const routeMatcher = match(route.routePath.replace(escapeRegex, "\\$&"), {
+      end: true
+    });
+    const mountMatcher = match(route.mountPath.replace(escapeRegex, "\\$&"), {
+      end: false
+    });
+    const matchResult = routeMatcher(requestPath);
+    const mountMatchResult = mountMatcher(requestPath);
+    if (matchResult && mountMatchResult && route.modules.length) {
+      for (const handler of route.modules.flat()) {
+        yield {
+          handler,
+          params: matchResult.params,
+          path: matchResult.path
+        };
+      }
+      break;
+    }
+  }
+}
+__name(executeRequest, "executeRequest");
+__name2(executeRequest, "executeRequest");
+var pages_template_worker_default = {
+  async fetch(originalRequest, env, workerContext) {
+    let request = originalRequest;
+    const handlerIterator = executeRequest(request);
+    let data = {};
+    let isFailOpen = false;
+    const next = /* @__PURE__ */ __name2(async (input, init) => {
+      if (input !== void 0) {
+        let url2 = input;
+        if (typeof input === "string") {
+          url2 = new URL(input, request.url).toString();
+        }
+        request = new Request(url2, init);
+      }
+      const result = handlerIterator.next();
+      if (result.done === false) {
+        const { handler, params, path } = result.value;
+        const context = {
+          request: new Request(request.clone()),
+          functionPath: path,
+          next,
+          params,
+          get data() {
+            return data;
+          },
+          set data(value) {
+            if (typeof value !== "object" || value === null) {
+              throw new Error("context.data must be an object");
+            }
+            data = value;
+          },
+          env,
+          waitUntil: workerContext.waitUntil.bind(workerContext),
+          passThroughOnException: () => {
+            isFailOpen = true;
+          }
+        };
+        const response = await handler(context);
+        if (!(response instanceof Response)) {
+          throw new Error("Your Pages function should return a Response");
+        }
+        return cloneResponse(response);
+      } else if ("ASSETS") {
+        const response = await env["ASSETS"].fetch(request);
+        return cloneResponse(response);
+      } else {
+        const response = await fetch(request);
+        return cloneResponse(response);
+      }
+    }, "next");
+    try {
+      return await next();
+    } catch (error) {
+      if (isFailOpen) {
+        const response = await env["ASSETS"].fetch(request);
+        return cloneResponse(response);
+      }
+      throw error;
+    }
+  }
+};
+var cloneResponse = /* @__PURE__ */ __name2((response) => (
+  // https://fetch.spec.whatwg.org/#null-body-status
+  new Response(
+    [101, 204, 205, 304].includes(response.status) ? null : response.body,
+    response
+  )
+), "cloneResponse");
+var drainBody = /* @__PURE__ */ __name2(async (request, env, _ctx, middlewareCtx) => {
+  try {
+    return await middlewareCtx.next(request, env);
+  } finally {
+    try {
+      if (request.body !== null && !request.bodyUsed) {
+        const reader = request.body.getReader();
+        while (!(await reader.read()).done) {
+        }
+      }
+    } catch (e) {
+      console.error("Failed to drain the unused request body.", e);
+    }
+  }
+}, "drainBody");
+var middleware_ensure_req_body_drained_default = drainBody;
+function reduceError(e) {
+  return {
+    name: e?.name,
+    message: e?.message ?? String(e),
+    stack: e?.stack,
+    cause: e?.cause === void 0 ? void 0 : reduceError(e.cause)
+  };
+}
+__name(reduceError, "reduceError");
+__name2(reduceError, "reduceError");
+var jsonError = /* @__PURE__ */ __name2(async (request, env, _ctx, middlewareCtx) => {
+  try {
+    return await middlewareCtx.next(request, env);
+  } catch (e) {
+    const error = reduceError(e);
+    return Response.json(error, {
+      status: 500,
+      headers: { "MF-Experimental-Error-Stack": "true" }
+    });
+  }
+}, "jsonError");
+var middleware_miniflare3_json_error_default = jsonError;
+var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
+  middleware_ensure_req_body_drained_default,
+  middleware_miniflare3_json_error_default
+];
+var middleware_insertion_facade_default = pages_template_worker_default;
+var __facade_middleware__ = [];
+function __facade_register__(...args) {
+  __facade_middleware__.push(...args.flat());
+}
+__name(__facade_register__, "__facade_register__");
+__name2(__facade_register__, "__facade_register__");
+function __facade_invokeChain__(request, env, ctx, dispatch, middlewareChain) {
+  const [head, ...tail] = middlewareChain;
+  const middlewareCtx = {
+    dispatch,
+    next(newRequest, newEnv) {
+      return __facade_invokeChain__(newRequest, newEnv, ctx, dispatch, tail);
+    }
+  };
+  return head(request, env, ctx, middlewareCtx);
+}
+__name(__facade_invokeChain__, "__facade_invokeChain__");
+__name2(__facade_invokeChain__, "__facade_invokeChain__");
+function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
+  return __facade_invokeChain__(request, env, ctx, dispatch, [
+    ...__facade_middleware__,
+    finalMiddleware
+  ]);
+}
+__name(__facade_invoke__, "__facade_invoke__");
+__name2(__facade_invoke__, "__facade_invoke__");
+var __Facade_ScheduledController__ = /* @__PURE__ */ __name(class {
+  constructor(scheduledTime, cron, noRetry) {
+    this.scheduledTime = scheduledTime;
+    this.cron = cron;
+    this.#noRetry = noRetry;
+  }
+  #noRetry;
+  noRetry() {
+    if (!(this instanceof __Facade_ScheduledController__)) {
+      throw new TypeError("Illegal invocation");
+    }
+    this.#noRetry();
+  }
+}, "__Facade_ScheduledController__");
+__name2(__Facade_ScheduledController__, "__Facade_ScheduledController__");
+function wrapExportedHandler(worker) {
+  if (__INTERNAL_WRANGLER_MIDDLEWARE__ === void 0 || __INTERNAL_WRANGLER_MIDDLEWARE__.length === 0) {
+    return worker;
+  }
+  for (const middleware of __INTERNAL_WRANGLER_MIDDLEWARE__) {
+    __facade_register__(middleware);
+  }
+  const fetchDispatcher = /* @__PURE__ */ __name2(function(request, env, ctx) {
+    if (worker.fetch === void 0) {
+      throw new Error("Handler does not export a fetch() function.");
+    }
+    return worker.fetch(request, env, ctx);
+  }, "fetchDispatcher");
+  return {
+    ...worker,
+    fetch(request, env, ctx) {
+      const dispatcher = /* @__PURE__ */ __name2(function(type, init) {
+        if (type === "scheduled" && worker.scheduled !== void 0) {
+          const controller = new __Facade_ScheduledController__(
+            Date.now(),
+            init.cron ?? "",
+            () => {
+            }
+          );
+          return worker.scheduled(controller, env, ctx);
+        }
+      }, "dispatcher");
+      return __facade_invoke__(request, env, ctx, dispatcher, fetchDispatcher);
+    }
+  };
+}
+__name(wrapExportedHandler, "wrapExportedHandler");
+__name2(wrapExportedHandler, "wrapExportedHandler");
+function wrapWorkerEntrypoint(klass) {
+  if (__INTERNAL_WRANGLER_MIDDLEWARE__ === void 0 || __INTERNAL_WRANGLER_MIDDLEWARE__.length === 0) {
+    return klass;
+  }
+  for (const middleware of __INTERNAL_WRANGLER_MIDDLEWARE__) {
+    __facade_register__(middleware);
+  }
+  return class extends klass {
+    #fetchDispatcher = (request, env, ctx) => {
+      this.env = env;
+      this.ctx = ctx;
+      if (super.fetch === void 0) {
+        throw new Error("Entrypoint class does not define a fetch() function.");
+      }
+      return super.fetch(request);
+    };
+    #dispatcher = (type, init) => {
+      if (type === "scheduled" && super.scheduled !== void 0) {
+        const controller = new __Facade_ScheduledController__(
+          Date.now(),
+          init.cron ?? "",
+          () => {
+          }
+        );
+        return super.scheduled(controller);
+      }
+    };
+    fetch(request) {
+      return __facade_invoke__(
+        request,
+        this.env,
+        this.ctx,
+        this.#dispatcher,
+        this.#fetchDispatcher
+      );
+    }
+  };
+}
+__name(wrapWorkerEntrypoint, "wrapWorkerEntrypoint");
+__name2(wrapWorkerEntrypoint, "wrapWorkerEntrypoint");
+var WRAPPED_ENTRY;
+if (typeof middleware_insertion_facade_default === "object") {
+  WRAPPED_ENTRY = wrapExportedHandler(middleware_insertion_facade_default);
+} else if (typeof middleware_insertion_facade_default === "function") {
+  WRAPPED_ENTRY = wrapWorkerEntrypoint(middleware_insertion_facade_default);
+}
+var middleware_loader_entry_default = WRAPPED_ENTRY;
+
+// ../tools/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts
+var drainBody2 = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx) => {
+  try {
+    return await middlewareCtx.next(request, env);
+  } finally {
+    try {
+      if (request.body !== null && !request.bodyUsed) {
+        const reader = request.body.getReader();
+        while (!(await reader.read()).done) {
+        }
+      }
+    } catch (e) {
+      console.error("Failed to drain the unused request body.", e);
+    }
+  }
+}, "drainBody");
+var middleware_ensure_req_body_drained_default2 = drainBody2;
+
+// ../tools/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts
+function reduceError2(e) {
+  return {
+    name: e?.name,
+    message: e?.message ?? String(e),
+    stack: e?.stack,
+    cause: e?.cause === void 0 ? void 0 : reduceError2(e.cause)
+  };
+}
+__name(reduceError2, "reduceError");
+var jsonError2 = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx) => {
+  try {
+    return await middlewareCtx.next(request, env);
+  } catch (e) {
+    const error = reduceError2(e);
+    return Response.json(error, {
+      status: 500,
+      headers: { "MF-Experimental-Error-Stack": "true" }
+    });
+  }
+}, "jsonError");
+var middleware_miniflare3_json_error_default2 = jsonError2;
+
+// .wrangler/tmp/bundle-eYX1KN/middleware-insertion-facade.js
+var __INTERNAL_WRANGLER_MIDDLEWARE__2 = [
+  middleware_ensure_req_body_drained_default2,
+  middleware_miniflare3_json_error_default2
+];
+var middleware_insertion_facade_default2 = middleware_loader_entry_default;
+
+// ../tools/node_modules/wrangler/templates/middleware/common.ts
+var __facade_middleware__2 = [];
+function __facade_register__2(...args) {
+  __facade_middleware__2.push(...args.flat());
+}
+__name(__facade_register__2, "__facade_register__");
+function __facade_invokeChain__2(request, env, ctx, dispatch, middlewareChain) {
+  const [head, ...tail] = middlewareChain;
+  const middlewareCtx = {
+    dispatch,
+    next(newRequest, newEnv) {
+      return __facade_invokeChain__2(newRequest, newEnv, ctx, dispatch, tail);
+    }
+  };
+  return head(request, env, ctx, middlewareCtx);
+}
+__name(__facade_invokeChain__2, "__facade_invokeChain__");
+function __facade_invoke__2(request, env, ctx, dispatch, finalMiddleware) {
+  return __facade_invokeChain__2(request, env, ctx, dispatch, [
+    ...__facade_middleware__2,
+    finalMiddleware
+  ]);
+}
+__name(__facade_invoke__2, "__facade_invoke__");
+
+// .wrangler/tmp/bundle-eYX1KN/middleware-loader.entry.ts
+var __Facade_ScheduledController__2 = class {
+  constructor(scheduledTime, cron, noRetry) {
+    this.scheduledTime = scheduledTime;
+    this.cron = cron;
+    this.#noRetry = noRetry;
+  }
+  #noRetry;
+  noRetry() {
+    if (!(this instanceof __Facade_ScheduledController__2)) {
+      throw new TypeError("Illegal invocation");
+    }
+    this.#noRetry();
+  }
+};
+__name(__Facade_ScheduledController__2, "__Facade_ScheduledController__");
+function wrapExportedHandler2(worker) {
+  if (__INTERNAL_WRANGLER_MIDDLEWARE__2 === void 0 || __INTERNAL_WRANGLER_MIDDLEWARE__2.length === 0) {
+    return worker;
+  }
+  for (const middleware of __INTERNAL_WRANGLER_MIDDLEWARE__2) {
+    __facade_register__2(middleware);
+  }
+  const fetchDispatcher = /* @__PURE__ */ __name(function(request, env, ctx) {
+    if (worker.fetch === void 0) {
+      throw new Error("Handler does not export a fetch() function.");
+    }
+    return worker.fetch(request, env, ctx);
+  }, "fetchDispatcher");
+  return {
+    ...worker,
+    fetch(request, env, ctx) {
+      const dispatcher = /* @__PURE__ */ __name(function(type, init) {
+        if (type === "scheduled" && worker.scheduled !== void 0) {
+          const controller = new __Facade_ScheduledController__2(
+            Date.now(),
+            init.cron ?? "",
+            () => {
+            }
+          );
+          return worker.scheduled(controller, env, ctx);
+        }
+      }, "dispatcher");
+      return __facade_invoke__2(request, env, ctx, dispatcher, fetchDispatcher);
+    }
+  };
+}
+__name(wrapExportedHandler2, "wrapExportedHandler");
+function wrapWorkerEntrypoint2(klass) {
+  if (__INTERNAL_WRANGLER_MIDDLEWARE__2 === void 0 || __INTERNAL_WRANGLER_MIDDLEWARE__2.length === 0) {
+    return klass;
+  }
+  for (const middleware of __INTERNAL_WRANGLER_MIDDLEWARE__2) {
+    __facade_register__2(middleware);
+  }
+  return class extends klass {
+    #fetchDispatcher = (request, env, ctx) => {
+      this.env = env;
+      this.ctx = ctx;
+      if (super.fetch === void 0) {
+        throw new Error("Entrypoint class does not define a fetch() function.");
+      }
+      return super.fetch(request);
+    };
+    #dispatcher = (type, init) => {
+      if (type === "scheduled" && super.scheduled !== void 0) {
+        const controller = new __Facade_ScheduledController__2(
+          Date.now(),
+          init.cron ?? "",
+          () => {
+          }
+        );
+        return super.scheduled(controller);
+      }
+    };
+    fetch(request) {
+      return __facade_invoke__2(
+        request,
+        this.env,
+        this.ctx,
+        this.#dispatcher,
+        this.#fetchDispatcher
+      );
+    }
+  };
+}
+__name(wrapWorkerEntrypoint2, "wrapWorkerEntrypoint");
+var WRAPPED_ENTRY2;
+if (typeof middleware_insertion_facade_default2 === "object") {
+  WRAPPED_ENTRY2 = wrapExportedHandler2(middleware_insertion_facade_default2);
+} else if (typeof middleware_insertion_facade_default2 === "function") {
+  WRAPPED_ENTRY2 = wrapWorkerEntrypoint2(middleware_insertion_facade_default2);
+}
+var middleware_loader_entry_default2 = WRAPPED_ENTRY2;
+export {
+  __INTERNAL_WRANGLER_MIDDLEWARE__2 as __INTERNAL_WRANGLER_MIDDLEWARE__,
+  middleware_loader_entry_default2 as default
+};
+//# sourceMappingURL=functionsWorker-0.256230201457762.js.map
