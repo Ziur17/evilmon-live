@@ -171,7 +171,10 @@ body.liviano nav{background:rgba(8,4,16,.96)}
 .ctaMom{display:inline-flex;align-items:center;gap:16px;margin:26px auto 4px;padding:14px 26px 14px 18px;border-radius:999px;cursor:pointer;text-align:left;color:#fff;text-decoration:none;background:linear-gradient(90deg,rgba(255,61,61,.95),rgba(255,138,0,.95));box-shadow:0 8px 30px rgba(255,90,30,.45);animation:ctaPulso 2.4s ease-in-out infinite;transition:transform .2s}
 .ctaMom:hover{transform:translateY(-3px) scale(1.03)}.ctaMom .ico{font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.25)}
 .ctaMom b{display:block;font-family:Burbank,Impact,sans-serif;font-size:clamp(20px,2vw,28px);letter-spacing:.5px;line-height:1.1}.ctaMom small{display:block;font-size:14px;opacity:.9;font-weight:600}
-.ctaMom .fl{font-size:28px;font-weight:900;transition:transform .2s}.ctaMom:hover .fl{transform:translateX(5px)}
+.ctaMom .fl{font-size:28px;font-weight:900;transition:transform .2s}
+.ctaDos{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}.ctaDos .ctaMom{margin-left:0;margin-right:0}
+.ctaPub{background:linear-gradient(90deg,rgba(124,77,255,.95),rgba(52,140,255,.95))!important;box-shadow:0 6px 20px rgba(90,90,255,.35)!important}
+@media (max-width:560px){.ctaDos{gap:8px;flex-wrap:nowrap}.ctaDos .ctaMom{padding:6px 12px 6px 6px!important;gap:8px!important}.ctaDos .ctaMom .fl{display:none}.ctaDos .ctaMom b{font-size:15px!important}}.ctaMom:hover .fl{transform:translateX(5px)}
 @keyframes ctaPulso{0%,100%{box-shadow:0 8px 30px rgba(255,90,30,.45)}50%{box-shadow:0 8px 44px rgba(255,90,30,.8)}}
 .irVer{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:linear-gradient(90deg,#ff3d3d,#ff8a00);color:#fff;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(255,90,30,.4);transition:transform .15s}
 .irVer:hover{transform:translateY(-2px)}.irVer img,.irVer svg{width:18px;height:18px;object-fit:contain}.irVer b{font-size:16px}
@@ -949,7 +952,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
         <div class="stat" data-ir="participantes"><b id="sPart">–</b><span>Participantes</span></div>
         <div class="stat" data-ir="vivo"><b id="sVis">–</b><span>Espectadores</span></div>
       </div>
-      <a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b>Ver mejores momentos</b></span><span class="fl">→</span></a>
+      <div class="ctaDos"><a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b>Ver momentos</b></span><span class="fl">→</span></a><a class="ctaMom ctaPub" data-ir="publicaciones"><span class="ico">🖼</span><span><b>Ver publicaciones</b></span><span class="fl">→</span></a></div>
       <div class="tira" id="tira" style="display:none"><div class="cab"><b>En vivo ahora</b><a data-ir="vivo">Ver todos →</a></div><div class="tiraG" id="tiraG"></div></div>
       <div class="bajar">⌄</div>
     </div>
