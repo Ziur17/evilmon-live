@@ -963,6 +963,11 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .ctaDos .ctaMom>span:nth-child(2){min-width:0}
   .ctaDos .vr,.ctaDos .ctaMom .fl{display:none!important}
 }
+
+/* Participantes: barra con Roleadores al lado del buscador y equipo mini sin salirse */
+.barra:has(#bRolP){flex-wrap:nowrap}.barra:has(#bRolP) input{min-width:0}
+.verEq .mi{width:100%;max-width:100%;overflow:hidden}.verEq .mi img{flex:0 1 26px;min-width:0;height:auto;aspect-ratio:1;object-fit:contain}
+@media (max-width:560px){.barra .bRol{font-size:14px!important;padding:10px 12px!important}.barra:has(#bRolP){gap:8px}}
 </style>
 </head>
 <body class="inicio">
@@ -1418,7 +1423,8 @@ function tarjetaRol(r){ const v=canalDe(r.slug)||{}, d=document.createElement("d
 function pintarRolP(){ const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
   const L=roleadores().filter(r=>!q||r.slug.includes(q)||sinTildes(nombre(r.slug)+" "+(r.personaje||"")).includes(q)).sort((a,b)=>(!!(canalDe(b.slug)||{}).vivo-!!(canalDe(a.slug)||{}).vivo)||nombre(a.slug).localeCompare(nombre(b.slug)));
   L.forEach(r=>g.appendChild(tarjetaRol(r))); if(!L.length) g.innerHTML='<div class="vacio">'+(q?"Nadie con ese nombre":"Aún no hay roleadores")+'</div>'; }
-$("#bRolP").onclick=()=>{ ROL_P=!ROL_P; $("#bRolP").classList.toggle("on",ROL_P); $("#rolCabP").style.display=ROL_P?"":"none"; $("#buscar").placeholder=ROL_P?"🔍 Buscar roleador o personaje…":"🔍 Buscar participante…"; pintarParticipantes(); };
+$("#bRolP").onclick=()=>{ ROL_P=!ROL_P; $("#bRolP").classList.toggle("on",ROL_P); $("#rolCabP").style.display=ROL_P?"":"none"; $("#buscar").placeholder=innerWidth<=560?"🔍 Buscar…":ROL_P?"🔍 Buscar roleador o personaje…":"🔍 Buscar participante…"; pintarParticipantes(); };
+if(innerWidth<=560) $("#buscar").placeholder="🔍 Buscar…";
 $("#bRolV").onclick=()=>{ ROL_V=!ROL_V; $("#bRolV").classList.toggle("on",ROL_V); $("#rolCabV").style.display=ROL_V?"":"none"; ["#bElegir","#bAvisos"].forEach(x=>$(x).style.display=ROL_V?"none":""); pintarVivo(); };
 function pintarParticipantes(){ if(pagActual()!=="participantes"){ PART_PEND=true; return; } PART_PEND=false; $("#gridP").classList.toggle("rolG",ROL_P); if(ROL_P) return pintarRolP(); const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
   const L=P.participantes.filter(p=>!q || p.slug.includes(q) || sinTildes(nombre(p.slug)).includes(q));
