@@ -1516,7 +1516,7 @@ function pintarParticipantes(){ if(pagActual()!=="participantes"){ PART_PEND=tru
     d.appendChild(a); const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n);
     d.appendChild(redesDe(p));
     const eq=EQ&&(EQ.equipos||{})[p.slug]; if(eq&&(eq.pk||[]).length){ const b=document.createElement("button"); b.className="verEq"; b.title="Ver el equipo de "+nombre(p.slug);
-      b.innerHTML=`<span class="mi">${eq.pk.slice(0,6).map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}>`).join("")}</span><b>Ver equipo</b>`; b.onclick=()=>{ eqVer(p.slug); ev("part:equipo:"+p.slug); }; d.appendChild(b); }
+      b.innerHTML=`<span class="mi">${eq.pk.slice(0,6).map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}>`).join("")}</span><b>Ver equipo</b>`; b.onclick=async()=>{ await ir("equipos"); eqVer(p.slug); ev("part:equipo:"+p.slug); }; d.appendChild(b); }
     g.appendChild(d); }
   if(!L.length) g.innerHTML='<div class="vacio">Nadie con ese nombre</div>'; }
 $("#buscar").oninput=pintarParticipantes;
