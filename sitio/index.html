@@ -1047,6 +1047,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 body.tactil .encVacio::before{content:"📷 Toca para elegir una imagen";font-weight:800;color:var(--oro);font-size:17px}
 
 @media (max-width:900px),(hover:none) and (pointer:coarse){.kcSoloPc{display:none!important}}
+
+/* Ventanas abiertas: la rueda/dedo no mueve la página de atrás */
+.capa,.capa *,.visor,.visor *{overscroll-behavior:contain}
+html:has(.capa.on),html:has(.visor.on){overflow:hidden}
 </style>
 </head>
 <body class="inicio">
