@@ -1683,7 +1683,7 @@ $("#bRolP").onclick=()=>{ ROL_P=!ROL_P; $("#bRolP").classList.toggle("on",ROL_P)
 if(innerWidth<=560) $("#buscar").placeholder="🔍 Buscar…";
 $("#bRolV").onclick=()=>{ ROL_V=!ROL_V; $("#bRolV").classList.toggle("on",ROL_V); $("#rolCabV").style.display=ROL_V?"":"none"; ["#bElegir","#bAvisos"].forEach(x=>$(x).style.display=ROL_V?"none":""); pintarVivo(); };
 function pintarParticipantes(){ if(pagActual()!=="participantes"){ PART_PEND=true; return; } PART_PEND=false; $("#gridP").classList.toggle("rolG",ROL_P); if(ROL_P) return pintarRolP(); const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
-  const L=P.participantes.filter(p=>!q || p.slug.includes(q) || sinTildes(nombre(p.slug)).includes(q)).sort((a,b)=>!!a.fuera-!!b.fuera);
+  const L=P.participantes.filter(p=>!q || p.slug.includes(q) || sinTildes(nombre(p.slug)).includes(q));
   for(const p of L){ if(p.fuera){ g.appendChild(tarjetaFuera(p)); continue; } const v=V.canales[p.slug]||{}, d=document.createElement("div"); d.className="part cc"+(v.vivo?" vivo":""); d.dataset.slug=p.slug;
     const a=enlace(kUrl(p.slug),"cartaL","","Ir a su Kick");
     if(p.carta){ const i=document.createElement("img"); i.src=p.carta; i.alt="Carta de "+nombre(p.slug); i.loading="lazy"; i.decoding="async"; a.appendChild(i); }
