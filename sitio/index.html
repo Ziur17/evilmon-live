@@ -1216,6 +1216,14 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 /* Inicio: 3 botones (momentos, publicaciones, equipos) en una sola fila; en celular, ícono arriba y texto abajo */
 @media (min-width:561px){.ctaDos{flex-wrap:nowrap!important;width:max-content;max-width:94vw;margin-left:0!important;margin-right:0!important;align-self:center}.ctaDos .ctaMom{min-width:0}}
 @media (max-width:560px){.ctaDos .ctaMom{flex-direction:column;justify-content:center;border-radius:16px!important;padding:7px 4px 8px!important;gap:3px!important}.ctaDos .ctaMom b{font-size:13.5px!important;overflow:visible!important;text-overflow:clip!important}.ctaDos .ctaMom>span:nth-child(2){text-align:center}}
+/* Barra de desplazamiento con el estilo de la página (rojo → dorado). Donde se ocultó a propósito (scrollbar-width:none) sigue oculta */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:99px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff3d3d,#ffc83a);border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(90deg,#ff3d3d,#ffc83a);background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+@supports (-moz-appearance:none){*{scrollbar-color:#ff7a33 rgba(255,255,255,.05)}}
 </style>
 </head>
 <body class="inicio">
