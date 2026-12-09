@@ -1174,8 +1174,9 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 #ficEvo .pk b{font-size:clamp(9.5px,3cqw,14.5px);overflow-wrap:anywhere;display:block;max-width:25cqw;margin:0 auto}#ficEvo .pk{flex-shrink:1}
 #ficEvo .fl{font-size:clamp(8.5px,2.5cqw,12.5px);max-width:23cqw;overflow-wrap:anywhere;hyphens:auto}#ficEvo .fl::before{font-size:clamp(16px,5cqw,26px)}
 #ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk img{width:clamp(34px,10cqw,56px);height:clamp(34px,10cqw,56px)}#ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk b{font-size:clamp(9.5px,2.6cqw,12.5px)}
-#ficEvo .evoRam:has(>.evoRow:nth-child(4)){display:grid;grid-template-columns:repeat(2,auto);gap:4px 2cqw}
-#ficEvo .evo:has(.evoRam>.evoRow:nth-child(4)) .fl{font-size:clamp(8.5px,2.2cqw,11px);max-width:20cqw}
+/* Ramas (Eevee, Gloom…): todas una debajo de otra, unidas por una línea a la izquierda, para que se entienda que salen del mismo Pokémon */
+#ficEvo .evoRam:has(>.evoRow:nth-child(2)){border-left:2px solid rgba(255,200,58,.45);border-radius:10px;padding:2px 0 2px 1.6cqw;gap:6px}#ficEvo .evoRam:has(>.evoRow:nth-child(2))>.evoRow>.fl{width:23cqw;max-width:230px;flex:none}
+
 
 .momFmtTabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}.momFmtTabs .admT{font-size:15px;padding:10px 20px}
 
@@ -3257,7 +3258,7 @@ async function ficha(id){ await Promise.all([pkCargar(),cdexCargar()]); const o=
     </div><div class="ficPie">Datos de ${esc(CDEX.v||"Cobblemon")} base. El servidor de EvilMon puede tener cambios.</div>`;
   C.querySelector("h3").textContent=o.n; C.querySelector(".ficH p").textContent= asp? "" : ((e&&e.de)||""); // las formas regionales no traen descripción propia
   C.querySelector("#ficSh").onclick=()=>{ shiny=!shiny; $("#ficImg").src=pkImg(o.id,shiny); };
-  ficEvo(e,asp,o.id); ficDrops(); $("#cFic").classList.add("on"); $("#ficC").scrollTop=0; ev("pokedex:"+o.d); }
+  ficEvo(e,asp,o.id); { const fb=$("#ficEvo").closest(".ficB"); fb.style.gridColumn= $("#ficEvo .evoRam>.evoRow:nth-child(4)")? "1/-1" : ""; } ficDrops(); $("#cFic").classList.add("on"); $("#ficC").scrollTop=0; ev("pokedex:"+o.d); }
 // En la ficha, los objetos que suelta se pueden abrir (si están en la lista de objetos)
 let MCO=null; async function mcoCargar(){ if(MCO) return MCO; try{ MCO=await fetch("objetos_mc.json").then(r=>r.json()); }catch(e){ MCO={m:{}}; } return MCO; }
 // Objetos de Minecraft que sueltan los Pokémon (vienen en inglés): nombre en español + su ícono
