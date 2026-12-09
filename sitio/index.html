@@ -1176,6 +1176,18 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 #ficEvo .evo:has(.evoRam>.evoRow:nth-child(4)) .fl{font-size:clamp(9px,2.2cqw,11px);max-width:15cqw}
 
 .momFmtTabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}.momFmtTabs .admT{font-size:15px;padding:10px 20px}
+
+/* Roleadores con varios personajes */
+.rolC .cartaL{position:relative}
+.rolMasF{position:absolute;right:6%;bottom:4%;display:flex}.rolMasF img{width:34%;max-width:64px;min-width:38px;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #1c1030;box-shadow:0 4px 12px rgba(0,0,0,.5);margin-left:-12px}
+.rolMasN{text-align:center;font-size:13px;font-weight:700;color:#c9b3ec;margin:-2px 6px 6px;line-height:1.3}
+.rolBloque{display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.18);border-radius:12px;padding:6px}
+.rolMasAdm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-left:64px}
+.rolMasFila{display:flex;align-items:center;gap:6px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);border-radius:10px;padding:4px 6px}
+.rolMasFila .av{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;padding:0;border:2px dashed rgba(168,85,247,.6);cursor:pointer;background:none;color:#fff;font-size:15px}.rolMasFila .av img{width:100%;height:100%;object-fit:cover}
+.rolMasFila input{width:150px;min-width:0}
+.rolAdm input{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#fff;font:inherit;font-size:13.5px;padding:6px 9px}.rolAdm input:focus{outline:none;border-color:var(--oro)}
+@media (max-width:760px){.rolMasAdm{padding-left:0}.rolMasFila{flex:1 1 100%}.rolMasFila input{flex:1;width:auto}}
 </style>
 </head>
 <body class="inicio">
@@ -1633,12 +1645,15 @@ const roleadores=()=>(P&&P.roleadores)||[];
 function tarjetaRol(r){ const v=canalDe(r.slug)||{}, d=document.createElement("div"); d.className="part cc rolC"+(v.vivo?" vivo":""); d.dataset.slug=r.slug;
   const a=enlace(kUrl(r.slug),"cartaL","","Ir a su Kick"); const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(r.slug)); a.appendChild(c);
   if(v.vivo){ const b=document.createElement("span"); b.className="enVivo"; b.textContent="EN VIVO"; a.appendChild(b); }
+  const mas=(r.mas||[]).filter(x=>x&&(x.personaje||x.foto));
+  if(mas.some(x=>x.foto)){ const mb=document.createElement("div"); mb.className="rolMasF"; mas.filter(x=>x.foto).slice(0,4).forEach(x=>{ const im=document.createElement("img"); im.src=x.foto; im.alt=""; im.loading="lazy"; im.title=x.personaje||""; mb.appendChild(im); }); a.appendChild(mb); }
   d.appendChild(a);
   if(r.personaje){ const pj=document.createElement("div"); pj.className="rolPj"; pj.textContent=r.personaje; d.appendChild(pj); }
+  const nm=mas.map(x=>x.personaje).filter(Boolean); if(nm.length){ const t=document.createElement("div"); t.className="rolMasN"; t.textContent="También: "+nm.join(" · "); d.appendChild(t); }
   const n=document.createElement("div"); n.className="rolSt"; n.textContent=(r.personaje?"🎭 ":"")+nombre(r.slug); d.appendChild(n);
   const re=document.createElement("div"); re.className="redes"; re.appendChild(redK(r.slug,v.vivo?"Ver en vivo":"Ver su canal")); d.appendChild(re); return d; }
 function pintarRolP(){ const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
-  const L=roleadores().filter(r=>!q||r.slug.includes(q)||sinTildes(nombre(r.slug)+" "+(r.personaje||"")).includes(q)).sort((a,b)=>(!!(canalDe(b.slug)||{}).vivo-!!(canalDe(a.slug)||{}).vivo)||nombre(a.slug).localeCompare(nombre(b.slug)));
+  const L=roleadores().filter(r=>!q||r.slug.includes(q)||sinTildes(nombre(r.slug)+" "+(r.personaje||"")+" "+(r.mas||[]).map(x=>x.personaje||"").join(" ")).includes(q)).sort((a,b)=>(!!(canalDe(b.slug)||{}).vivo-!!(canalDe(a.slug)||{}).vivo)||nombre(a.slug).localeCompare(nombre(b.slug)));
   L.forEach(r=>g.appendChild(tarjetaRol(r))); if(!L.length) g.innerHTML='<div class="vacio">'+(q?"Nadie con ese nombre":"Aún no hay roleadores")+'</div>'; }
 $("#bRolP").onclick=()=>{ ROL_P=!ROL_P; $("#bRolP").classList.toggle("on",ROL_P); $("#rolCabP").style.display=ROL_P?"":"none"; $("#buscar").placeholder=innerWidth<=560?"🔍 Buscar…":ROL_P?"🔍 Buscar roleador o personaje…":"🔍 Buscar participante…"; pintarParticipantes(); };
 if(innerWidth<=560) $("#buscar").placeholder="🔍 Buscar…";
@@ -2407,7 +2422,19 @@ function admPintarRol(L){ if(!ADM.rol) ADM.rol=JSON.parse(JSON.stringify(ADM.dat
       try{ const up=await admPedir("POST",{accion:"subirPub",datos:{imagen:rr.url}}); r.foto=up.url; sucio(); admPintar(); }catch(e){ alertaAdm("No se pudo subir: "+e.message); } };
     av.onclick=()=>foto(null); f.addEventListener("paste",e=>{ const x=[...((e.clipboardData||{}).items||[])].find(y=>y.type.startsWith("image/")); if(x){ e.preventDefault(); foto(x.getAsFile()); } });
     const fq=f.querySelector("[data-fq]"); if(fq) fq.onclick=()=>{ delete r.foto; sucio(); admPintar(); };
-    f.querySelector("[data-q]").onclick=()=>{ R.splice(i,1); sucio(); admPintar(); }; lista.appendChild(f); });
+    f.querySelector("[data-q]").onclick=()=>{ R.splice(i,1); sucio(); admPintar(); };
+    // Otros personajes del mismo roleador
+    const ex=document.createElement("div"); ex.className="rolMasAdm";
+    (r.mas||[]).forEach((m,j)=>{ const e=document.createElement("div"); e.className="rolMasFila"; e.innerHTML='<button class="av" title="Foto del personaje (clic o pega una imagen)"></button><input maxlength="60" placeholder="Otro personaje"><button class="btn sm bDel" title="Quitar este personaje">🗑</button>';
+      const eav=e.querySelector(".av"); if(m.foto){ const im=document.createElement("img"); im.src=m.foto; im.alt=""; eav.appendChild(im); } else eav.textContent="📷";
+      const ei=e.querySelector("input"); ei.value=m.personaje||""; ei.oninput=()=>{ m.personaje=ei.value.trim(); sucio(); };
+      const efoto=async archivo=>{ const rr=await encuadrarMini("cuadrada",{formatos:["cuadrada"],titulo:"🖼 Foto de "+(m.personaje||"otro personaje"),local:true,archivo}); if(!rr) return;
+        try{ const up=await admPedir("POST",{accion:"subirPub",datos:{imagen:rr.url}}); m.foto=up.url; sucio(); admPintar(); }catch(err){ alertaAdm("No se pudo subir: "+err.message); } };
+      eav.onclick=()=>efoto(null); e.addEventListener("paste",ev=>{ const x=[...((ev.clipboardData||{}).items||[])].find(y=>y.type.startsWith("image/")); if(x){ ev.preventDefault(); ev.stopPropagation(); efoto(x.getAsFile()); } });
+      e.querySelector(".bDel").onclick=()=>{ r.mas.splice(j,1); if(!r.mas.length) delete r.mas; sucio(); admPintar(); };
+      ex.appendChild(e); });
+    if((r.mas||[]).length<6){ const ad=document.createElement("button"); ad.className="btn sm"; ad.textContent="➕ Otro personaje"; ad.onclick=()=>{ (r.mas=r.mas||[]).push({personaje:""}); sucio(); admPintar(); }; ex.appendChild(ad); }
+    const caja=document.createElement("div"); caja.className="rolBloque"; caja.append(f,ex); lista.appendChild(caja); });
   const slugDeTxt=t=>String(t||"").trim().toLowerCase().replace(/^.*kick\.com\//,"").replace(/^@/,"").replace(/[^a-z0-9_-]/g,"");
   bx.querySelector("[data-add]").onclick=()=>{ const sl=slugDeTxt(bx.querySelector("[data-n=slug]").value); if(!sl) return; if(!R.some(r=>r.slug===sl)) R.push({slug:sl,personaje:bx.querySelector("[data-n=pj]").value.trim()}); sucio(); admPintar(); };
   const env=bx.querySelector(".rolEnv");

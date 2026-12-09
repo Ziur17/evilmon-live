@@ -76,7 +76,8 @@ export async function onRequest({ request, env, waitUntil }) {
   const { accion, id, datos = {}, uso } = await request.json().catch(() => ({}));
   if (accion === "guardarRoleadores") {
     const vistos = new Set();
-    const lista = (Array.isArray(datos.roleadores) ? datos.roleadores : []).map(r => ({ slug: String(r.slug || "").toLowerCase().replace(/^.*kick\.com\//, "").replace(/[^a-z0-9_-]/g, "").slice(0, 40), personaje: String(r.personaje || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60), ...(/^\/api\/carta\/[\w-]+(\?v=\d+)?$/.test(String(r.foto || "")) ? { foto: r.foto } : {}), ...(r.nombre ? { nombre: String(r.nombre).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 40) } : {}) }))
+    const lista = (Array.isArray(datos.roleadores) ? datos.roleadores : []).map(r => ({ slug: String(r.slug || "").toLowerCase().replace(/^.*kick\.com\//, "").replace(/[^a-z0-9_-]/g, "").slice(0, 40), personaje: String(r.personaje || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60), ...(/^\/api\/carta\/[\w-]+(\?v=\d+)?$/.test(String(r.foto || "")) ? { foto: r.foto } : {}), ...(r.nombre ? { nombre: String(r.nombre).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 40) } : {}),
+        ...(() => { const mas = (Array.isArray(r.mas) ? r.mas : []).slice(0, 6).map(m => ({ personaje: String((m && m.personaje) || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 60), ...(/^\/api\/carta\/[\w-]+(\?v=\d+)?$/.test(String((m && m.foto) || "")) ? { foto: m.foto } : {}) })).filter(m => m.personaje || m.foto); return mas.length ? { mas } : {}; })() }))
       .filter(r => r.slug && !vistos.has(r.slug) && vistos.add(r.slug)).slice(0, 200);
     await env.BUZON.put("roleadores", JSON.stringify(lista)); await borrarCache("roleadores"); await borrarCache("vivo");
     return resp({ ok: true, roleadores: lista });
