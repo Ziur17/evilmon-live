@@ -1210,6 +1210,8 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .parFila.fuera{opacity:.6;filter:grayscale(.8)}.abB.on{background:#555!important;border-color:#aaa!important;color:#fff!important}
 
 .eqCard.eqFuera{filter:grayscale(1) brightness(.8);cursor:default!important}.eqCard.eqFuera:hover{transform:none!important;box-shadow:none!important}
+/* Pantallas grandes: la ficha del Pokémon, la del objeto y la del equipo se agrandan (--mz lo pone el JS según la ventana) */
+@media (min-width:1500px) and (min-height:950px){.capa .modal.fic,.capa .modal.eqVer{zoom:var(--mz,1)}.capa .modal.fic{width:calc(94vw / var(--mz,1));max-height:calc(88vh / var(--mz,1))}.capa .modal.eqVer{max-height:calc(88vh / var(--mz,1))}}
 </style>
 </head>
 <body class="inicio">
@@ -3278,6 +3280,7 @@ function ficEvo(e,asp,idYo){ const box=$("#ficEvo"); if(!e){ box.textContent="�
   box.innerHTML= raiz&&raiz.ev.length? `<div class="evo">${h}</div>${para}` : `<div class="evo">${h}</div><div style="color:var(--gris);font-size:12.5px;margin-top:4px">No evoluciona.</div>`;
   objCargar().then(()=>box.querySelectorAll("[data-ob]").forEach(x=>{ const ob=x.dataset.ob, it=OBJ.items.find(o=>o.n===ob)||OBJ.items.filter(o=>ob.startsWith(o.n+" ")).sort((a,b)=>b.n.length-a.n.length)[0]; if(it&&it.i!=null&&!x.querySelector(".oIc")){ const em=x.querySelector(".evE"); if(em&&em.textContent==="🎒") em.remove(); x.insertAdjacentHTML("afterbegin",oIc(it.i,18)); } }));
   box.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>ficha(+b.dataset.id)); }
+{ const mz=()=>document.documentElement.style.setProperty("--mz",Math.max(1,Math.min(1.6,innerWidth/1500,innerHeight/950)).toFixed(3)); mz(); addEventListener("resize",mz); }
 $("#xFic").onclick=()=>$("#cFic").classList.remove("on"); $("#cFic").onclick=e=>{ if(e.target.id==="cFic") $("#cFic").classList.remove("on"); };
 // sub-pestañas de Equipos
 let DEX_N=120;
