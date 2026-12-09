@@ -356,6 +356,8 @@ nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,
 .sugResp textarea{width:100%;font:inherit;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);color:#fff;resize:vertical}
 .srImg{display:flex;gap:6px;align-items:flex-start;margin-top:6px}.srImg:empty{display:none}.srImg img{max-width:200px;max-height:140px;border-radius:8px;cursor:zoom-in}.srBt{display:flex;gap:8px;align-items:center;margin-top:6px}.srMsg{flex:1;font-size:12.5px;color:var(--gris)}
 .chkAv{flex-direction:row!important;align-items:center;gap:8px;font-weight:700}.chkAv input{width:18px;height:18px}
+#bSug{position:relative}#bSug.conResp::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--rojo);box-shadow:0 0 0 2px #0b0614}
+.misSugB{padding:10px 18px 0}.misSugB b{background:var(--rojo);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;margin-left:4px}.misSugB b:empty{display:none}.espera{font-size:13px;color:var(--gris);padding:2px 4px}
 .respL{padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow:auto}.respI{display:flex;flex-direction:column;gap:8px}
 .respI small{display:block;font-size:11.5px;color:var(--gris);font-weight:700;margin-bottom:3px}.respI p{margin:0;white-space:pre-wrap;line-height:1.45}
 .tuSug{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}.nuestra{background:rgba(83,252,24,.08);border:1px solid rgba(83,252,24,.3);border-radius:12px;padding:10px 12px}.nuestra img{max-width:100%;border-radius:10px;margin-top:8px;cursor:zoom-in}
@@ -1111,6 +1113,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <div class="pi2"><span id="msgEnviar"></span><button class="btn prim" type="submit" id="okEnviar">Enviar</button></div>
   </form></div></div>
 <div class="capa" id="cSug"><div class="modal"><div class="cab"><b>💡 Ayúdanos a mejorar la página</b><button class="btn sm" id="xSug">✕</button></div>
+  <div class="misSugB" id="misSugB" style="display:none"><button type="button" class="btn sm" id="bMisSug">📬 Mis sugerencias y respuestas <b id="nMisSug"></b></button></div>
   <form class="buzon" id="fSug" autocomplete="off">
     <div class="sugCat"><label><input type="radio" name="cat" value="idea" checked>💡 Idea</label><label><input type="radio" name="cat" value="error">🐞 Algo falla</label><label><input type="radio" name="cat" value="otro">💬 Otro</label></div>
     <label>Tu sugerencia *<textarea name="comentario" maxlength="400" rows="4" placeholder="¿Qué agregarías, cambiarías o arreglarías?"></textarea></label>
@@ -1586,7 +1589,7 @@ $("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSu
   if(SUG_IMG) d.imagen=SUG_IMG;
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent= d.sub? "¡Enviado! Te avisaremos cuando respondamos 💜" : "¡Enviado! Si respondemos lo verás aquí al volver 💜"; f.reset(); $("#sugImgX").onclick();
-      try{ const L=JSON.parse(localStorage.getItem("evMisSug")||"[]"); L.unshift({tok,fecha:new Date().toISOString()}); localStorage.setItem("evMisSug",JSON.stringify(L.slice(0,40))); }catch(_){} }
+      try{ const L=JSON.parse(localStorage.getItem("evMisSug")||"[]"); L.unshift({tok,fecha:new Date().toISOString(),texto:String(d.comentario||"").slice(0,400)}); misSugBoton(); localStorage.setItem("evMisSug",JSON.stringify(L.slice(0,40))); }catch(_){} }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
@@ -1598,20 +1601,25 @@ async function sugImagen(archivo){ if(document.querySelector(".encM")) return; c
 $("#sugCap").onclick=()=>sugImagen(null);
 $("#sugImgX").onclick=()=>{ SUG_IMG=""; $("#sugPrev").style.display="none"; $("#sugCap").style.display=""; };
 addEventListener("paste",e=>{ if(!$("#cSug").classList.contains("on")||document.querySelector(".encM")) return; const it=[...((e.clipboardData||{}).items||[])].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); sugImagen(it.getAsFile()); } });
-// Al entrar: ¿me respondieron alguna sugerencia? (solo con las claves guardadas en este navegador)
-async function verRespuestas(forzar){ let L=[]; try{ L=JSON.parse(localStorage.getItem("evMisSug")||"[]"); }catch(_){} if(!L.length) return;
-  let R=[]; try{ R=(await fetch("/api/respuestas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({toks:L.map(x=>x.tok)})}).then(r=>r.json())).respuestas||[]; }catch(_){ return; }
-  let vistas={}; try{ vistas=JSON.parse(localStorage.getItem("evSugVistas")||"{}"); }catch(_){}
-  const nuevas=R.filter(x=>vistas[x.tok]!==x.resp_fecha); if(!R.length||(!nuevas.length&&!forzar)) return;
-  const lista=(forzar?R:nuevas).sort((a,b)=>String(b.resp_fecha).localeCompare(String(a.resp_fecha)));
+// Mis sugerencias: lo que envié desde este navegador y lo que respondieron (la clave secreta vive solo aquí)
+const misSug=()=>{ try{ return JSON.parse(localStorage.getItem("evMisSug")||"[]"); }catch(_){ return []; } };
+let MIS_RESP=[];
+async function misSugCargar(){ const L=misSug(); if(!L.length){ MIS_RESP=[]; return; } try{ MIS_RESP=(await fetch("/api/respuestas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({toks:L.map(x=>x.tok)})}).then(r=>r.json())).respuestas||[]; }catch(_){} }
+const sugVistas=()=>{ try{ return JSON.parse(localStorage.getItem("evSugVistas")||"{}"); }catch(_){ return {}; } };
+function misSugBoton(){ const L=misSug(), v=sugVistas(), n=MIS_RESP.filter(x=>v[x.tok]!==x.resp_fecha).length; $("#misSugB").style.display=L.length?"":"none"; $("#nMisSug").textContent= n? n+" nueva"+(n>1?"s":"") : ""; $("#bSug").classList.toggle("conResp",n>0); }
+function verMisSug(soloNuevas){ const L=misSug(), v=sugVistas(), porTok=Object.fromEntries(MIS_RESP.map(x=>[x.tok,x]));
+  let lista=L.map(x=>({...x,r:porTok[x.tok]})); if(soloNuevas) lista=lista.filter(x=>x.r&&v[x.tok]!==x.r.resp_fecha); if(!lista.length) return;
+  lista.sort((a,b)=>String((b.r&&b.r.resp_fecha)||b.fecha).localeCompare(String((a.r&&a.r.resp_fecha)||a.fecha)));
   const c=document.createElement("div"); c.className="capa on"; c.style.zIndex=85;
-  c.innerHTML=`<div class="modal"><div class="cab"><b>💬 Respondimos tu sugerencia</b><button class="btn sm" data-x>✕</button></div><div class="respL"></div></div>`;
+  c.innerHTML=`<div class="modal"><div class="cab"><b>${soloNuevas?"💬 Respondimos tu sugerencia":"📬 Mis sugerencias"}</b><button class="btn sm" data-x>✕</button></div><div class="respL"></div></div>`;
   const box=c.querySelector(".respL");
-  lista.forEach(x=>{ const d=document.createElement("div"); d.className="respI"; d.innerHTML=`<div class="tuSug"><small>Tu sugerencia</small><p></p></div><div class="nuestra"><small>Respuesta · ${esc(new Date(x.resp_fecha).toLocaleDateString("es"))}</small><p></p>${x.img?`<img alt="" src="${esc(x.img)}">`:""}</div>`;
-    d.querySelector(".tuSug p").textContent=x.comentario||""; d.querySelector(".nuestra p").textContent=x.respuesta||""; const im=d.querySelector(".nuestra img"); if(im) im.onclick=()=>verImagen(x.img); box.appendChild(d); });
-  document.body.appendChild(c); const cerrar=()=>{ R.forEach(x=>vistas[x.tok]=x.resp_fecha); try{ localStorage.setItem("evSugVistas",JSON.stringify(vistas)); }catch(_){} c.remove(); };
+  lista.forEach(x=>{ const r=x.r, d=document.createElement("div"); d.className="respI"; const nueva=r&&v[x.tok]!==r.resp_fecha;
+    d.innerHTML=`<div class="tuSug"><small>Tu sugerencia · ${esc(new Date(x.fecha).toLocaleDateString("es"))}</small><p></p></div>${r?`<div class="nuestra"><small>${nueva?"🆕 ":""}Respuesta · ${esc(new Date(r.resp_fecha).toLocaleDateString("es"))}</small><p></p>${r.img?`<img alt="" src="${esc(r.img)}">`:""}</div>`:'<div class="espera">⏳ Todavía sin respuesta</div>'}`;
+    d.querySelector(".tuSug p").textContent=x.texto||(r&&r.comentario)||""; if(r){ d.querySelector(".nuestra p").textContent=r.respuesta||""; const im=d.querySelector(".nuestra img"); if(im) im.onclick=()=>verImagen(r.img); } box.appendChild(d); });
+  document.body.appendChild(c); const cerrar=()=>{ const vv=sugVistas(); MIS_RESP.forEach(x=>vv[x.tok]=x.resp_fecha); try{ localStorage.setItem("evSugVistas",JSON.stringify(vv)); }catch(_){} c.remove(); misSugBoton(); };
   c.querySelector("[data-x]").onclick=cerrar; c.onclick=e=>{ if(e.target===c) cerrar(); }; }
-setTimeout(()=>verRespuestas(location.hash==="#respuesta"),2500);
+$("#bMisSug").onclick=async()=>{ await misSugCargar(); verMisSug(false); };
+setTimeout(async()=>{ await misSugCargar(); misSugBoton(); if(location.hash==="#respuesta") verMisSug(false); else verMisSug(true); },2500);
 // Varios streamers en el envío: al elegir uno de la lista pasa a una etiqueta y el campo queda libre para otro (hasta 10)
 const ENV_STR=[]; function pintarEnvStr(){ const B=$("#envStrs"); B.innerHTML=""; ENV_STR.forEach(sl=>{ const ch=document.createElement("span"); ch.className="strChip"; ch.appendChild(avatar(sl)); ch.append(nombre(sl)); const x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.title="Quitar"; x.onclick=()=>{ ENV_STR.splice(ENV_STR.indexOf(sl),1); pintarEnvStr(); }; ch.appendChild(x); B.appendChild(ch); });
   $("#envElegir").textContent= ENV_STR.length? "➕ Agregar o quitar streamers" : "➕ Elegir streamer"; }
