@@ -1193,8 +1193,9 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .gridP.rolG .rolVarios{grid-column:span var(--n,2)}.part.cc.rolVarios{background:rgba(42,20,80,.45)!important;border:1px solid rgba(168,85,247,.45)!important;border-radius:18px!important;padding:10px!important}
 .rolMulti{display:grid;grid-template-columns:repeat(var(--nc,2),minmax(0,1fr));gap:10px}
 .rolUno{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;position:relative;min-width:0}
-.rolUno .sinC{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:16px;background:linear-gradient(160deg,#2a1450,#120a24)}
+.rolUno .sinC{box-shadow:0 8px 22px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s;width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:16px;background:linear-gradient(160deg,#2a1450,#120a24)}
 .rolUno .sinC>img,.rolUno .sinC>.ini{width:82%!important;height:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.rolUno:hover .sinC{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 30px rgba(0,0,0,.6),0 0 0 2px var(--nar,#ff8a00)}
 .rolUno .rolPj{font-size:clamp(18px,2vw,30px);overflow-wrap:anywhere}
 .rolUno .enVivo{position:absolute;top:8px;left:8px}
 @media (max-width:520px){.gridP.rolG .rolVarios{grid-column:1/-1}.rolUno .rolPj{font-size:19px}}
