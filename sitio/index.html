@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pub.dest::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,240,180,.28) 50%,transparent 65%);background-size:250% 100%;animation:brilloPub 4.5s ease-in-out infinite}
 @keyframes brilloPub{0%,55%{background-position:130% 0}100%{background-position:-30% 0}}
 body.liviano .pub.dest::after{animation:none;display:none}
-.pub .pi{padding:9px 12px 11px;display:flex;flex-direction:column;gap:5px}.pub .pi>b{font-size:14px;line-height:1.3}
+.pub .pi{padding:9px 12px 11px;display:flex;flex-direction:column;gap:5px}.pub .pi>b{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
 .pub .pa{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--gris);min-width:0}.pub .pa img{width:15px;height:15px;border-radius:3px;flex:none}.pub .pa svg{width:15px;height:15px;flex:none}.pub .pa span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .pub .ps{display:flex;margin-left:auto}.pub .ps img{width:22px;height:22px;border-radius:50%;border:2px solid #1a0f2b;margin-left:-6px;object-fit:cover}.pub .ps img:first-child{margin-left:0}
 .pubIr{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:5px;background:rgba(10,5,22,.88);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;text-decoration:none}.pubIr:hover{border-color:var(--oro)}.pubIr img,.pubIr svg{width:14px;height:14px;border-radius:3px}
@@ -50,7 +50,7 @@ body.liviano .pub.dest::after{animation:none;display:none}
 .pubEnvFotos{display:flex;gap:8px;flex-wrap:wrap}.pubEnvFotos:empty{display:none}.pubEnvFotos label{position:relative;cursor:pointer}.pubEnvFotos img{width:110px;height:110px;object-fit:cover;border-radius:10px;border:2px solid var(--oro);display:block}.pubEnvFotos input{position:absolute;top:6px;left:6px;width:18px;height:18px}.pubEnvFotos input:not(:checked)+img{opacity:.35;border-color:transparent}
 #fPubEnv textarea{width:100%;font:inherit;padding:10px 12px;border-radius:11px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);color:#fff;resize:vertical}
 .pubMas{height:40px}.pubV{text-align:center;color:var(--gris);padding:40px 0}
-@media (max-width:760px){.pubG,.pubCol{gap:8px}.pub{border-radius:12px}.pub .pi{padding:7px 9px 9px}.pub .pi>b{font-size:12.5px}}
+@media (max-width:760px){.pubG,.pubCol{gap:8px}.pub{border-radius:12px}.pub .pi{padding:7px 9px 9px}.pub .pi>b{font-size:12.5px;-webkit-line-clamp:3}.pub .fij{padding:3px 7px}.pub .fij i,.pubIr span{display:none}.pubIr{padding:4px 7px}}
 /* Menú ☰ (solo teléfono) */
 .bMenu,.navTit{display:none}
 .menuM{position:fixed;inset:0;z-index:60;background:rgba(6,3,14,.6);display:none}.menuM.on{display:block}
@@ -646,6 +646,10 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .visorBar span{flex:1}
 .visorZona{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
 .visorZona.mov{cursor:grabbing}
+.visorTxt{display:none;max-height:32vh;overflow:auto;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.1);background:rgba(20,10,36,.9);color:#fff}
+.visor.conTxt .visorTxt{display:block}.visor.conTxt .visorZona img{max-height:calc(68vh - 70px)}
+.visorTxt p{margin:0 auto;max-width:760px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.visorTxt p:empty{display:none}
+.visorTxt .vtA{max-width:760px;margin:8px auto 0;display:flex;align-items:center;gap:8px;color:var(--gris);font-size:13px}.visorTxt .vtA:empty{display:none}.visorTxt .vtA svg,.visorTxt .vtA img{width:16px;height:16px;border-radius:3px}
 .visorZona img{max-width:96vw;max-height:calc(100vh - 70px);object-fit:contain;transform-origin:center;user-select:none;-webkit-user-drag:none;transition:transform .06s linear;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .anImg,.horImg{cursor:zoom-in}
 .bEnviarM{display:none}
@@ -1221,7 +1225,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <p class="nota">Solo se cambia lo que elijas. Se aplica al guardar.</p>
   </div>
   <div class="pi"><span style="flex:1"></span><button class="btn" id="mvNo">Cancelar</button><button class="btn prim" id="mvSi">Aplicar a los seleccionados</button></div></div></div>
-<div id="visor" class="visor"><div class="visorBar"><span><i class="lgD" style="font-style:normal">🔍 Rueda o doble clic para zoom · arrastra para mover</i><i class="lgM" style="font-style:normal">🔍 Pellizca o toca dos veces para zoom</i></span><a id="visorAbrir" target="_blank" rel="noopener" class="btn sm">Abrir original ↗</a><button class="btn sm" id="visorX">✕</button></div><div class="visorZona" id="visorZona"><img id="visorImg" alt=""></div></div>
+<div id="visor" class="visor"><div class="visorBar"><span><i class="lgD" style="font-style:normal">🔍 Rueda o doble clic para zoom · arrastra para mover</i><i class="lgM" style="font-style:normal">🔍 Pellizca o toca dos veces para zoom</i></span><a id="visorAbrir" target="_blank" rel="noopener" class="btn sm">Abrir original ↗</a><button class="btn sm" id="visorX">✕</button></div><div class="visorZona" id="visorZona"><img id="visorImg" alt=""></div><div class="visorTxt" id="visorTxt"><p></p><div class="vtA"></div></div></div>
 <div class="capa" id="cHorario" style="z-index:72"><div class="modal hor"><div class="cab"><b>📅 Horario oficial del servidor</b><button class="btn sm" id="xHorario">✕</button></div>
   <p class="eAyuda">Apertura y cierre del servidor de EvilMon <b>todos los días</b>. Busca la hora de tu país.</p>
   <a href="horario_v1.jpg" class="horImg" onclick="event.preventDefault();verImagen(this.href)"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
@@ -3081,7 +3085,7 @@ async function pubCargar(){ if(PUBS===null){ $("#pubG").innerHTML=""; PUB_COLS=[
     try{ PUBS=pubOrden((await fetch("/api/publicaciones").then(r=>r.json())).publicaciones||[]); }catch(e){ PUBS=null; $("#pubMas").innerHTML='<div class="pubV">No se pudo cargar. Intenta otra vez.</div>'; return; }
     PUB_N=0; $("#pubMas").innerHTML= PUBS.length? "" : '<div class="pubV">Muy pronto habrá publicaciones aquí 🖼</div>'; pubMas(); } }
 function pubTarjeta(o){ const b=document.createElement("div"); b.className="pub"+(o.fijado?" dest":""); b.tabIndex=0; b.setAttribute("role","button");
-  b.innerHTML=`<img class="im" loading="lazy" decoding="async" alt="" width="${o.w||1}" height="${o.h||1}">${o.fijado?'<span class="fij">⭐ Destacada</span>':""}${o.titulo||o.autor||(o.streamers||[]).length?`<div class="pi">${o.titulo?"<b></b>":""}<div class="pa">${o.autor?(ICO_RED[o.red]||"")+"<span></span>":"<span></span>"}<span class="ps"></span></div></div>`:""}`;
+  b.innerHTML=`<img class="im" loading="lazy" decoding="async" alt="" width="${o.w||1}" height="${o.h||1}">${o.fijado?'<span class="fij">⭐<i> Destacada</i></span>':""}${o.titulo||o.autor||(o.streamers||[]).length?`<div class="pi">${o.titulo?"<b></b>":""}<div class="pa">${o.autor?(ICO_RED[o.red]||"")+"<span></span>":"<span></span>"}<span class="ps"></span></div></div>`:""}`;
   b.querySelector(".im").src=o.img; const t=b.querySelector(".pi>b"); if(t) t.textContent=o.titulo;
   const a=b.querySelector(".pa span:not(.ps)"); if(a) a.textContent=o.autor? o.autor : "";
   const ps=b.querySelector(".ps"); if(ps) (o.streamers||[]).slice(0,3).forEach(sl=>{ const av=avatar(sl); const im=av.tagName==="IMG"? av : av.querySelector&&av.querySelector("img"); if(im){ im.title=nombre(sl); ps.appendChild(im); } });
@@ -3133,8 +3137,9 @@ $("#fPubEnv").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#ms
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviada! La revisamos pronto 💜"; f.reset(); pubEnvLimpiar(); } else err(j.error||"No se pudo enviar"); }
   catch(_){ err("Sin conexión, intenta de nuevo"); } b.disabled=false; tsReset(f); };
-function verPub(o){ verImagen(o.img); const a=$("#visorAbrir"); if(o.url){ a.href=o.url; a.textContent="Ver publicación original ↗"; } else a.textContent="Abrir original ↗"; }
-function verImagen(src){ VZ.e=1; VZ.x=VZ.y=0; const i=$("#visorImg"); i.src=src; vzAplicar(); $("#visorAbrir").href=src; $("#visorAbrir").textContent="Abrir original ↗"; $("#visor").classList.add("on"); }
+function verPub(o){ verImagen(o.img); const v=$("#visorTxt"), A=v.querySelector(".vtA"); v.querySelector("p").textContent=o.titulo||""; A.innerHTML=o.autor?(ICO_RED[o.red]||"")+"<span></span>":""; if(o.autor) A.querySelector("span").textContent=o.autor;
+  $("#visor").classList.toggle("conTxt",!!(o.titulo||o.autor)); v.scrollTop=0; const a=$("#visorAbrir"); if(o.url){ a.href=o.url; a.textContent="Ver publicación original ↗"; } else a.textContent="Abrir original ↗"; }
+function verImagen(src){ VZ.e=1; VZ.x=VZ.y=0; const i=$("#visorImg"); i.src=src; vzAplicar(); $("#visorAbrir").href=src; $("#visorAbrir").textContent="Abrir original ↗"; $("#visor").classList.remove("conTxt"); $("#visor").classList.add("on"); }
 function cerrarVisor(){ $("#visor").classList.remove("on"); }
 $("#visorX").onclick=cerrarVisor;
 (function(){ const z=$("#visorZona"), im=$("#visorImg"); let arr=null, pinch=null, tapT=0;
