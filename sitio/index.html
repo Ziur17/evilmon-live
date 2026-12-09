@@ -1199,6 +1199,13 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .rolUno .rolPj{font-size:clamp(18px,2vw,30px);overflow-wrap:anywhere}
 .rolUno .enVivo{position:absolute;top:8px;left:8px}
 @media (max-width:520px){.gridP.rolG .rolVarios{grid-column:1/-1}.rolUno .rolPj{font-size:19px}}
+
+/* Participantes que abandonaron la serie */
+.part.aband .cartaL{filter:grayscale(1) brightness(.75);cursor:default;position:relative}
+.part.aband .cartaL:hover{transform:none!important;box-shadow:0 8px 22px rgba(0,0,0,.45)!important}
+.part.aband .nom{color:#8d86a0}
+.part.aband .abTag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(20,20,24,.85);color:#e6e6e6;border:2px solid #bbb;border-radius:8px;padding:5px 12px;font-weight:900;letter-spacing:.12em;font-size:14px;white-space:nowrap}
+.parFila.fuera{opacity:.6;filter:grayscale(.8)}.abB.on{background:#555!important;border-color:#aaa!important;color:#fff!important}
 </style>
 </head>
 <body class="inicio">
@@ -1676,8 +1683,8 @@ $("#bRolP").onclick=()=>{ ROL_P=!ROL_P; $("#bRolP").classList.toggle("on",ROL_P)
 if(innerWidth<=560) $("#buscar").placeholder="🔍 Buscar…";
 $("#bRolV").onclick=()=>{ ROL_V=!ROL_V; $("#bRolV").classList.toggle("on",ROL_V); $("#rolCabV").style.display=ROL_V?"":"none"; ["#bElegir","#bAvisos"].forEach(x=>$(x).style.display=ROL_V?"none":""); pintarVivo(); };
 function pintarParticipantes(){ if(pagActual()!=="participantes"){ PART_PEND=true; return; } PART_PEND=false; $("#gridP").classList.toggle("rolG",ROL_P); if(ROL_P) return pintarRolP(); const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
-  const L=P.participantes.filter(p=>!q || p.slug.includes(q) || sinTildes(nombre(p.slug)).includes(q));
-  for(const p of L){ const v=V.canales[p.slug]||{}, d=document.createElement("div"); d.className="part cc"+(v.vivo?" vivo":""); d.dataset.slug=p.slug;
+  const L=P.participantes.filter(p=>!q || p.slug.includes(q) || sinTildes(nombre(p.slug)).includes(q)).sort((a,b)=>!!a.fuera-!!b.fuera);
+  for(const p of L){ if(p.fuera){ g.appendChild(tarjetaFuera(p)); continue; } const v=V.canales[p.slug]||{}, d=document.createElement("div"); d.className="part cc"+(v.vivo?" vivo":""); d.dataset.slug=p.slug;
     const a=enlace(kUrl(p.slug),"cartaL","","Ir a su Kick");
     if(p.carta){ const i=document.createElement("img"); i.src=p.carta; i.alt="Carta de "+nombre(p.slug); i.loading="lazy"; i.decoding="async"; a.appendChild(i); }
     else { const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(p.slug)); a.appendChild(c); }
@@ -1688,6 +1695,13 @@ function pintarParticipantes(){ if(pagActual()!=="participantes"){ PART_PEND=tru
       b.innerHTML=`<span class="mi">${eq.pk.slice(0,6).map(x=>`<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}>`).join("")}</span><b>Ver equipo</b>`; b.onclick=async()=>{ await ir("equipos"); eqVer(p.slug); ev("part:equipo:"+p.slug); }; d.appendChild(b); }
     g.appendChild(d); }
   if(!L.length) g.innerHTML='<div class="vacio">Nadie con ese nombre</div>'; }
+// Participante que abandonó la serie: carta en blanco y negro, sin enlaces
+function tarjetaFuera(p){ const d=document.createElement("div"); d.className="part cc aband"; d.dataset.slug=p.slug; d.title=nombre(p.slug)+" abandonó la serie";
+  const a=document.createElement("div"); a.className="cartaL";
+  if(p.carta){ const i=document.createElement("img"); i.src=p.carta; i.alt="Carta de "+nombre(p.slug); i.loading="lazy"; i.decoding="async"; a.appendChild(i); }
+  else { const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(p.slug)); a.appendChild(c); }
+  const b=document.createElement("span"); b.className="abTag"; b.textContent="ABANDONÓ"; a.appendChild(b);
+  d.appendChild(a); const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n); return d; }
 $("#buscar").oninput=pintarParticipantes;
 
 
@@ -2260,14 +2274,15 @@ function admPintarPar(L){ if(!ADM.par){ ADM.par=JSON.parse(JSON.stringify(ADM.da
   L.appendChild(cab); const cont=document.createElement("div"); L.appendChild(cont);
   const marcar=()=>{ ADM.parSucio=true; cab.querySelector("#parGuardar").disabled=false; cab.querySelector("#parDesc").disabled=false; $("#nPar").textContent=ADM.par.length; };
   const arr=ADM.par;
-  arr.forEach((p,i)=>{ const f=document.createElement("div"); f.className="parFila"; f.draggable=true; f._p=p;
+  arr.forEach((p,i)=>{ const f=document.createElement("div"); f.className="parFila"+(p.fuera?" fuera":""); f.draggable=true; f._p=p;
     const campo=(k,t,ph)=>`<label>${t}<input data-k="${k}" value="${esc(p[k]||"")}" placeholder="${ph}"></label>`;
     f.innerHTML=`<div class="asa" title="Arrastra para cambiar el orden">⠿</div><div class="num">${i+1}</div><div class="cartaM" title="Clic para subir/cambiar la carta">${p.carta?"":"Subir<br>carta"}</div>
       ${campo("nombre","Nombre","(el de Kick)")}${campo("slug","Kick","usuario o enlace")}${campo("x","Twitter","@usuario")}${campo("youtube","YouTube","@canal o enlace")}${campo("tiktok","TikTok","@usuario")}${campo("instagram","Instagram","usuario")}
-      <div class="acc"><button class="btn sm" data-m="-1" title="Subir">▲</button><button class="btn sm" data-m="1" title="Bajar">▼</button><button class="btn sm" data-b title="Borrar">🗑</button></div>`;
+      <div class="acc"><button class="btn sm abB${p.fuera?" on":""}" data-ab title="Marca si abandonó la serie: sale en blanco y negro y sin enlaces">🚪 ${p.fuera?"Abandonó":"Abandonó?"}</button><button class="btn sm" data-m="-1" title="Subir">▲</button><button class="btn sm" data-m="1" title="Bajar">▼</button><button class="btn sm" data-b title="Borrar">🗑</button></div>`;
     const cm=f.querySelector(".cartaM"); if(p.carta) cm.style.backgroundImage=`url("${p.carta}")`;
     f.querySelectorAll("input[data-k]").forEach(inp=>inp.oninput=()=>{ let v=inp.value; if(inp.dataset.k==="slug") v=v.trim().toLowerCase().replace(/^https?:\/\/(www\.)?kick\.com\//,"").replace(/[^a-z0-9_-]/g,""); p[inp.dataset.k]=v; marcar(); });
     f.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ const j=i+Number(b.dataset.m); if(j<0||j>=arr.length) return; [arr[i],arr[j]]=[arr[j],arr[i]]; ADM.parSucio=true; admPintar(); });
+    f.querySelector("[data-ab]").onclick=()=>{ if(p.fuera) delete p.fuera; else p.fuera=true; ADM.parSucio=true; admPintar(); };
     f.querySelector("[data-b]").onclick=async()=>{ if(!(await confirmar(`¿Quitar a ${p.nombre||p.slug||"este participante"} de la lista? Se aplica al guardar.`,"Sí, quitar"))) return; arr.splice(arr.indexOf(p),1); ADM.parSucio=true; admPintar(); };
     cm.onclick=()=>{ if(!p.slug){ alertaAdm("Primero escribe su usuario de Kick"); return; } const fi=document.createElement("input"); fi.type="file"; fi.accept="image/*";
       fi.onchange=async()=>{ const file=fi.files[0]; if(!file) return; cm.textContent="Subiendo…";

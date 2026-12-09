@@ -87,6 +87,7 @@ export async function onRequest({ request, env, waitUntil }) {
     const vistos = new Set();
     const lista = (Array.isArray(datos.participantes) ? datos.participantes : []).slice(0, 300).map(o => {
       const n = {}; for (const k of CP) if (o && o[k] !== undefined && o[k] !== "") n[k] = k === "num" ? Number(o[k]) || 0 : String(o[k]).trim().slice(0, 200);
+      if (o && o.fuera === true) n.fuera = true;
       n.slug = String(n.slug || "").toLowerCase().replace(/^https?:\/\/(www\.)?kick\.com\//, "").replace(/[^a-z0-9_-]/g, ""); return n;
     }).filter(o => o.slug && !vistos.has(o.slug) && vistos.add(o.slug));
     if (!lista.length) return resp({ ok: false, error: "La lista no puede quedar vacía" }, 400);
