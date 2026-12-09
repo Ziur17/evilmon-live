@@ -1188,6 +1188,16 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .rolMasFila input{width:150px;min-width:0}
 .rolAdm input{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:8px;color:#fff;font:inherit;font-size:13.5px;padding:6px 9px}.rolAdm input:focus{outline:none;border-color:var(--oro)}
 @media (max-width:760px){.rolMasAdm{padding-left:0}.rolMasFila{flex:1 1 100%}.rolMasFila input{flex:1;width:auto}}
+
+/* Roleador con varios personajes: tarjeta más ancha, todos del mismo tamaño */
+.gridP.rolG .rolVarios{grid-column:span var(--n,2)}.part.cc.rolVarios{background:rgba(42,20,80,.45)!important;border:1px solid rgba(168,85,247,.45)!important;border-radius:18px!important;padding:10px!important}
+.rolMulti{display:grid;grid-template-columns:repeat(var(--nc,2),minmax(0,1fr));gap:10px}
+.rolUno{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;position:relative;min-width:0}
+.rolUno .sinC{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:16px;background:linear-gradient(160deg,#2a1450,#120a24)}
+.rolUno .sinC>img,.rolUno .sinC>.ini{width:82%!important;height:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.rolUno .rolPj{font-size:clamp(18px,2vw,30px);overflow-wrap:anywhere}
+.rolUno .enVivo{position:absolute;top:8px;left:8px}
+@media (max-width:520px){.gridP.rolG .rolVarios{grid-column:1/-1}.rolUno .rolPj{font-size:19px}}
 </style>
 </head>
 <body class="inicio">
@@ -1645,11 +1655,17 @@ const roleadores=()=>(P&&P.roleadores)||[];
 function tarjetaRol(r){ const v=canalDe(r.slug)||{}, d=document.createElement("div"); d.className="part cc rolC"+(v.vivo?" vivo":""); d.dataset.slug=r.slug;
   const a=enlace(kUrl(r.slug),"cartaL","","Ir a su Kick"); const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(r.slug)); a.appendChild(c);
   if(v.vivo){ const b=document.createElement("span"); b.className="enVivo"; b.textContent="EN VIVO"; a.appendChild(b); }
-  const mas=(r.mas||[]).filter(x=>x&&(x.personaje||x.foto));
-  if(mas.some(x=>x.foto)){ const mb=document.createElement("div"); mb.className="rolMasF"; mas.filter(x=>x.foto).slice(0,4).forEach(x=>{ const im=document.createElement("img"); im.src=x.foto; im.alt=""; im.loading="lazy"; im.title=x.personaje||""; mb.appendChild(im); }); a.appendChild(mb); }
-  d.appendChild(a);
-  if(r.personaje){ const pj=document.createElement("div"); pj.className="rolPj"; pj.textContent=r.personaje; d.appendChild(pj); }
-  const nm=mas.map(x=>x.personaje).filter(Boolean); if(nm.length){ const t=document.createElement("div"); t.className="rolMasN"; t.textContent="También: "+nm.join(" · "); d.appendChild(t); }
+  const mas=(r.mas||[]).filter(x=>x&&(x.personaje||x.foto)).slice(0,5);
+  if(!mas.length){ d.appendChild(a); if(r.personaje){ const pj=document.createElement("div"); pj.className="rolPj"; pj.textContent=r.personaje; d.appendChild(pj); } }
+  else { // Varios personajes: la tarjeta se ensancha y cada personaje va con su foto grande y su nombre
+    const n=1+mas.length; d.classList.add("rolVarios"); d.style.setProperty("--n",Math.min(n,3)); d.style.setProperty("--nc",n);
+    const fila=document.createElement("div"); fila.className="rolMulti";
+    const uno=(imgEl,nom)=>{ const c=document.createElement("a"); c.className="rolUno"; c.href=kUrl(r.slug); c.target="_blank"; c.rel="noopener"; c.title="Ir a su Kick";
+      const fw=document.createElement("div"); fw.className="sinC"; fw.appendChild(imgEl); c.appendChild(fw);
+      if(nom){ const pj=document.createElement("div"); pj.className="rolPj"; pj.textContent=nom; c.appendChild(pj); } return c; };
+    const principal=uno(avatar(r.slug),r.personaje); const ev=a.querySelector(".enVivo"); if(ev) principal.appendChild(ev); fila.appendChild(principal);
+    mas.forEach(x=>{ let im; if(x.foto){ im=document.createElement("img"); im.src=x.foto; im.alt=""; im.loading="lazy"; } else im=avatar(r.slug); fila.appendChild(uno(im,x.personaje)); });
+    d.appendChild(fila); }
   const n=document.createElement("div"); n.className="rolSt"; n.textContent=(r.personaje?"🎭 ":"")+nombre(r.slug); d.appendChild(n);
   const re=document.createElement("div"); re.className="redes"; re.appendChild(redK(r.slug,v.vivo?"Ver en vivo":"Ver su canal")); d.appendChild(re); return d; }
 function pintarRolP(){ const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
