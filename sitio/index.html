@@ -1226,6 +1226,14 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 ::-webkit-scrollbar-thumb:hover{border-width:2px}
 ::-webkit-scrollbar-corner{background:transparent}
 @supports (-moz-appearance:none){*{scrollbar-color:#ff7a33 rgba(255,255,255,.05)}}
+/* Movimientos */
+.movG{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.movK{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 11px;color:#fff;cursor:pointer;min-width:0}.movK:hover{border-color:var(--oro);background:rgba(255,200,58,.1)}.movK b{font-size:15px}.movD{font-size:12px;color:var(--gris)}.movD i{font-style:normal;color:#fff;font-weight:800}
+.movH h3{font-family:Burbank,Impact,sans-serif;font-size:30px;margin:6px 0}.movS{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.movS>span:not(.tp){background:rgba(255,255,255,.07);border-radius:8px;padding:3px 9px;font-size:13px}.movH p{color:#e8e0ff;font-size:14px;margin:10px 0 4px}h4.movT{margin:14px 0 4px;color:var(--oro)}
+.objDr button small{display:block}
+.fmTabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.fmTabs button{border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;cursor:pointer}.fmTabs button.on{background:linear-gradient(90deg,var(--rojo),#ff8a00);border-color:transparent}.fmTabs small{opacity:.75}
+.fmL{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:5px;max-height:300px;overflow:auto;padding-right:4px}.fmL button{display:flex;align-items:center;gap:6px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:5px 8px;color:#fff;cursor:pointer;min-width:0;font-size:13px}.fmL button:hover{border-color:var(--oro)}.fmL i{font-style:normal;font-weight:800;color:var(--oro);font-size:12px;min-width:38px}.fmL .tp{font-size:9.5px;padding:2px 5px}.fmL b{line-height:1.15}
+@media (max-width:600px){.movG{grid-template-columns:1fr 1fr}.fmL{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="inicio">
@@ -1326,7 +1334,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 
   <section class="pag" id="equipos">
     <div class="bloque">
-      <div class="eqSub"><button class="on" data-sv="eq">⚔️ Equipos</button><button data-sv="cmp">🆚 Comparar</button><button data-sv="est">📊 Estadísticas</button><button data-sv="dex">📖 Pokédex</button><button data-sv="tip">🔥 Tipos</button><button data-sv="obj">🎒 Objetos</button></div>
+      <div class="eqSub"><button class="on" data-sv="eq">⚔️ Equipos</button><button data-sv="cmp">🆚 Comparar</button><button data-sv="est">📊 Estadísticas</button><button data-sv="dex">📖 Pokédex</button><button data-sv="tip">🔥 Tipos</button><button data-sv="mov">🥊 Movimientos</button><button data-sv="obj">🎒 Objetos</button></div>
       <div class="sv on" id="sv_eq">
       <h2>Equipos</h2>
       <div class="eqTop"><div class="eqAviso" id="eqAviso" style="display:none">🔒 Privado: solo tú lo ves</div></div>
@@ -1349,6 +1357,12 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
         <h2>Pokédex</h2>
         <div class="barra"><input id="dexQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><select id="dexB"><option value="">📍 Cualquier bioma</option></select></div>
         <div class="pkFil" id="dexF"></div><div class="dexG" id="dexG"></div><div style="text-align:center;margin-top:12px"><button class="btn" id="dexMas" style="display:none">Ver más</button></div>
+        <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
+      </div>
+      <div class="sv" id="sv_mov">
+        <h2>Movimientos</h2>
+        <div class="barra"><input id="movQ" placeholder="🔍 Buscar movimiento (ej. colmillo hielo, terremoto)" autocomplete="off"><select id="movT"><option value="">Todos los tipos</option></select><select id="movC"><option value="">Todas las clases</option><option value="f">💥 Físico</option><option value="e">🌀 Especial</option><option value="s">✨ Estado</option></select></div>
+        <div class="movG" id="movG"></div>
         <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
       </div>
       <div class="sv" id="sv_obj">
@@ -3264,11 +3278,12 @@ async function ficha(id){ await Promise.all([pkCargar(),cdexCargar()]); const o=
         ${cr!=null?`<h4 style="margin-top:12px">🎯 Captura</h4><div style="font-size:13px">${dif} <span style="color:var(--gris)">(ratio ${cr})</span></div>`:""}
         ${e&&e.dr&&e.dr.length?`<h4 style="margin-top:12px">🎁 Objetos que suelta</h4><div class="hb" id="ficDr">${e.dr.map(x=>`<span data-obj="${esc(x.i)}">${esc(x.i)} ${x.p!=null?"· "+x.p+"%":""}</span>`).join("")}</div>`:""}</div>
       <div class="ficB"><h4>🧬 Evolución</h4><div id="ficEvo"></div></div>
+      <div class="ficB" style="grid-column:1/-1"><h4>🥊 Movimientos que aprende</h4><div id="ficMov" data-id="${o.id}"><div style="color:var(--gris);font-size:13px">Cargando…</div></div></div>
       <div class="ficB" style="grid-column:1/-1"><h4>📍 Dónde aparece</h4><div class="spw">${spH}</div></div>
     </div><div class="ficPie">Datos de ${esc(CDEX.v||"Cobblemon")} base. El servidor de EvilMon puede tener cambios.</div>`;
   C.querySelector("h3").textContent=o.n; C.querySelector(".ficH p").textContent= asp? "" : ((e&&e.de)||""); // las formas regionales no traen descripción propia
   C.querySelector("#ficSh").onclick=()=>{ shiny=!shiny; $("#ficImg").src=pkImg(o.id,shiny); };
-  ficEvo(e,asp,o.id); { const fb=$("#ficEvo").closest(".ficB"); fb.style.gridColumn= $("#ficEvo .evoRam>.evoRow:nth-child(4)")? "1/-1" : ""; } ficDrops(); $("#cFic").classList.add("on"); $("#ficC").scrollTop=0; ev("pokedex:"+o.d); }
+  ficEvo(e,asp,o.id); { const fb=$("#ficEvo").closest(".ficB"); fb.style.gridColumn= $("#ficEvo .evoRam>.evoRow:nth-child(4)")? "1/-1" : ""; } ficDrops(); ficMovs(o.id); $("#cFic").classList.add("on"); $("#ficC").scrollTop=0; ev("pokedex:"+o.d); }
 // En la ficha, los objetos que suelta se pueden abrir (si están en la lista de objetos)
 let MCO=null; async function mcoCargar(){ if(MCO) return MCO; try{ MCO=await fetch("objetos_mc.json").then(r=>r.json()); }catch(e){ MCO={m:{}}; } return MCO; }
 // Objetos de Minecraft que sueltan los Pokémon (vienen en inglés): nombre en español + su ícono
@@ -3299,8 +3314,42 @@ $("#xFic").onclick=()=>$("#cFic").classList.remove("on"); $("#cFic").onclick=e=>
 // sub-pestañas de Equipos
 let DEX_N=120;
 function eqSubVis(){ const hay=!!EQ; $$('.eqSub [data-sv="eq"],.eqSub [data-sv="cmp"],.eqSub [data-sv="est"]').forEach(b=>b.style.display=hay?"":"none"); }
-$$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); { const dx=b.dataset.sv==="dex"||b.dataset.sv==="obj"; $("#tabDex").classList.toggle("on",dx); $("#tabEq").classList.toggle("on",!dx||$("#tabDex").style.display==="none"); } try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); if(b.dataset.sv==="obj") pintarObj(); if(b.dataset.sv==="cmp") pintarCmp(); if(b.dataset.sv==="est") pintarEst(); ev("seccion:"+b.dataset.sv); });
+$$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); { const dx=b.dataset.sv==="dex"||b.dataset.sv==="obj"||b.dataset.sv==="mov"; $("#tabDex").classList.toggle("on",dx); $("#tabEq").classList.toggle("on",!dx||$("#tabDex").style.display==="none"); } try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); if(b.dataset.sv==="obj") pintarObj(); if(b.dataset.sv==="mov") pintarMov(); if(b.dataset.sv==="cmp") pintarCmp(); if(b.dataset.sv==="est") pintarEst(); ev("seccion:"+b.dataset.sv); });
 // ===== Objetos de Cobblemon (objetos.json + objetos.png) =====
+// ===== Movimientos (movimientos.json: datos del movimiento + quién lo aprende y cómo) =====
+let MOV=null, MOV_N=80, MOV_PK=null;
+const MOV_CAT={f:"💥 Físico",e:"🌀 Especial",s:"✨ Estado"}, MOV_ASP={a:"alolan",g:"galarian",h:"hisuian",p:"paldean"};
+const tipoTxt=t=>({electrico:"eléctrico",psiquico:"psíquico",dragon:"dragón"}[t]||t);
+async function movCargar(){ if(MOV) return MOV; try{ MOV=await fetch("movimientos.json",{cache:"no-cache"}).then(r=>r.json()); Object.entries(MOV.m).forEach(([k,m])=>{ m.k=k; m.q=sinTildes(m.n+" "+k); }); }catch(e){ MOV={m:{},a:{}}; } return MOV; }
+const movRefId=ref=>{ const [d,a]=String(ref).split("."); return a? idDe(+d,MOV_ASP[a]) : +d; };
+function movQuien(k){ return String(MOV.a[k]||"").split(";").filter(Boolean).map(x=>{ const [ref,c]=x.split(":"); return {id:movRefId(ref),c:/^\d+$/.test(c)?+c:c}; }).filter(z=>PKID[z.id]); }
+function movPorPk(id){ if(!MOV_PK){ MOV_PK={}; for(const k in MOV.a) for(const z of movQuien(k)) (MOV_PK[z.id]=MOV_PK[z.id]||[]).push({k,c:z.c}); } return MOV_PK[id]||[]; }
+const movCard=m=>`<button class="movK" data-mv="${m.k}"><span class="tp ${m.t}">${tipoTxt(m.t)}</span><b>${esc(m.n)}</b><span class="movD">${MOV_CAT[m.c]}${m.p?` · <i>${m.p}</i> poder`:""}</span></button>`;
+async function pintarMov(){ await Promise.all([movCargar(),pkCargar()]);
+  const sT=$("#movT"); if(sT.options.length<2){ [...new Set(Object.values(MOV.m).map(m=>m.t))].sort().forEach(t=>sT.add(new Option(tipoTxt(t).replace(/^./,c=>c.toUpperCase()),t))); }
+  const q=sinTildes($("#movQ").value.trim()), t=sT.value, c=$("#movC").value;
+  const L=Object.values(MOV.m).filter(m=>(!q||m.q.includes(q))&&(!t||m.t===t)&&(!c||m.c===c)).sort((a,b)=>a.n.localeCompare(b.n));
+  const G=$("#movG"); G.innerHTML= L.length? L.slice(0,MOV_N).map(movCard).join("") : '<div class="vacioM">No hay ningún movimiento con ese nombre</div>';
+  if(L.length>MOV_N) G.insertAdjacentHTML("beforeend",`<button class="btn" id="movMas" style="grid-column:1/-1">Ver más (${L.length-MOV_N})</button>`);
+  G.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>verMov(b.dataset.mv)); const mm=$("#movMas"); if(mm) mm.onclick=()=>{ MOV_N+=80; pintarMov(); }; }
+$("#movQ").oninput=()=>{ MOV_N=80; pintarMov(); }; $("#movT").onchange=$("#movC").onchange=()=>{ MOV_N=80; pintarMov(); };
+// Ventana de un movimiento: datos y Pokémon que lo aprenden, separados por cómo
+async function verMov(k){ await Promise.all([movCargar(),pkCargar()]); const m=MOV.m[k]; if(!m) return; ev("movimiento:"+k);
+  const Q=movQuien(k), grupos=[["⬆️ Subiendo de nivel",Q.filter(z=>typeof z.c==="number").sort((a,b)=>a.c-b.c||a.id-b.id)],["💿 Con MT",Q.filter(z=>z.c==="m")],["🧑‍🏫 Con tutor",Q.filter(z=>z.c==="t")],["🥚 Por crianza (huevo)",Q.filter(z=>z.c==="h")]];
+  const pk=z=>`<button data-id="${z.id}"><img loading="lazy" alt="" src="${pkImg(z.id)}"><b>${esc((PKID[z.id]||{}).n||"")}</b>${typeof z.c==="number"?`<small>Nv. ${z.c||1}</small>`:""}</button>`;
+  let h=`<div class="movH"><h3></h3><div class="movS"><span class="tp ${m.t}">${tipoTxt(m.t)}</span><span>${MOV_CAT[m.c]}</span>${m.p?`<span>💪 Poder <b>${m.p}</b></span>`:""}<span>🎯 Precisión <b>${m.a?m.a+"%":"—"}</b></span><span>PP <b>${m.pp}</b></span></div><p></p></div>`;
+  h+=`<h4 class="movT">🐾 Pokémon que lo aprenden (${Q.length})</h4>`;
+  h+= Q.length? grupos.filter(g=>g[1].length).map(([t,L])=>`<div class="objS"><h4>${t} <span class="estH">${L.length}</span></h4><div class="objDr">${L.map(pk).join("")}</div></div>`).join("") : '<div style="color:var(--gris)">Ningún Pokémon lo aprende en Cobblemon base.</div>';
+  const C=$("#objC"); C.innerHTML=h; C.querySelector("h3").textContent=m.n; C.querySelector(".movH p").textContent=m.d||""; $("#objTit").textContent="Movimiento"; $("#cObj").classList.add("on"); C.scrollTop=0;
+  C.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ $("#cObj").classList.remove("on"); ficha(+b.dataset.id); }); }
+// Movimientos dentro de la ficha del Pokémon
+async function ficMovs(id){ const box=$("#ficMov"); if(!box) return; await movCargar(); if(!$("#ficMov")||box.dataset.id!=String(id)) return;
+  const L=movPorPk(id); if(!L.length){ box.innerHTML='<div style="color:var(--gris);font-size:13px">Sin datos de movimientos.</div>'; return; }
+  const G=[["nv","⬆️ Por nivel",L.filter(z=>typeof z.c==="number").sort((a,b)=>a.c-b.c)],["m","💿 MT",L.filter(z=>z.c==="m")],["t","🧑‍🏫 Tutor",L.filter(z=>z.c==="t")],["h","🥚 Huevo",L.filter(z=>z.c==="h")]].filter(g=>g[2].length);
+  const lista=g=>`<div class="fmL">${g[2].map(z=>{ const m=MOV.m[z.k]; return `<button data-mv="${z.k}">${typeof z.c==="number"?`<i>Nv.${z.c||1}</i>`:""}<span class="tp ${m.t}">${tipoTxt(m.t)}</span><b>${esc(m.n)}</b></button>`; }).join("")}</div>`;
+  box.innerHTML=`<div class="fmTabs">${G.map((g,i)=>`<button data-g="${i}" class="${i?"":"on"}">${g[1]} <small>${g[2].length}</small></button>`).join("")}</div><div id="fmC">${lista(G[0])}</div>`;
+  const pon=i=>{ box.querySelectorAll(".fmTabs button").forEach(b=>b.classList.toggle("on",+b.dataset.g===i)); box.querySelector("#fmC").innerHTML=lista(G[i]); box.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{ $("#cFic").classList.remove("on"); verMov(b.dataset.mv); }); };
+  box.querySelectorAll(".fmTabs button").forEach(b=>b.onclick=()=>pon(+b.dataset.g)); pon(0); }
 let OBJ=null, OBJ_CAT="", OBJ_N=90;
 async function objCargar(){ if(OBJ) return OBJ; try{ OBJ=await fetch("objetos.json",{cache:"no-cache"}).then(r=>r.json()); document.documentElement.style.setProperty("--objImg",`url("${OBJ.img||"objetos.png"}")`); /* la imagen lleva versión: nunca se mezcla una imagen vieja con datos nuevos */ OBJ.items.forEach(o=>o.q=sinTildes(o.n+" "+(o.d||""))); }catch(e){ OBJ={items:[],cats:[],cols:32}; } return OBJ; }
 const oIc=(i,t=32)=> i==null? `<span class="oIc" style="width:${t}px;height:${t}px;background:rgba(255,255,255,.06);border-radius:6px"></span>` : `<span class="oIc" style="width:${t}px;height:${t}px;background-size:${OBJ.cols*t}px auto;background-position:-${(i%OBJ.cols)*t}px -${Math.floor(i/OBJ.cols)*t}px"></span>`;
