@@ -26,7 +26,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   const tipo = d.tipo === "sugerencia" ? "sugerencia" : d.tipo === "equipo" ? "equipo" : d.tipo === "publicacion" ? "publicacion" : d.tipo === "roleador" ? "roleador" : "momento";
   const c = {};
-  for (const k of Object.keys(MAX)) c[k] = limpiar(d[k], MAX[k]);
+  for (const k of Object.keys(MAX)) c[k] = limpiar(d[k], k === "titulo" && tipo === "publicacion" ? 1000 : MAX[k]);
   c.propio = !!d.propio;
   if (tipo === "momento") {
     if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "Pega un enlace válido (https://...)" }, 400);
@@ -64,7 +64,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   } else if (tipo === "publicacion") {
     // Publicación (fan art, meme…): una imagen subida o las fotos del tuit (solo de pbs.twimg.com). Quedan en KV como carta:pub-… para no copiarlas al publicar.
     if (c.url && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "El enlace no es válido" }, 400);
-    c.titulo = c.titulo.slice(0, 200); c.propio = false; c.imgs = [];
+    c.titulo = c.titulo.slice(0, 1000); c.propio = false; c.imgs = [];
     if (await caches.default.match(new Request("https://buzon.local/limite/" + encodeURIComponent(request.headers.get("CF-Connecting-IP") || "x")))) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
     const guardar = async (bin, tipoImg, w, h) => { const k = "pub-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: tipoImg } }); c.imgs.push({ img: "/api/carta/" + k, w: Math.max(1, Math.min(5000, Math.trunc(+w) || 1)), h: Math.max(1, Math.min(5000, Math.trunc(+h) || 1)) }); };
     const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);

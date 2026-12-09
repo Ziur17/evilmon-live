@@ -31,7 +31,7 @@ export async function onRequestGet({ request, waitUntil }) {
     }
   } catch (e) {}
   if (!r.usuario) { const m = url.match(/tiktok\.com\/@([\w.]+)|instagram\.com\/([\w.]+)\/(?:reel|p)\//); if (m) r.usuario = "@" + (m[1] || m[2]); }
-  r.titulo = String(r.titulo || "").slice(0, 200);
+  r.titulo = String(r.titulo || "").slice(0, 1000);
   const res = resp(r, r.titulo || r.autor || r.canal ? 86400 : 600);
   waitUntil(c.put(clave, res.clone()));
   return res;

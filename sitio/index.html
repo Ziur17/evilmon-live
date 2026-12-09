@@ -1292,7 +1292,7 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
     <div class="eqEnvPrev" id="pubEnvPrev" style="display:none"><img alt=""><button type="button" class="btn sm" id="pubEnvImgC">✂ Cambiar</button><button type="button" class="btn sm" id="pubEnvImgX">✕ Quitar</button></div>
     <div><div class="capLbl" style="margin-bottom:6px">Streamers que salen <i class="opc">Opcional</i></div><span class="envStrs" id="pubEnvStrs"></span><button type="button" class="envElegir" id="pubEnvElegir" style="width:100%">➕ Elegir streamers</button></div>
     <div class="opcSep"><span>Opcional</span></div>
-    <label><span>Título o texto <i class="opc">Opcional</i></span><textarea name="titulo" maxlength="200" rows="2" placeholder="Ej: Fan art de Soarinng y Conter"></textarea></label>
+    <label><span>Título o texto <i class="opc">Opcional</i></span><textarea name="titulo" maxlength="1000" rows="2" placeholder="Ej: Fan art de Soarinng y Conter"></textarea></label>
     <div class="dos"><label><span>Autor <i class="opc">Opcional</i></span><input name="autorPub" maxlength="60" placeholder="@quien lo hizo"></label>
     <label>Red<select name="red"><option value="">— Elige —</option><option>Twitter</option><option>Instagram</option><option>TikTok</option><option>Kick</option><option>YouTube</option><option>Otra</option></select></label></div>
     <input name="web" class="trampa" tabindex="-1" autocomplete="off">
@@ -2258,14 +2258,14 @@ function admPintarRol(L){ if(!ADM.rol) ADM.rol=JSON.parse(JSON.stringify(ADM.dat
 // ---- Admin: Mejores publicaciones (imágenes: fan arts, memes, capturas) ----
 function admPintarPub(L){ if(!ADM.pub){ ADM.pub=JSON.parse(JSON.stringify(ADM.datos.publicaciones||[])); ADM.pubSucio=false; }
   const arr=ADM.pub, cab=document.createElement("div"); cab.className="parCab";
-  cab.innerHTML=`<input id="pubEnl" placeholder="🔗 Pega el enlace de la publicación (Twitter, Instagram…)" style="flex:1 1 320px;min-width:0"><button class="btn sm prim" id="pubDet">✨ Detectar</button><button class="btn sm" id="pubNueva">➕ Subir imagen</button><span id="pubMsg" style="flex:1 1 100%;color:var(--gris);font-size:13px">También puedes pegar una imagen con Ctrl+V o arrastrarla aquí. 📌 Destacada = marco brillante; 5 al azar salen arriba en cada visita.</span><button class="btn sm prim" id="pubGuardar" ${ADM.pubSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="pubDesc" ${ADM.pubSucio?"":"disabled"}>↩ Descartar</button>`;
+  cab.innerHTML=`<input id="pubEnl" placeholder="🔗 Pega el enlace de la publicación (Twitter, Instagram…)" style="flex:1 1 320px;min-width:0"><button class="btn sm prim" id="pubDet">✨ Detectar</button><button class="btn sm" id="pubNueva">➕ Subir imagen</button><span id="pubMsg" style="flex:1 1 100%;color:var(--gris);font-size:13px">También puedes pegar una imagen con Ctrl+V o arrastrarla aquí. 📌 Destacada = marco brillante; 5 al azar salen arriba en cada visita.</span><button class="btn sm prim" id="pubGuardar" ${ADM.pubSucio?"":"disabled"}>💾 Guardar cambios</button><button class="btn sm" id="pubDesc" ${ADM.pubSucio?"":"disabled"}>↩ Descartar</button><button class="btn sm" id="pubTextos" title="Vuelve a leer de X el texto completo de las publicaciones que quedaron cortadas">📝 Completar textos cortados</button>`;
   L.appendChild(cab);
   const marcar=()=>{ ADM.pubSucio=true; cab.querySelector("#pubGuardar").disabled=false; cab.querySelector("#pubDesc").disabled=false; };
   if(!arr.length){ const v=document.createElement("div"); v.className="vacioM"; v.textContent="Aún no hay publicaciones. Pega una imagen con Ctrl+V."; L.appendChild(v); }
   // Enviadas por la comunidad: revisar y publicar
   const PP=(ADM.datos.pubp||[]); if(PP.length){ const bx=document.createElement("div"); bx.className="eqRecib"; bx.innerHTML=`<h4>📥 Enviadas por la comunidad (${PP.length})</h4>`;
     PP.forEach(it=>{ const r=document.createElement("div"); r.className="pubRec"; const imgs=it.imgs||[];
-      r.innerHTML=`<div class="pubRecI">${imgs.map(x=>`<img alt="" src="${x.img}">`).join("")}</div><div class="pubCampos"><textarea data-k="titulo" maxlength="200" rows="2" placeholder="Título (opcional)"></textarea>
+      r.innerHTML=`<div class="pubRecI">${imgs.map(x=>`<img alt="" src="${x.img}">`).join("")}</div><div class="pubCampos"><textarea data-k="titulo" maxlength="1000" rows="2" placeholder="Título (opcional)"></textarea>
         <div style="display:flex;gap:6px"><select data-k="red"><option value="">Red</option>${["Twitter","Instagram","TikTok","Kick","YouTube"].map(x=>`<option>${x}</option>`).join("")}</select><input data-k="autor" maxlength="60" placeholder="Autor / @usuario" style="flex:1"></div>
         <input data-k="url" maxlength="500" placeholder="Enlace original"><div class="strH"></div><small class="nota" style="margin:0">${esc(new Date(it.fecha).toLocaleString("es"))}${imgs.length>1?" · "+imgs.length+" imágenes (cada una sale como publicación)":""}</small>
         <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm bOk" data-ok>✔ Publicar</button><button class="btn sm bDel" data-no>🗑 Borrar</button></div></div>`;
@@ -2285,7 +2285,7 @@ function admPintarPub(L){ if(!ADM.pub){ ADM.pub=JSON.parse(JSON.stringify(ADM.da
   const G=document.createElement("div"); G.className="pubAdm"; L.appendChild(G);
   arr.forEach((o,i)=>{ const f=document.createElement("div"); f.className="pubEd"+(o.fijado?" fij":"");
     f.innerHTML=`<div class="pubIm" title="Ver"><img alt="" loading="lazy"></div><div class="pubCampos">
-      <textarea data-k="titulo" maxlength="200" rows="2" placeholder="Título (opcional)"></textarea>
+      <textarea data-k="titulo" maxlength="1000" rows="2" placeholder="Título (opcional)"></textarea>
       <div style="display:flex;gap:6px"><select data-k="red"><option value="">Red</option>${["Twitter","Instagram","TikTok","Kick","YouTube"].map(r=>`<option>${r}</option>`).join("")}</select><input data-k="autor" maxlength="60" placeholder="Autor / @usuario" style="flex:1"></div>
       <input data-k="url" maxlength="500" placeholder="Enlace original (opcional)"><div class="strH"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ${o.fijado?"prim":""}" data-fij>${o.fijado?"📌 Destacada":"📌 Destacar"}</button><span style="flex:1"></span><button class="btn sm" data-mv="-1" ${i===0?"disabled":""}>▲</button><button class="btn sm" data-mv="1" ${i===arr.length-1?"disabled":""}>▼</button><button class="btn sm bDel" data-b>🗑</button></div></div>`;
@@ -2302,6 +2302,12 @@ function admPintarPub(L){ if(!ADM.pub){ ADM.pub=JSON.parse(JSON.stringify(ADM.da
   cab.querySelector("#pubNueva").onclick=()=>pubAgregar(null);
   const enl=cab.querySelector("#pubEnl"), det=()=>pubDetectar(enl.value.trim(),cab.querySelector("#pubMsg"),cab.querySelector("#pubDet"));
   cab.querySelector("#pubDet").onclick=det; enl.addEventListener("paste",()=>setTimeout(det,60)); enl.addEventListener("keydown",e=>{ if(e.key==="Enter") det(); });
+  cab.querySelector("#pubTextos").onclick=async()=>{ const b=cab.querySelector("#pubTextos"); if(!ADM.pub) ADM.pub=JSON.parse(JSON.stringify(ADM.datos.publicaciones||[]));
+    const L=ADM.pub.filter(o=>(o.titulo||"").length>=180&&/(?:twitter|x)\.com\/\w+\/status\/\d+/i.test(o.url||"")); if(!L.length){ b.textContent="✔ No hay textos cortados"; return; }
+    let n=0; b.disabled=true;
+    for(const [i,o] of L.entries()){ b.textContent=`📝 Leyendo ${i+1}/${L.length}…`; const m=o.url.match(/(?:twitter|x)\.com\/(\w+)\/status\/(\d+)/i);
+      try{ const t=((await fetch(`https://api.fxtwitter.com/${m[1]}/status/${m[2]}`).then(x=>x.json())).tweet||{}).text||""; const tx=t.replace(/\s*https?:\/\/t\.co\/\S+/g,"").trim().slice(0,1000); if(tx.length>(o.titulo||"").length){ o.titulo=tx; n++; } }catch(e){} }
+    b.disabled=false; if(n){ ADM.pubSucio=true; admPintar(); } const b2=document.querySelector("#pubTextos"); if(b2) b2.textContent= n? `✔ ${n} completados · falta 💾 Guardar` : "No se pudo completar ninguno"; };
   cab.querySelector("#pubDesc").onclick=async()=>{ if(!(await confirmar("¿Descartar los cambios sin guardar?","Sí, descartar"))) return; ADM.pub=null; ADM.pubSucio=false; admPintar(); };
   cab.querySelector("#pubGuardar").onclick=async()=>{ const b=cab.querySelector("#pubGuardar"); b.disabled=true; b.textContent="Guardando…";
     try{ const r=await admPedir("POST",{accion:"guardarPublicaciones",datos:{publicaciones:arr}}); ADM.datos.publicaciones=r.publicaciones||arr; ADM.pub=null; ADM.pubSucio=false; PUBS=null; admPintar(); }
@@ -3211,7 +3217,7 @@ async function pubEnvDetectar(){ const f=$("#fPubEnv"), url=f.url.value.trim(), 
   try{ if(tw){ const j=await fetch(`https://api.fxtwitter.com/${tw[1]}/status/${tw[2]}`).then(x=>x.json()); const t=j.tweet||{}; r={red:"Twitter",titulo:String(t.text||"").replace(/\s*https?:\/\/t\.co\/\S+/g,"").trim(),autor:"@"+(((t.author||{}).screen_name)||tw[1]),fotos:((t.media||{}).photos||[]).map(p=>({url:p.url,w:p.width,h:p.height,on:true}))}; }
     else { const j=await fetch("/api/detectar?url="+encodeURIComponent(url)).then(x=>x.json()); r={red:({youtube:"YouTube",tiktok:"TikTok",twitter:"Twitter",instagram:"Instagram",kick:"Kick"})[j.red]||"",titulo:j.titulo||"",autor:j.usuario||j.autor||"",fotos:[]}; } }catch(e){}
   if(f.url.value.trim()!==url) return;
-  if(r.titulo&&!f.titulo.value.trim()) f.titulo.value=r.titulo.slice(0,200); if(r.autor&&!f.autorPub.value.trim()) f.autorPub.value=r.autor.slice(0,60); if(r.red) f.red.value=r.red;
+  if(r.titulo&&!f.titulo.value.trim()) f.titulo.value=r.titulo.slice(0,1000); if(r.autor&&!f.autorPub.value.trim()) f.autorPub.value=r.autor.slice(0,60); if(r.red) f.red.value=r.red;
   if(!PUBE.str.length){ PUBE.str=sugerirStreamers([r.titulo,r.autor].join(" ")); pubEnvStr(); }
   if(r.fotos&&r.fotos.length&&!PUBE.img){ PUBE.fotos=r.fotos.slice(0,4); pubEnvFotos(); }
   info.textContent= r.fotos&&r.fotos.length? `✔ Encontré ${r.fotos.length} imagen${r.fotos.length>1?"es":""}` : (r.titulo||r.autor? "✔ Texto detectado · pega la imagen con Ctrl+V" : "No pude leerla · pega la imagen con Ctrl+V"); }

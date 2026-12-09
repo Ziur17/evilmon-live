@@ -153,7 +153,7 @@ export async function onRequest({ request, env, waitUntil }) {
         let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
         r.imagenes.push("data:" + (x.headers.get("content-type") || "image/jpeg").split(";")[0] + ";base64," + btoa(bin)); } catch (e) {}
     }
-    r.titulo = r.titulo.slice(0, 200); r.autor = r.autor.slice(0, 60);
+    r.titulo = r.titulo.slice(0, 1000); r.autor = r.autor.slice(0, 60);
     return resp({ ok: true, ...r });
   }
   if (accion === "subirPub") {
@@ -171,7 +171,7 @@ export async function onRequest({ request, env, waitUntil }) {
     const lista = (Array.isArray(datos.publicaciones) ? datos.publicaciones : []).slice(0, 2000).map(o => ({
       id: txt(o.id, 40).replace(/[^a-z0-9_-]/gi, "") || "p" + Date.now().toString(36),
       img: txt(o.img, 120), w: Math.max(1, Math.min(5000, Math.trunc(+o.w) || 1)), h: Math.max(1, Math.min(5000, Math.trunc(+o.h) || 1)),
-      titulo: txt(o.titulo, 200), autor: txt(o.autor, 60), red: txt(o.red, 20), url: /^https?:\/\//i.test(String(o.url || "")) ? txt(o.url, 500) : "",
+      titulo: String(o.titulo || "").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, 1000), autor: txt(o.autor, 60), red: txt(o.red, 20), url: /^https?:\/\//i.test(String(o.url || "")) ? txt(o.url, 500) : "",
       streamers: (Array.isArray(o.streamers) ? o.streamers : []).map(x => txt(x, 40).toLowerCase()).filter(Boolean).slice(0, 60),
       fijado: !!o.fijado, fecha: txt(o.fecha, 30) || new Date().toISOString(),
     })).filter(o => o.img.startsWith("/api/carta/pub-"));
