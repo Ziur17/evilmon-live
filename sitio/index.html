@@ -1700,7 +1700,6 @@ function tarjetaFuera(p){ const d=document.createElement("div"); d.className="pa
   const a=document.createElement("div"); a.className="cartaL";
   if(p.carta){ const i=document.createElement("img"); i.src=p.carta; i.alt="Carta de "+nombre(p.slug); i.loading="lazy"; i.decoding="async"; a.appendChild(i); }
   else { const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(p.slug)); a.appendChild(c); }
-  const b=document.createElement("span"); b.className="abTag"; b.textContent="ABANDONÓ"; a.appendChild(b);
   d.appendChild(a); const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(p.slug); d.appendChild(n); return d; }
 $("#buscar").oninput=pintarParticipantes;
 
