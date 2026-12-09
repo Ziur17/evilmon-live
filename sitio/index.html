@@ -1124,6 +1124,21 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
   .pkFil .fCh{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}.pkFil .fCh::-webkit-scrollbar{display:none}
   .pkFil .fR,.pkFil .tp.fT{flex:0 0 auto;min-height:0!important;height:auto!important;line-height:1.2;min-width:0!important}.pkFil .tp.fT{padding:6px 11px!important;font-size:11.5px!important}.pkFil .fR{padding:6px 12px!important}
 }
+
+/* Ver todos: en el celular los filtros van plegados detrás del botón ⚙️ Filtros */
+.fBtn{display:none}
+@media (max-width:760px){
+  #cTodos .buscaBar{grid-template-columns:minmax(0,1fr) auto!important}
+  #cTodos .buscaBar>input{grid-column:1!important}
+  #cTodos .fBtn{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 14px!important;font-weight:800;white-space:nowrap}
+  #cTodos .fBtn b{display:none;min-width:20px;height:20px;border-radius:10px;background:var(--rojo);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
+  #cTodos .fBtn b:not(:empty){display:inline-block}
+  #cTodos .fBtn[aria-expanded="true"]{border-color:var(--oro);color:var(--oro)}
+  #cTodos .buscaBar>:not(input):not(.fBtn){display:none}
+  #cTodos .buscaBar.abierto>select,#cTodos .buscaBar.abierto>.fechaF{display:flex}
+  #cTodos .buscaBar.abierto>select{display:block}
+  #cTodos .buscaBar.abierto>#limpiarF{display:block;grid-column:1/-1}
+}
 </style>
 </head>
 <body class="inicio">
@@ -1285,7 +1300,7 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
     <div class="gridO" id="gridO"></div>
   </section>
 </main>
-<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="buscaBar"><input id="qTodos" placeholder="🔍 Buscar por título, streamer, usuario que lo envió, etc." autocomplete="off"><select id="sTodos" title="Filtrar por streamer"><option value="">👤 Todos los streamers</option></select><select id="oTodos"><option value="nuevo">Más nuevos primero</option><option value="viejo">Más antiguos primero</option></select><label class="fechaF">Desde<input type="date" id="dDesde"></label><label class="fechaF">Hasta<input type="date" id="dHasta"></label><button class="btn sm" id="limpiarF">Limpiar</button></div><div class="todosC" id="gTodos"></div></div></div>
+<div class="capa" id="cTodos"><div class="modal ancho"><div class="cab"><b id="tTodos">Todos</b><button class="btn sm" id="xTodos">✕</button></div><div class="buscaBar"><input id="qTodos" placeholder="🔍 Buscar por título, streamer, usuario que lo envió, etc." autocomplete="off"><button type="button" class="btn fBtn" id="fTodosBtn" aria-expanded="false">⚙️ Filtros<b id="fTodosN"></b></button><select id="sTodos" title="Filtrar por streamer"><option value="">👤 Todos los streamers</option></select><select id="oTodos"><option value="nuevo">Más nuevos primero</option><option value="viejo">Más antiguos primero</option></select><label class="fechaF">Desde<input type="date" id="dDesde"></label><label class="fechaF">Hasta<input type="date" id="dHasta"></label><button class="btn sm" id="limpiarF">Limpiar</button></div><div class="todosC" id="gTodos"></div></div></div>
 <div class="capa" id="cEnviar"><div class="modal"><div class="cab"><b>📬 Envía tu mejor momento</b><button class="btn sm" id="xEnviar">✕</button></div>
   <form class="buzon" id="fEnviar" autocomplete="off">
     <input type="hidden" name="tipo" value="momento">
@@ -3425,6 +3440,15 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) retu
   if(t.closest(".verTodos")) ev("boton:ver_todos"); if(t.closest("#bEnviar,.bEnviarM")) ev("boton:abrir_buzon"); if(t.closest("#bSug")) ev("boton:abrir_sugerencias"); if(t.closest("#bEnvEq,[data-env]")) ev("boton:abrir_enviar_equipo");
   if(t.closest(".cartaL")) ev("carta:"+((t.closest(".part")||{}).dataset||{}).slug);
 },true);
+
+// Botón ⚙️ Filtros (solo se ve en el celular) + cuántos filtros hay puestos
+(function(){ const bar=$("#cTodos .buscaBar"), b=$("#fTodosBtn"); if(!bar||!b) return; if(innerWidth<=760) $("#qTodos").placeholder="🔍 Buscar…";
+  const contar=()=>{ const n=[$("#sTodos").value, $("#dDesde").value, $("#dHasta").value].filter(Boolean).length; $("#fTodosN").textContent=n||""; };
+  b.onclick=()=>{ const ab=!bar.classList.contains("abierto"); bar.classList.toggle("abierto",ab); b.setAttribute("aria-expanded",ab); };
+  ["sTodos","oTodos","dDesde","dHasta"].forEach(id=>{ const e=$("#"+id); e.addEventListener("change",contar); e.addEventListener("input",contar); });
+  $("#limpiarF").addEventListener("click",()=>setTimeout(contar,0));
+  new MutationObserver(()=>{ if(!$("#cTodos").classList.contains("on")){ bar.classList.remove("abierto"); b.setAttribute("aria-expanded","false"); } contar(); }).observe($("#cTodos"),{attributes:true,attributeFilter:["class"]});
+})();
 </script>
 </body>
 </html>
