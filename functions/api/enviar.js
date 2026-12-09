@@ -2,6 +2,8 @@ import { cargarParticipantes } from "../../lib/participantes.js";
 import { eqlogRegistrar } from "../../lib/eqlog.js";
 import { avisarAdmin } from "../../lib/push.js";
 import { buzonGuardar } from "../../lib/buzon.js";
+import { respRegistrar } from "../../lib/respuestas.js";
+import { endpointValido } from "../../lib/push.js";
 // Buzón de la comunidad: guarda clips / sugerencias en Cloudflare KV (binding BUZON) para revisarlos en el panel privado (#admin).
 const MAX = { url: 300, titulo: 200, autorPub: 60, streamer: 40, nombre: 60, usuario: 60, red: 20, comentario: 400, cat: 10, autorClip: 60 };
 const limpiar = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
@@ -68,6 +70,16 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }
     if (!c.imgs.length) return resp({ ok: false, error: "Agrega la imagen (pégala con Ctrl+V o súbela)" }, 400);
   } else if (!c.comentario) return resp({ ok: false, error: "Escribe tu sugerencia" }, 400);
+  else {
+    // Sugerencia: enlace e imagen opcionales
+    if (c.url && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(c.url)) return resp({ ok: false, error: "El enlace no es válido" }, 400);
+    const m = String(d.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (m) {
+      if (await caches.default.match(new Request("https://buzon.local/limite/" + encodeURIComponent(request.headers.get("CF-Connecting-IP") || "x")))) return resp({ ok: false, error: "Espera un minuto antes de enviar otro" }, 429);
+      const bin = Uint8Array.from(atob(m[2]), ch => ch.charCodeAt(0)); if (bin.length > 1500000) return resp({ ok: false, error: "La imagen pesa mucho" }, 400);
+      const k = "sug-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } }); c.img = "/api/carta/" + k;
+    }
+  }
   if (tipo !== "publicacion") delete c.autorPub;
   if (tipo !== "sugerencia" || !["idea", "error", "otro"].includes(c.cat)) delete c.cat;
   if (tipo !== "momento" || !c.autorClip) delete c.autorClip;
@@ -100,6 +112,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const meta = { ...item }; if (meta.pk) { meta.n = meta.pk.length; delete meta.pk; }
   await env.BUZON.put(id, JSON.stringify(item), { metadata: meta });
   await buzonGuardar(env, id, item);
+  // Para poder responderle: su clave secreta y (si activó el aviso) su suscripción push
+  if (tipo === "sugerencia") {
+    const tok = /^[a-z0-9]{16,40}$/.test(String(d.tok || "")) ? String(d.tok) : "";
+    const sb = d.sub && typeof d.sub === "object" && endpointValido(d.sub.endpoint) && d.sub.keys && d.sub.keys.p256dh && d.sub.keys.auth ? { endpoint: String(d.sub.endpoint), keys: { p256dh: String(d.sub.keys.p256dh).slice(0, 200), auth: String(d.sub.keys.auth).slice(0, 100) } } : null;
+    if (tok) await respRegistrar(env, id, tok, sb, c.comentario);
+  }
   if (tipo === "equipo") await eqlogRegistrar(env, id, item);
   await caches.default.put(clave, new Response("1", { headers: { "Cache-Control": "max-age=60" } }));
   // Estadística: se cuenta aquí (en el servidor) cada envío que llegó bien, se publique o no.
@@ -120,5 +138,5 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const tarea = avisarAdmin(env, tipo === "momento" ? "clip" : tipo, msg);
     if (waitUntil) waitUntil(tarea); else await tarea;
   } catch (e) {}
-  return resp({ ok: true });
+  return resp({ ok: true, id });
 }

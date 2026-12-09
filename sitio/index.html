@@ -351,6 +351,14 @@ nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,
 .bSug{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px 0 11px;border-radius:999px;background:rgba(255,200,58,.12);border:1px solid rgba(255,200,58,.55);color:#fff;font-weight:800;font-size:14px;white-space:nowrap;transition:.15s;cursor:pointer}
 .bSug:hover{background:rgba(255,200,58,.24);transform:translateY(-2px)}.bSug .ic{font-size:19px}
 .bSug+#bAnuncios{margin-left:6px}
+.sugExtra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.sugExtra img{max-width:220px;max-height:160px;border-radius:10px;cursor:zoom-in}.sugExtra a{color:#8fcbff;font-size:13px;word-break:break-all}
+.sugResp{margin-top:10px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px}.srCab{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px}.srCab small{color:var(--gris);font-size:12px}
+.sugResp textarea{width:100%;font:inherit;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);color:#fff;resize:vertical}
+.srImg{display:flex;gap:6px;align-items:flex-start;margin-top:6px}.srImg:empty{display:none}.srImg img{max-width:200px;max-height:140px;border-radius:8px;cursor:zoom-in}.srBt{display:flex;gap:8px;align-items:center;margin-top:6px}.srMsg{flex:1;font-size:12.5px;color:var(--gris)}
+.chkAv{flex-direction:row!important;align-items:center;gap:8px;font-weight:700}.chkAv input{width:18px;height:18px}
+.respL{padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow:auto}.respI{display:flex;flex-direction:column;gap:8px}
+.respI small{display:block;font-size:11.5px;color:var(--gris);font-weight:700;margin-bottom:3px}.respI p{margin:0;white-space:pre-wrap;line-height:1.45}
+.tuSug{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px}.nuestra{background:rgba(83,252,24,.08);border:1px solid rgba(83,252,24,.3);border-radius:12px;padding:10px 12px}.nuestra img{max-width:100%;border-radius:10px;margin-top:8px;cursor:zoom-in}
 .sugCat{display:flex;gap:8px}.modal .sugCat label{flex:1;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.15);cursor:pointer;font-size:13px}
 .sugCat label:has(input:checked){border-color:var(--oro);background:rgba(255,200,58,.15)}.modal .sugCat input{display:none}
 .admItem .catS{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,200,58,.16);color:var(--oro);margin-right:6px}
@@ -1106,6 +1114,12 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   <form class="buzon" id="fSug" autocomplete="off">
     <div class="sugCat"><label><input type="radio" name="cat" value="idea" checked>💡 Idea</label><label><input type="radio" name="cat" value="error">🐞 Algo falla</label><label><input type="radio" name="cat" value="otro">💬 Otro</label></div>
     <label>Tu sugerencia *<textarea name="comentario" maxlength="400" rows="4" placeholder="¿Qué agregarías, cambiarías o arreglarías?"></textarea></label>
+    <label class="chkAv"><input type="checkbox" name="avisame" checked> 🔔 Avísame cuando me respondan</label>
+    <div class="opcSep"><span>Opcional</span></div>
+    <div class="capLbl">🖼 Imagen <i class="opc">Opcional</i></div>
+    <button type="button" class="eqEnvCap" id="sugCap"><b>📋 Pega con Ctrl+V</b><small>o toca aquí para subir una captura</small></button>
+    <div class="eqEnvPrev" id="sugPrev" style="display:none"><img alt=""><button type="button" class="btn sm" id="sugImgX">✕ Quitar</button></div>
+    <label><span>Enlace <i class="opc">Opcional</i></span><input name="url" maxlength="300" placeholder="https://…"></label>
     <label><span>Tu nombre <i class="opc">Opcional</i></span><input name="nombre" maxlength="60" placeholder="Para saber quién la envió"></label>
     <div class="dos"><label><span>Tu usuario <i class="opc">Opcional</i></span><input name="usuario" maxlength="60" placeholder="@usuario"></label>
     <label>Red<select name="red"><option value="">— Elige —</option><option>Twitter</option><option>Kick</option><option>TikTok</option><option>YouTube</option><option>Instagram</option><option>Twitch</option><option>Discord</option><option>Otra</option></select></label></div>
@@ -1563,12 +1577,41 @@ $("#fSug").onsubmit=async e=>{ e.preventDefault(); const f=e.target, m=$("#msgSu
   const d=Object.fromEntries(new FormData(f)); d.tipo="sugerencia"; d.ts=tsToken(f); delete d["cf-turnstile-response"];
   if(!String(d.comentario||"").trim()){ m.style.color="var(--rojo)"; m.textContent="Escribe tu sugerencia"; f.comentario.focus(); return; }
   if(String(d.usuario||"").trim()&&!d.red){ m.style.color="var(--rojo)"; m.textContent="Elige de qué red es tu usuario"; f.red.focus(); return; }
+  if(d.url&&!/^https?:\/\/\S+\.\S+/.test(d.url)){ m.style.color="var(--rojo)"; m.textContent="El enlace no es válido (https://…)"; return; }
   b.disabled=true; m.style.color="var(--gris)"; m.textContent="Enviando…";
+  // Clave secreta para poder ver la respuesta en este navegador; y aviso push si lo pidió
+  const tok=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(36).padStart(2,"0")).join("").slice(0,32); d.tok=tok;
+  const quiere=!!f.avisame.checked; delete d.avisame;
+  if(quiere&&PUSH_OK){ try{ if(Notification.permission!=="granted") await Notification.requestPermission(); if(Notification.permission==="granted"){ const sb=await fanSub(); d.sub=sb.toJSON(); } }catch(_){} }
+  if(SUG_IMG) d.imagen=SUG_IMG;
   try{ const r=await fetch("/api/enviar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}); const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent="¡Enviado! Gracias 💜"; f.reset(); }
+    if(r.ok&&j.ok){ m.style.color="var(--kick)"; m.textContent= d.sub? "¡Enviado! Te avisaremos cuando respondamos 💜" : "¡Enviado! Si respondemos lo verás aquí al volver 💜"; f.reset(); $("#sugImgX").onclick();
+      try{ const L=JSON.parse(localStorage.getItem("evMisSug")||"[]"); L.unshift({tok,fecha:new Date().toISOString()}); localStorage.setItem("evMisSug",JSON.stringify(L.slice(0,40))); }catch(_){} }
     else { m.style.color="var(--rojo)"; m.textContent=j.error||"No se pudo enviar"; } }
   catch(err){ m.style.color="var(--rojo)"; m.textContent="Sin conexión, intenta de nuevo"; }
   b.disabled=false; tsReset(f); };
+
+// ===== Sugerencias: imagen y respuestas =====
+let SUG_IMG="";
+async function sugImagen(archivo){ if(document.querySelector(".encM")) return; const r=await encuadrarMini("libre",{formatos:["libre","ancha","cuadrada","alta"],titulo:"🖼 Imagen de tu sugerencia",local:true,archivo}); if(!r) return;
+  SUG_IMG=r.url; const pv=$("#sugPrev"); pv.querySelector("img").src=r.url; pv.style.display=""; $("#sugCap").style.display="none"; }
+$("#sugCap").onclick=()=>sugImagen(null);
+$("#sugImgX").onclick=()=>{ SUG_IMG=""; $("#sugPrev").style.display="none"; $("#sugCap").style.display=""; };
+addEventListener("paste",e=>{ if(!$("#cSug").classList.contains("on")||document.querySelector(".encM")) return; const it=[...((e.clipboardData||{}).items||[])].find(x=>x.type.startsWith("image/")); if(it){ e.preventDefault(); sugImagen(it.getAsFile()); } });
+// Al entrar: ¿me respondieron alguna sugerencia? (solo con las claves guardadas en este navegador)
+async function verRespuestas(forzar){ let L=[]; try{ L=JSON.parse(localStorage.getItem("evMisSug")||"[]"); }catch(_){} if(!L.length) return;
+  let R=[]; try{ R=(await fetch("/api/respuestas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({toks:L.map(x=>x.tok)})}).then(r=>r.json())).respuestas||[]; }catch(_){ return; }
+  let vistas={}; try{ vistas=JSON.parse(localStorage.getItem("evSugVistas")||"{}"); }catch(_){}
+  const nuevas=R.filter(x=>vistas[x.tok]!==x.resp_fecha); if(!R.length||(!nuevas.length&&!forzar)) return;
+  const lista=(forzar?R:nuevas).sort((a,b)=>String(b.resp_fecha).localeCompare(String(a.resp_fecha)));
+  const c=document.createElement("div"); c.className="capa on"; c.style.zIndex=85;
+  c.innerHTML=`<div class="modal"><div class="cab"><b>💬 Respondimos tu sugerencia</b><button class="btn sm" data-x>✕</button></div><div class="respL"></div></div>`;
+  const box=c.querySelector(".respL");
+  lista.forEach(x=>{ const d=document.createElement("div"); d.className="respI"; d.innerHTML=`<div class="tuSug"><small>Tu sugerencia</small><p></p></div><div class="nuestra"><small>Respuesta · ${esc(new Date(x.resp_fecha).toLocaleDateString("es"))}</small><p></p>${x.img?`<img alt="" src="${esc(x.img)}">`:""}</div>`;
+    d.querySelector(".tuSug p").textContent=x.comentario||""; d.querySelector(".nuestra p").textContent=x.respuesta||""; const im=d.querySelector(".nuestra img"); if(im) im.onclick=()=>verImagen(x.img); box.appendChild(d); });
+  document.body.appendChild(c); const cerrar=()=>{ R.forEach(x=>vistas[x.tok]=x.resp_fecha); try{ localStorage.setItem("evSugVistas",JSON.stringify(vistas)); }catch(_){} c.remove(); };
+  c.querySelector("[data-x]").onclick=cerrar; c.onclick=e=>{ if(e.target===c) cerrar(); }; }
+setTimeout(()=>verRespuestas(location.hash==="#respuesta"),2500);
 // Varios streamers en el envío: al elegir uno de la lista pasa a una etiqueta y el campo queda libre para otro (hasta 10)
 const ENV_STR=[]; function pintarEnvStr(){ const B=$("#envStrs"); B.innerHTML=""; ENV_STR.forEach(sl=>{ const ch=document.createElement("span"); ch.className="strChip"; ch.appendChild(avatar(sl)); ch.append(nombre(sl)); const x=document.createElement("button"); x.type="button"; x.textContent="✕"; x.title="Quitar"; x.onclick=()=>{ ENV_STR.splice(ENV_STR.indexOf(sl),1); pintarEnvStr(); }; ch.appendChild(x); B.appendChild(ch); });
   $("#envElegir").textContent= ENV_STR.length? "➕ Agregar o quitar streamers" : "➕ Elegir streamer"; }
@@ -1998,6 +2041,21 @@ function admPintarAnu(L){ if(!ADM.anu){ ADM.anu=JSON.parse(JSON.stringify(ADM.da
     try{ const r=await admPedir("POST",{accion:"guardarAnuncios",datos:{anuncios:arr}}); ANUNCIOS=r.anuncios||arr; ADM.anu=null; ADM.anuSucio=false; await admCargar(true); }
     catch(e){ b.disabled=false; b.textContent="💾 Guardar cambios"; alertaAdm("No se pudo guardar: "+e.message); } }; }
 
+
+// Responder una sugerencia (texto + imagen opcional). Le llega aviso si lo activó; si no, lo ve al volver a la página.
+function sugRespuesta(it){ const r=it.resp||{}, w=document.createElement("div"); w.className="sugResp"; let img=r.img||"", nueva="";
+  const estado= r.tieneSub? "🔔 Le llegará un aviso" : r.tieneTok? "👀 Lo verá al volver a la página" : "⚠ Sugerencia antigua: no podrá ver la respuesta";
+  w.innerHTML=`<div class="srCab"><b>💬 ${r.respuesta?"Tu respuesta":"Responder"}</b><small>${estado}</small></div><textarea rows="3" maxlength="1500" placeholder="Por qué sí, por qué no, si se puede hacer…"></textarea><div class="srImg"></div><div class="srBt"><button class="btn sm" data-im>🖼 Imagen</button><span class="srMsg"></span><button class="btn sm prim" data-env>${r.respuesta?"✏ Actualizar respuesta":"📨 Enviar respuesta"}</button></div>`;
+  const ta=w.querySelector("textarea"); ta.value=r.respuesta||""; const box=w.querySelector(".srImg"), msg=w.querySelector(".srMsg");
+  const pintar=()=>{ box.innerHTML=""; const src=nueva||img; if(!src) return; const im=document.createElement("img"); im.src=src; im.alt=""; im.onclick=()=>verImagen(src); const x=document.createElement("button"); x.className="btn sm"; x.textContent="✕"; x.onclick=()=>{ nueva=""; img=""; pintar(); }; box.append(im,x); }; pintar();
+  const elegir=async archivo=>{ const rr=await encuadrarMini("libre",{formatos:["libre","ancha","cuadrada","alta"],titulo:"🖼 Imagen de la respuesta",local:true,archivo}); if(rr){ nueva=rr.url; pintar(); } };
+  w.querySelector("[data-im]").onclick=()=>elegir(null);
+  ta.addEventListener("paste",e=>{ const x=[...((e.clipboardData||{}).items||[])].find(y=>y.type.startsWith("image/")); if(x){ e.preventDefault(); elegir(x.getAsFile()); } });
+  w.querySelector("[data-env]").onclick=async e=>{ const b=e.target, t=ta.value.trim(); if(!t){ msg.textContent="Escribe la respuesta"; return; } b.disabled=true; msg.textContent="Enviando…";
+    try{ const res=await admPedir("POST",{accion:"responder",id:it.id,datos:{texto:t,imagen:nueva||"",imgActual:nueva?"":img}}); img=res.img||""; nueva=""; it.resp={...r,respuesta:t,img,tieneSub:r.tieneSub,tieneTok:res.tieneTok};
+      msg.textContent= res.avisado? "✔ Enviada y avisada" : res.tieneTok? "✔ Guardada (la verá al volver)" : "✔ Guardada"; b.textContent="✏ Actualizar respuesta"; pintar(); }
+    catch(err){ msg.textContent="No se pudo: "+err.message; } b.disabled=false; };
+  return w; }
 // ---- Admin: Mejores publicaciones (imágenes: fan arts, memes, capturas) ----
 function admPintarPub(L){ if(!ADM.pub){ ADM.pub=JSON.parse(JSON.stringify(ADM.datos.publicaciones||[])); ADM.pubSucio=false; }
   const arr=ADM.pub, cab=document.createElement("div"); cab.className="parCab";
@@ -2161,7 +2219,10 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
   for(const it of lista){ const el=document.createElement("div"); const f=new Date(it.fecha).toLocaleString("es");
     if(ADM.vista==="sug"){ el.className="admItem sug"+(it.hecha?" hecha":"");
       el.innerHTML=`<div class="campos"><div style="font-size:15px;color:#fff;white-space:pre-wrap"></div><div class="info"></div></div><div class="acc"><button class="btn sm bOk" data-a="hecha">${it.hecha?"↩ Pendiente":"✔ Hecha"}</button><button class="btn sm bDel" data-a="borrar">🗑 Borrar</button></div>`;
-      el.querySelector(".campos div").textContent=it.comentario||""; if(it.cat){ const c=document.createElement("span"); c.className="catS"; c.textContent={idea:"💡 Idea",error:"🐞 Algo falla",otro:"💬 Otro"}[it.cat]||it.cat; el.querySelector(".campos div").prepend(c); } el.querySelector(".info").textContent=`${it.nombre||it.usuario?("De "+[it.nombre,it.usuario].filter(Boolean).join(" · ")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`; }
+      el.querySelector(".campos div").textContent=it.comentario||""; if(it.cat){ const c=document.createElement("span"); c.className="catS"; c.textContent={idea:"💡 Idea",error:"🐞 Algo falla",otro:"💬 Otro"}[it.cat]||it.cat; el.querySelector(".campos div").prepend(c); } el.querySelector(".info").textContent=`${it.nombre||it.usuario?("De "+[it.nombre,it.usuario].filter(Boolean).join(" · ")+(it.red?" ("+it.red+")":"")+" · "):""}${f}`;
+      // Imagen y enlace que mandó + responderle
+      const cp=el.querySelector(".campos"); if(it.img||it.url){ const ex=document.createElement("div"); ex.className="sugExtra"; if(it.img){ const im=document.createElement("img"); im.src=it.img; im.alt=""; im.onclick=()=>verImagen(it.img); ex.appendChild(im); } if(it.url){ const a=document.createElement("a"); a.href=it.url; a.target="_blank"; a.rel="noopener"; a.textContent="🔗 "+it.url; ex.appendChild(a); } cp.appendChild(ex); }
+      cp.appendChild(sugRespuesta(it)); }
     else { el.className="admItem"; const pend=ADM.vista==="pend";
       const credito= pend? (it.propio? (it.usuario||it.nombre||"") : "") : (it.enviadoPor||"");
       el.innerHTML=`<div class="prev"></div><div class="campos">

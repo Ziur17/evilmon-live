@@ -3,6 +3,8 @@ import { cargarParticipantes } from "../../lib/participantes.js";
 import { cargarAnuncios } from "../../lib/anuncios.js";
 import { cargarPublicaciones } from "../../lib/publicaciones.js";
 import { buzonLeer, buzonBorrar, buzonUno, buzonGuardar } from "../../lib/buzon.js";
+import { respGuardar, respDeIds, respBorrar } from "../../lib/respuestas.js";
+import { vapid, enviarUno } from "../../lib/push.js";
 import { leerEstadisticas } from "./evento.js";
 import { avisarAnuncio } from "../../lib/fans.js";
 import { eqlogMarcar, eqlogLeer, eqlogRegistrar, eqlogBorrar } from "../../lib/eqlog.js";
@@ -64,6 +66,7 @@ export async function onRequest({ request, env, waitUntil }) {
     // Los equipos que llegaron antes de existir el historial se anotan una sola vez
     const ya = new Set(eqlog.map(x => x.id)), faltan = eqp.filter(it => !ya.has(it.id));
     if (faltan.length) { for (const it of faltan.slice(0, 50)) await eqlogRegistrar(env, it.id, it); eqlog = await eqlogLeer(env); }
+    const resps = await respDeIds(env, sug.map(x => x.id)); for (const x of sug) if (resps[x.id]) x.resp = resps[x.id];
     return resp({ ok: true, pend, sug, eqp, pubp, horario, momentos, participantes, anuncios, publicaciones, stats, eqlog });
   }
   if (request.method !== "POST") return resp({ ok: false }, 405);
@@ -290,8 +293,22 @@ export async function onRequest({ request, env, waitUntil }) {
     // Publicación enviada: al borrarla se borran sus imágenes, salvo que se haya publicado (conservar: true)
     if (id.startsWith("pubp:") && !datos.conservar) for (const x of ((actual && actual.imgs) || [])) { const u = String(x.img || ""); if (u.startsWith("/api/carta/pub-")) await env.BUZON.delete("carta:" + u.slice(11)); }
     await env.BUZON.delete(id); await buzonBorrar(env, id);
+    if (id.startsWith("sug:")) { if (img.startsWith("/api/carta/sug-")) await env.BUZON.delete("carta:" + img.slice(11)); const r = await respBorrar(env, id); if (r && String(r.img || "").startsWith("/api/carta/resp-")) await env.BUZON.delete("carta:" + String(r.img).slice(11)); }
     if (id.startsWith("eqp:")) { if (uso === "borrado") await eqlogBorrar(env, id); else await eqlogMarcar(env, id, ["agregado", "usado", "reemplazado"].includes(uso) ? uso : "descartado"); }
     return resp({ ok: true });
+  }
+  if (accion === "responder" && id.startsWith("sug:")) {
+    // Respuesta a una sugerencia (texto e imagen opcional); si la persona activó el aviso, le llega al celular/PC
+    const texto = String(datos.texto || "").replace(/\u0000/g, "").trim().slice(0, 1500);
+    if (!texto) return resp({ ok: false, error: "Escribe la respuesta" }, 400);
+    let img = /^\/api\/carta\/resp-[\w-]+$/.test(String(datos.imgActual || "")) ? datos.imgActual : "";
+    const m = String(datos.imagen || "").match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
+    if (m) { const bin = Uint8Array.from(atob(m[2]), ch => ch.charCodeAt(0)); if (bin.length > 2500000) return resp({ ok: false, error: "Imagen muy pesada" }, 400);
+      const k = "resp-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); await env.BUZON.put("carta:" + k, bin, { metadata: { tipo: m[1] } }); img = "/api/carta/" + k; }
+    const fila = await respGuardar(env, id, texto, img);
+    let avisado = false;
+    if (fila && fila.sub) { try { const st = await enviarUno(await vapid(env), JSON.parse(fila.sub), { titulo: "💬 Respondimos tu sugerencia", cuerpo: texto.slice(0, 140), url: "/#respuesta", tag: "resp-" + id }); avisado = st >= 200 && st < 300; } catch (e) {} }
+    return resp({ ok: true, avisado, img, tieneTok: !!(fila && fila.tok) });
   }
   if (accion === "hecha" && id.startsWith("sug:")) {
     const n = { ...actual, hecha: !actual.hecha }; delete n.id; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); await buzonGuardar(env, id, n); return resp({ ok: true });
