@@ -179,6 +179,8 @@ body.liviano nav{background:rgba(8,4,16,.96)}
 .irVer{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:linear-gradient(90deg,#ff3d3d,#ff8a00);color:#fff;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(255,90,30,.4);transition:transform .15s}
 .irVer:hover{transform:translateY(-2px)}.irVer img,.irVer svg{width:18px;height:18px;object-fit:contain}.irVer b{font-size:16px}
 .marco iframe{width:100%;height:100%;border:0;display:block}
+.twCarga{width:100%;height:100%;display:grid;place-items:center;color:var(--gris);font-weight:700}
+.verBox.conPie .marco.tw,.marco.tw{width:min(560px,94vw);aspect-ratio:auto}.marco.tw{max-height:86vh}
 .buscaBar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
 .buscaBar{align-items:center}
 .buscaBar>input{flex:1;min-width:260px;height:54px;box-sizing:border-box;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:14px 18px;color:#fff;font:inherit;font-size:17px;outline:0}
@@ -1703,7 +1705,8 @@ function abrirReproductor(tipo,id,vertical,titulo,url,cr){
   if(cr.der) pie+=`<span class="env">${cr.der}</span>`;
   if(!cr.izq&&!cr.der&&cr.sub){ const sp=document.createElement("span"); sp.textContent=cr.sub; if(/^Enviado por /.test(cr.sub)) sp.className="env"; pie=(cr.subIco?`<span class="${sp.className}"><span class="ired">${cr.subIco}</span>${esc(cr.sub)}</span>`:sp.outerHTML); }
   $("#pVer").innerHTML=pie; $("#cVer .verBox").classList.toggle("conPie",!!pie); const src= tipo==="x"? `https://platform.twitter.com/embed/Tweet.html?id=${id}&theme=dark&dnt=true&lang=es` : tipo==="youtube"? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : tipo==="tiktok"? `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0` : `https://www.instagram.com/p/${id}/embed/`;
-  const m=$("#marcoVer"); m.className="marco"+(tipo==="x"?" tw":vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`;
+  const m=$("#marcoVer"); m.style.aspectRatio=""; m.style.height=""; m._tok={};
+  if(tipo==="x") verTuit(m,id,url,src); else { m.className="marco"+(vertical?" vert":""); m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen ${tipo==="instagram"?'scrolling="no"':""}></iframe>`; }
   // TikTok arranca en silencio: apenas su reproductor avisa que está listo/muteado, le pedimos que active el sonido (si no lo acepta, no pasa nada)
   if(tipo==="tiktok"){ const fr=m.querySelector("iframe"); let veces=0;
     const oir=e=>{ if(!fr.isConnected){ removeEventListener("message",oir); return; } if(e.source!==fr.contentWindow) return; const d=e.data||{};
@@ -1714,7 +1717,33 @@ function abrirReproductor(tipo,id,vertical,titulo,url,cr){
   const real=url||(tipo==="youtube"?"https://www.youtube.com/watch?v="+id:tipo==="tiktok"?"https://www.tiktok.com/video/"+id:"https://www.instagram.com/p/"+id+"/");
   const b=$("#irVer"); b.href=real; b.innerHTML=`${red[1]}<span>Ver en ${red[0]}</span><b>↗</b>`;
   $("#cVer").classList.add("on"); }
-function cerrarReproductor(){ $("#cVer").classList.remove("on"); $("#marcoVer").innerHTML=""; }
+function cerrarReproductor(){ $("#cVer").classList.remove("on"); $("#marcoVer").innerHTML=""; $("#marcoVer")._tok={}; }
+// Tuits: si tienen video, se reproduce directo y grande (archivo de video.twimg.com, leído con fxtwitter).
+// Twitter rechaza el video si se pide con la dirección de esta página, por eso va dentro de un iframe "sin referrer".
+// Si no hay video o algo falla → el recuadro oficial de Twitter, ajustado a su tamaño.
+function tuitEmbed(m,src){ m.className="marco tw"; m.style.aspectRatio=""; m.style.height="";
+  m.innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; }
+addEventListener("message",e=>{ const m=$("#marcoVer"); if(!m) return; const fr=m.querySelector("iframe"); if(!fr||e.source!==fr.contentWindow) return;
+  let d=e.data; if(typeof d==="string"){ if(d==="kcTwErr"&&m._fallback) m._fallback(); try{ d=JSON.parse(d); }catch(_){ return; } }
+  const tw=d&&d["twttr.embed"]; if(tw&&tw.method==="twttr.private.resize"&&m.classList.contains("tw")){ const h=+((tw.params||[])[0]||{}).height; if(h>50) m.style.height=Math.min(h+4,innerHeight*.86)+"px"; } });
+async function verTuit(m,id,url,src){ const tok=m._tok; m.className="marco"; m.innerHTML='<div class="twCarga">Cargando video…</div>';
+  m._fallback=()=>{ if(m._tok===tok) tuitEmbed(m,src); };
+  let v=null;
+  try{ const u=(String(url||"").match(/(?:twitter|x)\.com\/(\w+)\//i)||[])[1]||"i";
+    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
+    const j=await fetch(`https://api.fxtwitter.com/${u}/status/${id}`,{signal:ctl.signal}).then(r=>r.json()); clearTimeout(t);
+    v=(((j.tweet||{}).media||{}).videos||[]).find(x=>x&&(x.url||(x.variants||[]).length)); }catch(e){}
+  if(m._tok!==tok) return;
+  if(!v){ tuitEmbed(m,src); return; }
+  const mp4=(v.variants||[]).filter(x=>/mp4/.test(x.content_type||x.url||"")&&x.url).map(x=>({u:x.url,b:+x.bitrate||0,w:+(((x.url.match(/\/(\d+)x(\d+)\//)||[])[1])||0)}));
+  const ok=mp4.filter(x=>!x.w||x.w<=1280).sort((a,b)=>b.b-a.b); const vu=(ok[0]||mp4.sort((a,b)=>a.b-b.b)[0]||{}).u||v.url;
+  if(!vu||!/^https:\/\/video\.twimg\.com\//.test(vu)){ tuitEmbed(m,src); return; }
+  const w=+v.width||16, h=+v.height||9; m.className="marco"+(h>w?" vert":""); m.style.aspectRatio=w+"/"+h;
+  const at=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  const poster=/^https:\/\/pbs\.twimg\.com\//.test(v.thumbnail_url||"")? ` poster="${at(v.thumbnail_url)}"` : "";
+  const f=document.createElement("iframe"); f.allow="autoplay; fullscreen; picture-in-picture"; f.allowFullscreen=true;
+  f.srcdoc=`<!doctype html><meta name="referrer" content="no-referrer"><style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%;object-fit:contain;display:block}</style><video id="v" controls autoplay playsinline${poster} src="${at(vu)}"></video><script>v.onerror=()=>parent.postMessage("kcTwErr","*");v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});<\/script>`;
+  m.innerHTML=""; m.appendChild(f); }
 // Streamers de un momento (puede haber varios): lista de slugs válidos, sin repetir
 function strsDe(o){ const a=Array.isArray(o.streamers)&&o.streamers.length? o.streamers : (o.streamer? [o.streamer] : []); return [...new Set(a.map(x=>slugDe(x)).filter(Boolean))]; }
 function propietarioDe(o,tipo,ti){ if(o.propietario===false) return "";
@@ -2335,7 +2364,7 @@ function admPintarPub(L){ if(!ADM.pub){ ADM.pub=JSON.parse(JSON.stringify(ADM.da
       r.querySelectorAll(".pubRecI img").forEach(im=>im.onclick=()=>verImagen(im.src));
       r.querySelector("[data-ok]").onclick=async e=>{ const b=e.target; b.disabled=true; b.textContent="Publicando…";
         try{ const otros=ADM.pubSucio; if(!ADM.pub) ADM.pub=JSON.parse(JSON.stringify(ADM.datos.publicaciones||[])); const nFij=ADM.pub.filter(x=>x.fijado).length;
-          ADM.pub.splice(nFij,0,...imgs.map((x,k)=>({id:"p"+Date.now().toString(36)+k,img:x.img,w:x.w,h:x.h,titulo:o.titulo,autor:o.autor,red:o.red,url:o.url,streamers:strsDe(o),fijado:false,fecha:new Date().toISOString()})));
+          ADM.pub.splice(0,0,...imgs.map((x,k)=>({id:"p"+Date.now().toString(36)+k,img:x.img,w:x.w,h:x.h,titulo:o.titulo,autor:o.autor,red:o.red,url:o.url,streamers:strsDe(o),fijado:false,fecha:new Date().toISOString()})));
           if(!otros){ const rr=await admPedir("POST",{accion:"guardarPublicaciones",datos:{publicaciones:ADM.pub}}); ADM.datos.publicaciones=rr.publicaciones||ADM.pub; ADM.pub=null; ADM.pubSucio=false; PUBS=null; } else ADM.pubSucio=true;
           await admPedir("POST",{accion:"borrar",id:it.id,datos:{conservar:true}}); ADM.quitados.set(it.id,Date.now()); ADM.datos.pubp=ADM.datos.pubp.filter(x=>x.id!==it.id); admBoton(); admPintar(); }
         catch(err){ b.disabled=false; b.textContent="✔ Publicar"; alertaAdm("No se pudo: "+err.message); } };
@@ -2386,7 +2415,7 @@ async function pubDetectar(url,msg,btn){ if(!/^https?:\/\/\S+\.\S+/.test(url)){ 
   catch(e){ msg.textContent="No se pudo: "+e.message; }
   btn.disabled=false; btn.textContent="✨ Detectar"; }
 function pubNueva(o){ if(!ADM.pub) ADM.pub=JSON.parse(JSON.stringify(ADM.datos.publicaciones||[])); const nFij=ADM.pub.filter(x=>x.fijado).length;
-  ADM.pub.splice(nFij,0,{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titulo:"",autor:"",red:"",url:"",streamers:[],fijado:false,fecha:new Date().toISOString(),...o}); ADM.pubSucio=true; ADM.vista="pub"; admPintar(); return nFij; }
+  ADM.pub.splice(0,0,{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),titulo:"",autor:"",red:"",url:"",streamers:[],fijado:false,fecha:new Date().toISOString(),...o}); ADM.pubSucio=true; ADM.vista="pub"; admPintar(); return 0; }
 let PUB_FMT="libre";
 async function pubAgregar(archivo,base){ if(document.querySelector(".encM")) return;
   const r=await encuadrarMini(PUB_FMT,{formatos:["libre","ancha","cuadrada","alta"],titulo:"🖼 Nueva publicación",local:true,archivo}); if(!r) return; PUB_FMT=r.formato;
