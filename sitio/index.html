@@ -1158,6 +1158,19 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
 .pkS.shy .alT{top:22px}.pkS .alT{z-index:2;position:absolute;top:5px;right:5px;font-size:8.5px;font-weight:900;letter-spacing:.06em;color:#fff;background:#e23434;border-radius:5px;padding:1px 5px}
 .pkG .alG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:#ff8a8a;background:rgba(255,60,60,.15);border:1px solid rgba(255,74,74,.55);border-radius:999px;padding:2px 9px}
 button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{background:#e23434!important;border-color:#ff7a7a!important;color:#fff!important}
+
+/* Ficha: íconos de objetos visibles (el estilo de las etiquetas les borraba la imagen) */
+.hb span .oIc{background-color:transparent!important;background-image:var(--objImg,none)!important;padding:0!important;border-radius:0!important;vertical-align:-4px}
+.hb span .oIc.mcIc{background-image:url("objetos_mc.png")!important}
+#ficDr span{display:inline-flex;align-items:center;gap:6px}#ficDr span.vObj{border:1px solid rgba(255,200,58,.35)}#ficDr span.vObj:hover{background:rgba(255,200,58,.16)}
+/* Ficha: la evolución llena su recuadro */
+.ficB:has(#ficEvo){display:flex;flex-direction:column}
+#ficEvo{flex:1;display:flex;flex-direction:column;align-items:safe center;justify-content:safe center;gap:10px;padding:8px 0;overflow-x:auto;min-width:0}#ficEvo .evo{justify-content:safe center;max-width:100%}
+#ficEvo .pk img{width:84px;height:84px}#ficEvo .pk b{font-size:14.5px}
+#ficEvo .fl{font-size:12.5px;max-width:130px}#ficEvo .fl::before{font-size:26px}
+#ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk img{width:56px;height:56px}#ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk b{font-size:12.5px}
+#ficEvo .evoRam:has(>.evoRow:nth-child(4)){display:grid;grid-template-columns:repeat(2,auto);gap:4px 14px}
+#ficEvo .evo:has(.evoRam>.evoRow:nth-child(4)) .fl{font-size:11px;max-width:96px}
 </style>
 </head>
 <body class="inicio">
@@ -3170,7 +3183,11 @@ async function ficha(id){ await Promise.all([pkCargar(),cdexCargar()]); const o=
   C.querySelector("#ficSh").onclick=()=>{ shiny=!shiny; $("#ficImg").src=pkImg(o.id,shiny); };
   ficEvo(e,asp,o.id); ficDrops(); $("#cFic").classList.add("on"); $("#ficC").scrollTop=0; ev("pokedex:"+o.d); }
 // En la ficha, los objetos que suelta se pueden abrir (si están en la lista de objetos)
-async function ficDrops(){ const box=$("#ficDr"); if(!box) return; await objCargar(); box.querySelectorAll("[data-obj]").forEach(sp=>{ const o=OBJ.items.find(z=>sinTildes(z.n)===sinTildes(sp.dataset.obj)); if(!o) return; sp.style.cursor="pointer"; sp.style.textDecoration="underline dotted"; sp.title="Ver objeto"; if(o.i!=null) sp.insertAdjacentHTML("afterbegin",oIc(o.i,18)+" "); sp.onclick=()=>{ $("#cFic").classList.remove("on"); verObj(o); }; }); }
+let MCO=null; async function mcoCargar(){ if(MCO) return MCO; try{ MCO=await fetch("objetos_mc.json").then(r=>r.json()); }catch(e){ MCO={m:{}}; } return MCO; }
+// Objetos de Minecraft que sueltan los Pokémon (vienen en inglés): nombre en español + su ícono
+const mcIc=(i,t=18)=> i==null? "" : `<span class="oIc mcIc" style="width:${t}px;height:${t}px;background-size:${MCO.cols*t}px auto;background-position:-${(i%MCO.cols)*t}px -${Math.floor(i/MCO.cols)*t}px"></span>`;
+async function ficDrops(){ const box=$("#ficDr"); if(!box) return; await Promise.all([objCargar(),mcoCargar()]); box.querySelectorAll("[data-obj]").forEach(sp=>{ const o=OBJ.items.find(z=>sinTildes(z.n)===sinTildes(sp.dataset.obj));
+    if(!o){ const m=(MCO.m||{})[sp.dataset.obj]; if(m){ const pr=sp.textContent.slice(sp.dataset.obj.length); sp.textContent=m.n+pr; if(m.i!=null) sp.insertAdjacentHTML("afterbegin",mcIc(m.i,18)+" "); sp.classList.add("mc"); } return; } sp.style.cursor="pointer"; sp.classList.add("vObj"); sp.title="Ver objeto"; if(o.i!=null) sp.insertAdjacentHTML("afterbegin",oIc(o.i,18)+" "); sp.onclick=()=>{ $("#cFic").classList.remove("on"); verObj(o); }; }); }
 function ficEvo(e,asp,idYo){ const box=$("#ficEvo"); if(!e){ box.textContent="—"; return; }
   const nodo=(k,a)=>{ const x=CDEX.porK[k]; if(!x) return null; const f=a&&x.fo&&x.fo[a]; return {x,a,ev:(f&&f.ev)||x.ev||[],pre:f&&f.pre!==undefined? f.pre : x.pre}; };
   let raiz=nodo(e.k,asp), guard=0; while(raiz&&raiz.pre&&guard++<5){ const p=nodo(String(raiz.pre).split(" ")[0],raiz.a); if(!p) break; raiz=p; }
