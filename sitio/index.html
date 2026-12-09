@@ -770,6 +770,8 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .hb{display:flex;flex-wrap:wrap;gap:6px}.hb span{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}.hb span.oc{border:1px dashed var(--oro)}
 .evo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.evo .pk{background:none;border:0;color:#fff;cursor:pointer;text-align:center;padding:2px 4px;border-radius:10px}.evo .pk:hover{background:rgba(255,255,255,.08)}.evo .pk img{width:64px;height:64px;image-rendering:pixelated;display:block;margin:0 auto -4px}.evo .pk b{font-size:12px}.evo .pk.yo b{color:var(--oro)}
 .evo .fl{font-size:11px;color:var(--gris);text-align:center;max-width:120px;line-height:1.2}.evo .fl::before{content:"➜";display:block;font-size:18px;color:#fff}
+.evo .fl .evC{display:inline-block;hyphens:manual;overflow-wrap:normal;word-break:normal;margin-top:2px;padding:3px 4px;border-radius:8px;background:rgba(255,200,58,.16);border:1px solid rgba(255,200,58,.6);color:#ffe7a0;font-style:normal;font-weight:800;line-height:1.2}.evC .oIc{display:inline-block;vertical-align:middle;margin-right:3px;image-rendering:pixelated}
+.evoPara{margin-top:10px;align-self:stretch;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,rgba(255,200,58,.2),rgba(255,61,61,.14));border:1px solid rgba(255,200,58,.6);font-size:13.5px;font-weight:700;text-align:center}.evoPara>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}.evoPara b{color:var(--oro)}.evoPara .evC{font-style:normal;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:8px;padding:4px 8px}
 .evoRam{display:flex;flex-direction:column;gap:4px}.evoRow{display:flex;align-items:center;gap:6px}
 .spw{display:flex;flex-direction:column;gap:6px}.spw div{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}.spw .rz{flex:0 0 auto;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.1)}
 .rz.Común{background:#2f7a2f}.rz.Poco{background:#2f5e8c}.rz.Raro{background:#7a4ab0}.rz.Muy{background:#b0782a}
@@ -1169,11 +1171,11 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 #ficEvo .evo{justify-content:center;max-width:100%;flex-wrap:nowrap;gap:.6cqw}
 #ficEvo .evoRow{gap:.6cqw}
 #ficEvo .pk{padding:4px .6cqw;min-width:0}#ficEvo .pk img{width:clamp(36px,16cqw,84px);height:clamp(36px,16cqw,84px)}
-#ficEvo .pk b{font-size:clamp(10.5px,3.2cqw,14.5px);overflow-wrap:anywhere;display:block;max-width:21cqw;margin:0 auto}
-#ficEvo .fl{font-size:clamp(8.5px,2.5cqw,12.5px);max-width:18cqw;overflow-wrap:anywhere;hyphens:auto}#ficEvo .fl::before{font-size:clamp(16px,5cqw,26px)}
+#ficEvo .pk b{font-size:clamp(9.5px,3cqw,14.5px);overflow-wrap:anywhere;display:block;max-width:25cqw;margin:0 auto}#ficEvo .pk{flex-shrink:1}
+#ficEvo .fl{font-size:clamp(8.5px,2.5cqw,12.5px);max-width:23cqw;overflow-wrap:anywhere;hyphens:auto}#ficEvo .fl::before{font-size:clamp(16px,5cqw,26px)}
 #ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk img{width:clamp(34px,10cqw,56px);height:clamp(34px,10cqw,56px)}#ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk b{font-size:clamp(9.5px,2.6cqw,12.5px)}
 #ficEvo .evoRam:has(>.evoRow:nth-child(4)){display:grid;grid-template-columns:repeat(2,auto);gap:4px 2cqw}
-#ficEvo .evo:has(.evoRam>.evoRow:nth-child(4)) .fl{font-size:clamp(9px,2.2cqw,11px);max-width:15cqw}
+#ficEvo .evo:has(.evoRam>.evoRow:nth-child(4)) .fl{font-size:clamp(8.5px,2.2cqw,11px);max-width:20cqw}
 
 .momFmtTabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}.momFmtTabs .admT{font-size:15px;padding:10px 20px}
 
@@ -3257,14 +3259,24 @@ let MCO=null; async function mcoCargar(){ if(MCO) return MCO; try{ MCO=await fet
 const mcIc=(i,t=18)=> i==null? "" : `<span class="oIc mcIc" style="width:${t}px;height:${t}px;background-size:${MCO.cols*t}px auto;background-position:-${(i%MCO.cols)*t}px -${Math.floor(i/MCO.cols)*t}px"></span>`;
 async function ficDrops(){ const box=$("#ficDr"); if(!box) return; await Promise.all([objCargar(),mcoCargar()]); box.querySelectorAll("[data-obj]").forEach(sp=>{ const o=OBJ.items.find(z=>sinTildes(z.n)===sinTildes(sp.dataset.obj));
     if(!o){ const m=(MCO.m||{})[sp.dataset.obj]; if(m){ const pr=sp.textContent.slice(sp.dataset.obj.length); sp.textContent=m.n+pr; if(m.i!=null) sp.insertAdjacentHTML("afterbegin",mcIc(m.i,18)+" "); sp.classList.add("mc"); } return; } sp.style.cursor="pointer"; sp.classList.add("vObj"); sp.title="Ver objeto"; if(o.i!=null) sp.insertAdjacentHTML("afterbegin",oIc(o.i,18)+" "); sp.onclick=()=>{ $("#cFic").classList.remove("on"); verObj(o); }; }); }
+// Requisito de evolución destacado: ícono según el método y el dibujo del objeto (si está en objetos.json)
+const EVO_ESP={mantine:"Subir de nivel con un Remoraid en el equipo",rabsca:"Caminar 1000 bloques con él fuera de la Poké Ball",pawmot:"Caminar 1000 bloques con él fuera de la Poké Ball",brambleghast:"Caminar 1000 bloques con él fuera de la Poké Ball",kingambit:"Derrotar 3 Bisharp que lleven Distintivo de Líder",annihilape:"Lanzar Puño Furia 20 veces en combate",sirfetchd:"Hacer 3 golpes críticos en un mismo combate",runerigus:"Recibir 49 o más de daño sin debilitarse",vivillon:"Nivel 12 (su diseño depende del bioma)",pangoro:"Nivel 32 con un Pokémon siniestro en el equipo",accelgor:"Usar Cable Link con un Karrablast en el equipo",ursaluna:"Usar Bloque de Turba, de noche con luna llena",hitmonlee:"Nivel 20 con más Ataque que Defensa",hitmonchan:"Nivel 20 con más Defensa que Ataque",hitmontop:"Nivel 20 con Ataque igual a Defensa"};
+function evoCond(c,hijo){ c=String(c||"").replace(/, En Evolution\/[^,]*/g,"").trim(); if(/Condición especial/.test(c)&&EVO_ESP[hijo]) c=EVO_ESP[hijo];
+  const ic=/^Intercambio/.test(c)?"🔁":/^Usar/.test(c)?"🎒":/^Llevando/.test(c)?"🎒":/^Conociendo/.test(c)?"🎓":/^Amistad/.test(c)?"❤️":/^(Nivel|Subir)/.test(c)?"⬆️":/^Caminar/.test(c)?"👣":"⭐";
+  const m=c.match(/(?:Usar|Llevando) ([^,]+)/), ob=m? m[1].trim() : "";
+  return `<i class="evC"${ob?` data-ob="${esc(ob)}"`:""}><span class="evE">${ic}</span> ${esc(c)}</i>`; }
 function ficEvo(e,asp,idYo){ const box=$("#ficEvo"); if(!e){ box.textContent="—"; return; }
   const nodo=(k,a)=>{ const x=CDEX.porK[k]; if(!x) return null; const f=a&&x.fo&&x.fo[a]; return {x,a,ev:(f&&f.ev)||x.ev||[],pre:f&&f.pre!==undefined? f.pre : x.pre}; };
   let raiz=nodo(e.k,asp), guard=0; while(raiz&&raiz.pre&&guard++<5){ const p=nodo(String(raiz.pre).split(" ")[0],raiz.a); if(!p) break; raiz=p; }
   const pk=n=>{ const id=idDe(n.x.d,n.a), nm=(PKID[id]||{}).n||n.x.n; return `<button class="pk${id===idYo?" yo":""}" data-id="${id}"><img loading="lazy" alt="" src="${pkImg(id)}"><b>${esc(nm)}</b></button>`; };
   const rama=(n,prof)=>{ if(!n||prof>4) return ""; const hijos=n.ev.map(v=>({v,h:nodo(v.a,v.asp||n.a)})).filter(z=>z.h);
     if(!hijos.length) return pk(n);
-    return `<div class="evoRow">${pk(n)}<div class="evoRam">${hijos.map(z=>`<div class="evoRow"><span class="fl">${esc(z.v.c)}</span>${rama(z.h,prof+1)}</div>`).join("")}</div></div>`; };
-  const h=rama(raiz,0); box.innerHTML= raiz&&raiz.ev.length? `<div class="evo">${h}</div>` : `<div class="evo">${h}</div><div style="color:var(--gris);font-size:12.5px;margin-top:4px">No evoluciona.</div>`;
+    return `<div class="evoRow">${pk(n)}<div class="evoRam">${hijos.map(z=>`<div class="evoRow"><span class="fl">${evoCond(z.v.c,z.v.a)}</span>${rama(z.h,prof+1)}</div>`).join("")}</div></div>`; };
+  const h=rama(raiz,0); const yo=nodo(e.k,asp), sig=yo? yo.ev.map(v=>({v,h:nodo(v.a,v.asp||yo.a)})).filter(z=>z.h) : [];
+  // Recuadro destacado solo si son 1 o 2 caminos (Eevee y similares ya lo tienen en cada flecha; si no, la ficha se alarga demasiado)
+  const para= sig.length&&sig.length<=2? `<div class="evoPara">${sig.map(z=>{ const id=idDe(z.h.x.d,z.h.a); return `<div><span>Para evolucionar a <b>${esc((PKID[id]||{}).n||z.h.x.n)}</b>:</span>${evoCond(z.v.c,z.v.a)}</div>`; }).join("")}</div>` : "";
+  box.innerHTML= raiz&&raiz.ev.length? `<div class="evo">${h}</div>${para}` : `<div class="evo">${h}</div><div style="color:var(--gris);font-size:12.5px;margin-top:4px">No evoluciona.</div>`;
+  objCargar().then(()=>box.querySelectorAll("[data-ob]").forEach(x=>{ const ob=x.dataset.ob, it=OBJ.items.find(o=>o.n===ob)||OBJ.items.filter(o=>ob.startsWith(o.n+" ")).sort((a,b)=>b.n.length-a.n.length)[0]; if(it&&it.i!=null&&!x.querySelector(".oIc")){ const em=x.querySelector(".evE"); if(em&&em.textContent==="🎒") em.remove(); x.insertAdjacentHTML("afterbegin",oIc(it.i,18)); } }));
   box.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>ficha(+b.dataset.id)); }
 $("#xFic").onclick=()=>$("#cFic").classList.remove("on"); $("#cFic").onclick=e=>{ if(e.target.id==="cFic") $("#cFic").classList.remove("on"); };
 // sub-pestañas de Equipos
