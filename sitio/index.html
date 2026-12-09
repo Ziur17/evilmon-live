@@ -1051,6 +1051,40 @@ body.tactil .encVacio::before{content:"📷 Toca para elegir una imagen";font-we
 /* Ventanas abiertas: la rueda/dedo no mueve la página de atrás */
 .capa,.capa .modal,.visor,.visorTxt{overscroll-behavior:contain}
 html:has(.capa.on),html:has(.visor.on){overflow:hidden}
+
+/* ===== Sobre la página + horario en el menú (celular) ===== */
+.srvPill{cursor:pointer}
+.sobre .sbTop{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 20px 6px;text-align:center}
+.sobre .sbTop img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--oro);box-shadow:0 8px 30px rgba(255,200,58,.3)}
+.sobre .sbEt{font-family:Burbank,Impact,sans-serif;font-size:20px;letter-spacing:.4px;color:var(--oro)}
+.sobre .sbApoya{font-weight:800;color:#fff;margin:4px 0 0!important}
+.modal.sobre{max-width:520px}
+@media (max-width:760px){
+  #cSobre .modal.sobre{max-height:calc(100dvh - 24px)}
+  .sobre .sbTop{padding:min(14px,1.8dvh) 16px 2px;gap:min(8px,1dvh)}
+  .sobre .sbEt{font-size:min(19px,2.6dvh)}
+  .sobre .sbTop img{width:min(110px,15dvh);height:min(110px,15dvh)}
+  .sobre .sbTop b{font-size:min(24px,3.3dvh)}.sobre .sbTop small{font-size:min(13px,1.9dvh)}
+  .sobre .sbTx{padding:4px 16px;font-size:min(14.5px,2.05dvh);line-height:1.45}.sobre .sbTx p{margin:0 0 min(8px,1.1dvh)}
+  .sobre .sbRed{padding:4px 12px min(16px,2dvh);gap:6px}.sobre .sbRed a{padding:min(8px,1.1dvh) 12px;font-size:min(14px,2dvh)}
+  .sobre .sbRed a img,.sobre .sbRed a svg{width:18px;height:18px}
+}
+.sobre .sbTop b{font-family:Burbank,Impact,sans-serif;font-size:26px;letter-spacing:.5px}
+.sobre .sbTop small{color:var(--gris);font-size:13px;margin-top:-6px}
+.sobre .sbTx{padding:6px 22px;font-size:15px;line-height:1.55;color:#e6dcf7;text-align:center}
+.sobre .sbTx p{margin:0 0 10px}
+.sobre .sbRed{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 18px 10px}
+.sobre .sbRed a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.16);font-weight:800;font-size:14px;color:#fff}
+.sobre .sbRed a img,.sobre .sbRed a svg{width:20px;height:20px;border-radius:5px}
+.sobre .sbPie{padding:10px 20px 18px;color:var(--gris);font-size:12px;text-align:center}
+.pieSobre{cursor:pointer;color:var(--oro);font-weight:800;font-size:13px}
+.sobre .sbPie{padding:0 16px 16px}.sobre .sbSug{background:none;border:0;padding:0;color:var(--oro);font:inherit;font-weight:800;cursor:pointer;text-decoration:underline}
+#bInfo{display:none}
+.fInfo{position:fixed;left:14px;bottom:14px;z-index:55;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(20,10,36,.72);border:1px solid rgba(255,200,58,.55);color:var(--oro);font:900 22px/1 Georgia,"Times New Roman",serif;opacity:.6;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:opacity .15s,transform .15s}
+.fInfo:hover{opacity:1;transform:scale(1.08)}
+@media (max-width:760px){#bInfo{display:inline-grid}.fInfo{width:38px;height:38px;font-size:20px;left:10px;bottom:10px}}
+@media (max-width:760px){.sobre .sbPie{font-size:min(12.5px,1.85dvh);padding:0 14px min(12px,1.6dvh)}}
+@media (max-width:760px){#bHorario{display:none!important}}
 </style>
 </head>
 <body class="inicio">
@@ -1068,7 +1102,7 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
   </div>
-  <button class="bSug" id="bSug" title="Envía tu sugerencia para mejorar la página"><span class="ic">💡</span><span class="tx">Sugerencias</span></button><button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com/events/evilmon" target="_blank" rel="noopener" title="Ir a Kick"><img src="ico_kick.png" alt=""><span class="tx">Ir a Kick</span></a>
+  <button class="bSug" id="bSug" title="Envía tu sugerencia para mejorar la página"><span class="ic">💡</span><span class="tx">Sugerencias</span></button><button class="bIco" id="bAnuncios" title="Anuncios">📣<i class="nuevo" id="dotAn" style="display:none"></i></button><button class="bIco" id="bInfo" title="Sobre la página" aria-label="Sobre la página">ℹ️</button><button class="bIco" id="bHorario" title="Horario del servidor">📅</button><a class="irKick" href="https://kick.com/events/evilmon" target="_blank" rel="noopener" title="Ir a Kick"><img src="ico_kick.png" alt=""><span class="tx">Ir a Kick</span></a>
 </nav>
 <main>
   <section class="pag on" id="inicio">
@@ -1112,7 +1146,7 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
         <div class="tx"><b>Eufonia Studio</b><p>El estudio detrás del servidor de EvilMon.</p><div class="redes" id="redServ"></div></div>
       </div>
     </div>
-    <div class="pie"><span>Página creada por <a class="n" href="https://x.com/soaringcitos" target="_blank" rel="noopener">Soaringcitos</a></span><span class="redesPie" id="redPag"></span><span style="font-size:11px;color:var(--gris);opacity:.75">Página de fans, no oficial · cuenta visitas de forma anónima, sin datos personales</span></div>
+    <div class="pie"><span>Página creada por <a class="n" href="https://x.com/soaringcitos" target="_blank" rel="noopener">Soaringcitos</a></span><span class="redesPie" id="redPag"></span><span class="pieSobre" id="pieSobre">ℹ️ Sobre la página</span><span style="font-size:11px;color:var(--gris);opacity:.75">Página de fans, no oficial · cuenta visitas de forma anónima, sin datos personales</span></div>
   </section>
 
   <section class="pag" id="participantes">
@@ -1314,6 +1348,12 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
   </div>
   <div class="pi"><span style="flex:1"></span><button class="btn" id="mvNo">Cancelar</button><button class="btn prim" id="mvSi">Aplicar a los seleccionados</button></div></div></div>
 <div id="visor" class="visor"><div class="visorBar"><span><i class="lgD" style="font-style:normal">🔍 Rueda o doble clic para zoom · arrastra para mover</i><i class="lgM" style="font-style:normal">🔍 Pellizca o toca dos veces para zoom</i></span><a id="visorAbrir" target="_blank" rel="noopener" class="btn sm">Abrir original ↗</a><button class="btn sm" id="visorX">✕</button></div><div class="visorZona" id="visorZona"><img id="visorImg" alt=""></div><div class="visorTxt" id="visorTxt"><p></p><div class="vtA"></div><a class="vtIr" id="vtIr" target="_blank" rel="noopener"></a></div></div>
+<button type="button" class="fInfo" id="fInfo" title="Sobre la página" aria-label="Sobre la página">i</button>
+<div class="capa" id="cSobre" style="z-index:72"><div class="modal sobre"><div class="cab"><b>ℹ️ Sobre la página</b><button class="btn sm" id="xSobre">✕</button></div>
+  <div class="sbTop"><span class="sbEt">¿Quiénes están detrás?</span><img src="soaringcitos.webp" alt="Soaringcitos"><b>Soaringcitos</b><small>La fan base oficial de Soarinng</small></div>
+  <div class="sbTx"><p><b>EvilMon Live</b> es una página hecha por fans para seguir la serie <b>EvilMon</b>.</p><p>Podrás ver los equipos de cada streamer, los mejores momentos, las publicaciones de la comunidad y otras funciones que puedes descubrir por ti mismo.</p><p class="sbApoya">Apoya a los Soaringcitos en sus redes 💛</p></div>
+  <div class="sbRed" id="sbRed"></div>
+  <div class="sbPie">¿Ideas o errores? Escríbenos en <button type="button" class="sbSug" id="sbSug">💡 Sugerencias</button></div></div></div>
 <div class="capa" id="cHorario" style="z-index:72"><div class="modal hor"><div class="cab"><b>📅 Horario oficial del servidor</b><button class="btn sm" id="xHorario">✕</button></div>
   <p class="eAyuda">Apertura y cierre del servidor de EvilMon <b>todos los días</b>. Busca la hora de tu país.</p>
   <a href="horario_v1.jpg" class="horImg" onclick="event.preventDefault();verImagen(this.href)"><img src="horario_v1.jpg" alt="Horario de EvilMon por país" loading="lazy"></a></div></div>
@@ -1421,7 +1461,9 @@ $("#bMenu").onclick=()=>{ let m=$("#menuM"); if(!m){ m=document.createElement("d
     const ic=(t.querySelector(".icM")||{}).textContent||"", txt=NOM_SEC[t.dataset.p]||t.textContent.trim(), n=(t.querySelector(".n")||{}).textContent||"";
     b.innerHTML=`<span class="ic"></span><span class="tx"></span>${n?'<span class="n"></span>':""}`; b.querySelector(".ic").textContent=ic; b.querySelector(".tx").textContent=txt; if(n) b.querySelector(".n").textContent=n;
     b.onclick=()=>{ m.classList.remove("on"); t.click(); }; pan.appendChild(b); });
-  pan.insertAdjacentHTML("beforeend",'<hr><a class="op" href="https://kick.com/events/evilmon" target="_blank" rel="noopener"><span class="ic"><img src="ico_kick.png" alt="" style="width:20px;vertical-align:middle"></span>Ir a Kick</a>');
+  pan.insertAdjacentHTML("beforeend",'<hr><button type="button" class="op" id="mHor"><span class="ic">📅</span>Horario</button><button type="button" class="op" id="mSobre"><span class="ic">ℹ️</span>Sobre la página</button>');
+  pan.querySelector("#mHor").onclick=()=>{ m.classList.remove("on"); $("#cHorario").classList.add("on"); }; pan.querySelector("#mSobre").onclick=()=>{ m.classList.remove("on"); abrirSobre(); };
+  pan.insertAdjacentHTML("beforeend",'<a class="op" href="https://kick.com/events/evilmon" target="_blank" rel="noopener"><span class="ic"><img src="ico_kick.png" alt="" style="width:20px;vertical-align:middle"></span>Ir a Kick</a>');
   requestAnimationFrame(()=>m.classList.add("on")); };
 menuTitulo(pagActual());
 $$(".tab").forEach(t=>t.onclick=()=>{ ir(t.dataset.p); if(t.dataset.p==="admin") admCargar(); }); $$("[data-ir]").forEach(e=>e.onclick=()=>ir(e.dataset.ir));
@@ -1717,7 +1759,7 @@ function llenarFiltroStreamer(){ const lista=(CATS[catAbierta]||[])[1]||[], c={}
   $("#sTodos").innerHTML='<option value="">👤 Todos los streamers</option>'+listaStreamers().map(o=>`<option value="${o.slug}">${esc(o.n)}${c[o.slug]?" ("+c[o.slug]+")":""}</option>`).join(""); }
 $("#qTodos").oninput=pintarTodos; $("#sTodos").onchange=$("#oTodos").onchange=$("#dDesde").onchange=$("#dHasta").onchange=pintarTodos; $("#limpiarF").onclick=()=>{ $("#qTodos").value=""; $("#sTodos").value=""; $("#dDesde").value=$("#dHasta").value=""; pintarTodos(); };
 $("#xVer").onclick=cerrarReproductor; $("#cVer").onclick=e=>{ if(e.target.id==="cVer") cerrarReproductor(); };
-addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("#cHorario").classList.remove("on"); $("#cAnuncios").classList.remove("on"); if($("#cVer").classList.contains("on")) cerrarReproductor(); else if($("#cTodos").classList.contains("on")) $("#xTodos").onclick(); } });
+addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("#cHorario").classList.remove("on"); $("#cSobre").classList.remove("on"); $("#cAnuncios").classList.remove("on"); if($("#cVer").classList.contains("on")) cerrarReproductor(); else if($("#cTodos").classList.contains("on")) $("#xTodos").onclick(); } });
 $("#xTodos").onclick=()=>{ $("#cTodos").classList.remove("on"); $("#gTodos").innerHTML=""; };
 $("#cTodos").onclick=e=>{ if(e.target.id==="cTodos") $("#xTodos").onclick(); };
 $("#bEnviar").onclick=()=>{ const dl=$("#listaStreamers"); if(!dl.options.length) [...P.participantes].sort((a,b)=>nombre(a.slug).localeCompare(nombre(b.slug))).forEach(p=>{ const o=document.createElement("option"); o.value=nombre(p.slug); dl.appendChild(o); }); $("#fEnviar").onchange();
@@ -2463,6 +2505,13 @@ $("#admRec").onclick=()=>admCargar(); $("#admAvisos").onclick=()=>admAvisos(); $
 $$(".admT").forEach(b=>b.onclick=async()=>{ if(b.dataset.v===ADM.vista) return; if(!(await admSalirOk())) return; ADM.vista=b.dataset.v; admPintar(); });
 // ---- horario y anuncios ----
 $("#bHorario").onclick=()=>$("#cHorario").classList.add("on");
+$("#srv").addEventListener("click",e=>{ if(e.target.closest(".srvPill")) $("#cHorario").classList.add("on"); });
+function abrirSobre(){ const r=$("#sbRed"); if(!r.children.length&&typeof P!=="undefined"&&P&&P.pagina){ const L=[["ico_x.png","@soaringcitos",xUrl(P.pagina.x)],["","YouTube",P.pagina.youtube],["ico_tt.png","TikTok",P.pagina.tiktok],["ico_ig.png","Instagram",P.pagina.instagram]];
+  L.forEach(([ic,tx,u])=>{ if(!u) return; const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; a.innerHTML=(ic?`<img src="${ic}" alt="">`:YT)+"<span></span>"; a.querySelector("span").textContent=tx; r.appendChild(a); }); }
+  $("#cSobre").classList.add("on"); }
+$("#xSobre").onclick=()=>$("#cSobre").classList.remove("on"); $("#cSobre").onclick=e=>{ if(e.target.id==="cSobre") $("#cSobre").classList.remove("on"); };
+$("#pieSobre").onclick=abrirSobre; $("#bInfo").onclick=abrirSobre; $("#fInfo").onclick=abrirSobre;
+$("#sbSug").onclick=()=>{ $("#cSobre").classList.remove("on"); $("#bSug").click(); };
 $("#xHorario").onclick=()=>$("#cHorario").classList.remove("on");
 $("#cHorario").onclick=e=>{ if(e.target.id==="cHorario") $("#cHorario").classList.remove("on"); };
 let ANUNCIOS=[];
