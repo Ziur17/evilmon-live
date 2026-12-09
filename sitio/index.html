@@ -359,9 +359,13 @@ nav .marca img{height:38px;transition:.2s;filter:drop-shadow(0 2px 6px rgba(0,0,
 #bSug{position:relative}#bSug.conResp::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--rojo);box-shadow:0 0 0 2px #0b0614}
 .barra .bRol,.vivoBar .bRol{flex:none;white-space:nowrap}.bRol.on{background:linear-gradient(90deg,#a855f7,#6366f1)!important;color:#fff;border-color:transparent!important}
 .rolCab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.35)}.rolCab span{color:var(--gris);font-size:13px}
-.rolC .sinC{aspect-ratio:1}.rolPj{text-align:center;font-weight:800;font-size:13px;color:#d6b4ff;margin:-2px 0 4px}
+.rolC .sinC{aspect-ratio:1}.rolC .sinC>img,.rolC .sinC>.ini{width:72%!important;height:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.rolPj{text-align:center;font-family:Burbank,Impact,sans-serif;font-size:24px;letter-spacing:.5px;color:#e2c6ff;line-height:1.1;margin:8px 4px 2px;text-shadow:0 2px 10px rgba(168,85,247,.5)}.rolSt{text-align:center;font-size:13px;font-weight:700;color:var(--gris);margin-bottom:6px}
+.bRol{font-size:17px!important;padding:12px 22px!important;border-radius:14px!important;font-weight:900!important;background:linear-gradient(90deg,rgba(168,85,247,.35),rgba(99,102,241,.35))!important;border:1px solid rgba(168,85,247,.7)!important;color:#fff!important}
+.rolPjV{font-family:Burbank,Impact,sans-serif;font-size:21px;color:#e2c6ff;line-height:1.1;letter-spacing:.4px}.vivoC .nom.rolStV{font-size:13px!important;font-family:inherit!important;color:var(--gris)!important}
 .rolAdm{margin-bottom:14px}.rolLista,.rolEnv{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px;margin-bottom:8px}.rolEnv:empty{display:none}
 .rolF{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border-radius:10px;padding:6px 8px}.rolF.env{border:1px solid rgba(255,200,58,.5)}.rolF .av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none}.rolF .av>*{width:100%;height:100%;object-fit:cover}
+.rolFE .av{width:56px!important;height:56px!important;border-radius:50%;overflow:hidden;flex:none;padding:0;border:2px dashed rgba(168,85,247,.6);cursor:pointer;background:none}.rolFE .av>*{width:100%;height:100%;object-fit:cover}.rolCampos{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.rolCampos input{width:100%}.rolCampos input[data-c=personaje]{font-weight:800}.rolCampos a{font-size:11.5px!important;color:var(--gris)!important;font-weight:600!important}.rolBt{display:flex;flex-direction:column;gap:4px}
 .rolF a{font-weight:800;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}.rolF input{flex:1;min-width:0;font-size:13px;padding:5px 8px}.rolF small{color:var(--gris);font-size:11.5px}
 .rolAdd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.rolAdd input{width:180px;font-size:13px;padding:6px 8px}
 .misSugB{padding:10px 18px 0}.misSugB b{background:var(--rojo);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;margin-left:4px}.misSugB b:empty{display:none}.espera{font-size:13px;color:var(--gris);padding:2px 4px}
@@ -1316,7 +1320,8 @@ $$(".tab").forEach(t=>t.onclick=()=>{ ir(t.dataset.p); if(t.dataset.p==="admin")
 
 const xUrl=h=>"https://x.com/"+h, kUrl=s=>"https://kick.com/"+s;
 const canalDe=s=>V.canales[s]||(V.rol||{})[s];
-const nombre=s=>{ const p=P&&P.participantes&&P.participantes.find(x=>x.slug===s); return (p&&p.nombre)||(canalDe(s)&&canalDe(s).nombre)||s; };
+const rolDe=s=>P&&P.roleadores&&P.roleadores.find(x=>x.slug===s);
+const nombre=s=>{ const p=P&&P.participantes&&P.participantes.find(x=>x.slug===s); const r=!p&&rolDe(s); return (p&&p.nombre)||(r&&r.nombre)||(canalDe(s)&&canalDe(s).nombre)||s; };
 const urlRed=(red,v)=>{ v=String(v||"").trim(); if(!v) return ""; if(/^https?:\/\//i.test(v)) return v; v=v.replace(/^@/,"");
   return {x:"https://x.com/",youtube:"https://www.youtube.com/@",tiktok:"https://www.tiktok.com/@",instagram:"https://www.instagram.com/"}[red]+v; };
 // Una sola red (además de Kick), en este orden: Twitter > YouTube > TikTok > Instagram
@@ -1331,7 +1336,7 @@ function redesDe(p){ const r=document.createElement("div"); r.className="redes";
   if(p.tiktok) r.appendChild(enlace(urlRed("tiktok",p.tiktok),"red sm solo",'<img src="ico_tt.png" alt="TikTok">',"TikTok"));
   if(p.instagram) r.appendChild(enlace(urlRed("instagram",p.instagram),"red sm solo",'<img src="ico_ig.png" alt="Instagram" style="border-radius:24%">',"Instagram"));
   return r; }
-function avatar(s){ const cr=P&&P.creadores.find(c=>c.slug===s), f=(cr&&cr.foto)||(canalDe(s)&&canalDe(s).foto); if(f){ const i=document.createElement("img"); i.src=f; i.alt=""; i.loading="lazy"; i.onerror=()=>i.replaceWith(inicial(s)); return i; } return inicial(s); }
+function avatar(s){ const cr=P&&P.creadores.find(c=>c.slug===s), f=(cr&&cr.foto)||((rolDe(s)||{}).foto)||(canalDe(s)&&canalDe(s).foto); if(f){ const i=document.createElement("img"); i.src=f; i.alt=""; i.loading="lazy"; i.onerror=()=>i.replaceWith(inicial(s)); return i; } return inicial(s); }
 function inicial(s){ const d=document.createElement("div"); d.className="ini"; d.textContent=(nombre(s)[0]||"?").toUpperCase(); return d; }
 function enlace(url,cls,html,tit){ const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; a.className=cls; a.innerHTML=html; if(tit) a.title=tit; return a; }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1387,8 +1392,9 @@ const roleadores=()=>(P&&P.roleadores)||[];
 function tarjetaRol(r){ const v=canalDe(r.slug)||{}, d=document.createElement("div"); d.className="part cc rolC"+(v.vivo?" vivo":""); d.dataset.slug=r.slug;
   const a=enlace(kUrl(r.slug),"cartaL","","Ir a su Kick"); const c=document.createElement("div"); c.className="sinC"; c.appendChild(avatar(r.slug)); a.appendChild(c);
   if(v.vivo){ const b=document.createElement("span"); b.className="enVivo"; b.textContent="EN VIVO"; a.appendChild(b); }
-  d.appendChild(a); const n=document.createElement("div"); n.className="nom"; n.textContent=nombre(r.slug); d.appendChild(n);
-  if(r.personaje){ const pj=document.createElement("div"); pj.className="rolPj"; pj.textContent="🎭 "+r.personaje; d.appendChild(pj); }
+  d.appendChild(a);
+  if(r.personaje){ const pj=document.createElement("div"); pj.className="rolPj"; pj.textContent=r.personaje; d.appendChild(pj); }
+  const n=document.createElement("div"); n.className="rolSt"; n.textContent=(r.personaje?"🎭 ":"")+nombre(r.slug); d.appendChild(n);
   const re=document.createElement("div"); re.className="redes"; re.appendChild(redK(r.slug,v.vivo?"Ver en vivo":"Ver su canal")); d.appendChild(re); return d; }
 function pintarRolP(){ const g=$("#gridP"), q=sinTildes($("#buscar").value.trim()); g.innerHTML="";
   const L=roleadores().filter(r=>!q||r.slug.includes(q)||sinTildes(nombre(r.slug)+" "+(r.personaje||"")).includes(q)).sort((a,b)=>(!!(canalDe(b.slug)||{}).vivo-!!(canalDe(a.slug)||{}).vivo)||nombre(a.slug).localeCompare(nombre(b.slug)));
@@ -1427,7 +1433,8 @@ function pintarVivo(){ const gv=$("#gridV"), go=$("#gridO"); gv.innerHTML=""; go
     d.innerHTML=`<a class="mini" target="_blank" rel="noopener"><span class="live">● EN VIVO</span><span class="vis"></span><span class="dur"></span></a><div class="cu"><div style="min-width:0"><div class="nom"></div><div class="tt"></div><div class="cat"></div></div></div><div class="redes"></div>`;
     const m=d.querySelector(".mini"); m.href=kUrl(p.slug); if(v.miniatura) m.style.backgroundImage=`url("${v.miniatura}")`;
     d.querySelector(".vis").textContent="👁 "+num(v.espectadores); const t0=fechaKick(v.inicio); d.querySelector(".dur").textContent= t0? "⏱ "+dur(Date.now()-t0) : "";
-    d.querySelector(".cu").prepend(avLink(p.slug)); d.querySelector(".nom").textContent=nombre(p.slug); d.querySelector(".tt").textContent=v.titulo||""; d.querySelector(".cat").textContent= p.personaje? "🎭 "+p.personaje+(v.categoria?" · "+v.categoria:"") : (v.categoria||"");
+    d.querySelector(".cu").prepend(avLink(p.slug)); d.querySelector(".nom").textContent=nombre(p.slug); d.querySelector(".tt").textContent=v.titulo||""; d.querySelector(".cat").textContent=v.categoria||"";
+    if(p.personaje){ const nm=d.querySelector(".nom"); nm.insertAdjacentHTML("beforebegin",'<div class="rolPjV"></div>'); d.querySelector(".rolPjV").textContent="🎭 "+p.personaje; nm.classList.add("rolStV"); }
     const r=d.querySelector(".redes"); r.appendChild(redK(p.slug,"Ver en Kick")); r.appendChild(enlace(kUrl(p.slug)+"/clips","btn sm","✂ Clips")); { const ru=redUna(p); if(ru) r.appendChild(ru); }
     gv.appendChild(d); }
   if(!vivos.length) gv.innerHTML= ROL_V? '<div class="vacio">Ningún roleador está en vivo ahora mismo.</div>' : '<div class="vacio">Nadie de tu lista está en vivo ahora mismo.</div>';
@@ -2118,9 +2125,16 @@ function admPintarRol(L){ if(!ADM.rol) ADM.rol=JSON.parse(JSON.stringify(ADM.dat
   const guardar=async()=>{ g.disabled=true; g.textContent="Guardando…"; try{ const r=await admPedir("POST",{accion:"guardarRoleadores",datos:{roleadores:ADM.rol}}); ADM.datos.roleadores=r.roleadores; ADM.rol=null; ADM.rolSucio=false; if(P) P.roleadores=r.roleadores; admPintar(); }catch(e){ g.disabled=false; g.textContent="💾 Guardar roleadores"; alertaAdm("No se pudo: "+e.message); } };
   g.onclick=guardar; if(ADM.rolSucio) g.disabled=false;
   const lista=bx.querySelector(".rolLista");
-  R.forEach((r,i)=>{ const f=document.createElement("div"); f.className="rolF"; f.innerHTML=`<span class="av"></span><a target="_blank" rel="noopener"></a><input maxlength="60" placeholder="Personaje"><button class="btn sm bDel" title="Quitar">🗑</button>`;
-    f.querySelector(".av").appendChild(avatar(r.slug)); const a=f.querySelector("a"); a.href=kUrl(r.slug); a.textContent=nombre(r.slug); const ip=f.querySelector("input"); ip.value=r.personaje||""; ip.oninput=()=>{ r.personaje=ip.value.trim(); sucio(); };
-    f.querySelector("button").onclick=()=>{ R.splice(i,1); sucio(); admPintar(); }; lista.appendChild(f); });
+  R.forEach((r,i)=>{ const f=document.createElement("div"); f.className="rolF rolFE"; f.innerHTML=`<button class="av" title="Cambiar foto (clic o pega una imagen)"></button><div class="rolCampos"><input data-c="personaje" maxlength="60" placeholder="Personaje (rol)"><input data-c="nombre" maxlength="40" placeholder="Nombre del streamer"><a target="_blank" rel="noopener"></a></div><div class="rolBt">${r.foto?'<button class="btn sm" data-fq title="Volver a la foto de Kick">↺</button>':""}<button class="btn sm bDel" data-q title="Quitar">🗑</button></div>`;
+    const av=f.querySelector(".av"); if(r.foto){ const im=document.createElement("img"); im.src=r.foto; im.alt=""; av.appendChild(im); } else av.appendChild(avatar(r.slug));
+    const a=f.querySelector("a"); a.href=kUrl(r.slug); a.textContent="kick.com/"+r.slug;
+    const ip=f.querySelector("[data-c=personaje]"); ip.value=r.personaje||""; ip.oninput=()=>{ r.personaje=ip.value.trim(); sucio(); };
+    const nn=f.querySelector("[data-c=nombre]"); nn.value=r.nombre||""; nn.placeholder=(canalDe(r.slug)||{}).nombre||r.slug; nn.oninput=()=>{ r.nombre=nn.value.trim(); if(!r.nombre) delete r.nombre; sucio(); };
+    const foto=async archivo=>{ const rr=await encuadrarMini("cuadrada",{formatos:["cuadrada"],titulo:"🖼 Foto de "+nombre(r.slug),local:true,archivo}); if(!rr) return;
+      try{ const up=await admPedir("POST",{accion:"subirPub",datos:{imagen:rr.url}}); r.foto=up.url; sucio(); admPintar(); }catch(e){ alertaAdm("No se pudo subir: "+e.message); } };
+    av.onclick=()=>foto(null); f.addEventListener("paste",e=>{ const x=[...((e.clipboardData||{}).items||[])].find(y=>y.type.startsWith("image/")); if(x){ e.preventDefault(); foto(x.getAsFile()); } });
+    const fq=f.querySelector("[data-fq]"); if(fq) fq.onclick=()=>{ delete r.foto; sucio(); admPintar(); };
+    f.querySelector("[data-q]").onclick=()=>{ R.splice(i,1); sucio(); admPintar(); }; lista.appendChild(f); });
   const slugDeTxt=t=>String(t||"").trim().toLowerCase().replace(/^.*kick\.com\//,"").replace(/^@/,"").replace(/[^a-z0-9_-]/g,"");
   bx.querySelector("[data-add]").onclick=()=>{ const sl=slugDeTxt(bx.querySelector("[data-n=slug]").value); if(!sl) return; if(!R.some(r=>r.slug===sl)) R.push({slug:sl,personaje:bx.querySelector("[data-n=pj]").value.trim()}); sucio(); admPintar(); };
   const env=bx.querySelector(".rolEnv");
