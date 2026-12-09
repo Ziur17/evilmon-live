@@ -1174,6 +1174,8 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 #ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk img{width:clamp(34px,10cqw,56px);height:clamp(34px,10cqw,56px)}#ficEvo .evo:has(.evoRam>.evoRow:nth-child(3)) .pk b{font-size:clamp(9.5px,2.6cqw,12.5px)}
 #ficEvo .evoRam:has(>.evoRow:nth-child(4)){display:grid;grid-template-columns:repeat(2,auto);gap:4px 2cqw}
 #ficEvo .evo:has(.evoRam>.evoRow:nth-child(4)) .fl{font-size:clamp(9px,2.2cqw,11px);max-width:15cqw}
+
+.momFmtTabs{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}.momFmtTabs .admT{font-size:15px;padding:10px 20px}
 </style>
 </head>
 <body class="inicio">
@@ -2173,8 +2175,11 @@ function admPintarMom(L){ const sec=ADM.sec||"otros", lista=ADM.edit[sec];
   // separar en videos y verticales (el orden guardado = videos y luego verticales)
   const grupos=[["🎬 Videos",lista.filter(o=>!esVert(o)),"h"],["📱 Shorts",lista.filter(esVert),"v"]];
   const rearmar=()=>{ ADM.edit[sec]=[...grupos[0][1],...grupos[1][1]]; };
-  for(const g of grupos){ const [titulo,arr,tipo]=g;
-    const h=document.createElement("div"); h.className="filaCab"; h.innerHTML=`<span>${titulo} (${arr.length})</span>`; L.appendChild(h);
+  // Pestañas Videos / Shorts: solo se pinta la elegida (el orden guardado no cambia)
+  if(ADM.fmt!=="v") ADM.fmt="h";
+  { const tb=document.createElement("div"); tb.className="momFmtTabs"; tb.innerHTML=grupos.map(([ti,arr,tipo])=>`<button class="admT ${ADM.fmt===tipo?"on":""}" data-fmt="${tipo}">${ti} (${arr.length})</button>`).join(""); L.appendChild(tb);
+    tb.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{ ADM.fmt=b.dataset.fmt; ADM.sel=new Set(); admPintar(); }); }
+  for(const g of grupos){ const [titulo,arr,tipo]=g; if(tipo!==ADM.fmt) continue;
     const grid=document.createElement("div"); grid.className="momGrid "+tipo; L.appendChild(grid);
     if(!arr.length){ grid.innerHTML='<div class="vacioM" style="grid-column:1/-1">Nada aquí.</div>'; continue; }
     arr.forEach((o,i)=>{ const t=document.createElement("div"); t.className="momTarj"; t.draggable=true; t._o=o;
