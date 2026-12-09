@@ -8,6 +8,7 @@ import { respGuardar, respDeIds, respBorrar } from "../../lib/respuestas.js";
 import { vapid, enviarUno } from "../../lib/push.js";
 import { leerEstadisticas } from "./evento.js";
 import { avisarAnuncio } from "../../lib/fans.js";
+import { tiktokDatos, sinHashtags } from "../../lib/tiktok.js";
 import { eqlogMarcar, eqlogLeer, eqlogRegistrar, eqlogBorrar } from "../../lib/eqlog.js";
 import { cargarHorario } from "../../lib/horario.js";
 import { borrarCache } from "../../lib/cache.js";
@@ -148,6 +149,7 @@ export async function onRequest({ request, env, waitUntil }) {
         r.autor = meta("twitter:creator") || meta("author") || "";
         const im = meta("og:image") || meta("twitter:image"); if (im) fotos = [im];
         const ig = url.match(/instagram\.com\/([\w.]+)\/(?:p|reel)\//); if (!r.autor && ig) r.autor = "@" + ig[1];
+        if (r.red === "TikTok") { const t = await tiktokDatos(url); if (t) { r.titulo = t.desc || r.titulo; r.autor = t.usuario || r.autor; if (t.miniatura) fotos = [t.miniatura]; } r.titulo = sinHashtags(r.titulo); }
       }
     } catch (e) {}
     for (const f of fotos.slice(0, 4)) {
@@ -227,6 +229,11 @@ export async function onRequest({ request, env, waitUntil }) {
           }
         } else r.aviso = r.red + " no dio datos (" + x.status + ")";
       } catch (e) { r.aviso = "No se pudo leer " + r.red; }
+    }
+    if (r.red === "tiktok") {
+      if (!r.titulo || !r.miniatura || !r.usuario) { const t = await tiktokDatos(url);
+        if (t) { delete r.aviso; r.titulo = r.titulo || t.desc; r.autor = r.autor || t.autor; r.usuario = r.usuario || t.usuario; r.miniatura = r.miniatura || t.miniatura; r.vertical = t.vertical; } }
+      r.titulo = sinHashtags(r.titulo);
     }
     if (!r.usuario) { const m = url.match(/tiktok\.com\/@([\w.]+)/); if (m) r.usuario = "@" + m[1]; }
     if (r.miniatura && r.red === "tiktok" && env.BUZON) {

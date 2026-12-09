@@ -1,5 +1,6 @@
 // Datos públicos de un enlace (título y cuenta que lo subió) para el formulario "Envía tus momentos favoritos".
 // Solo lee los servicios oficiales oEmbed (YouTube, TikTok, Twitter) y la API pública de clips de Kick. No guarda nada; caché 1 día.
+import { tiktokDatos, sinHashtags } from "../../lib/tiktok.js";
 const resp = (o, seg) => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=" + seg } });
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 const txt = s => String(s || "").replace(/<br\s*\/?>/g, " ").replace(/<a[^>]*>(pic\.twitter\.com|https?:\/\/t\.co)[^<]*<\/a>/g, "").replace(/<[^>]+>/g, "")
@@ -30,6 +31,7 @@ export async function onRequestGet({ request, waitUntil }) {
       if (!r.canal) { const m = url.match(/kick\.com\/([\w-]+)/); if (m && !/^(clips?|video|categories|search)$/.test(m[1])) r.canal = m[1].toLowerCase(); }
     }
   } catch (e) {}
+  if (r.red === "tiktok") { if (!r.titulo || !r.usuario) { const t = await tiktokDatos(url); if (t) { r.titulo = r.titulo || t.desc; r.autor = r.autor || t.autor; r.usuario = r.usuario || t.usuario; } } r.titulo = sinHashtags(r.titulo); }
   if (!r.usuario) { const m = url.match(/tiktok\.com\/@([\w.]+)|instagram\.com\/([\w.]+)\/(?:reel|p)\//); if (m) r.usuario = "@" + (m[1] || m[2]); }
   r.titulo = String(r.titulo || "").slice(0, 1000);
   const res = resp(r, r.titulo || r.autor || r.canal ? 86400 : 600);

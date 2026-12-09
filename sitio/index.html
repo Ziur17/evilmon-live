@@ -2352,7 +2352,7 @@ function admNuevoMomento(sec0){ if(!ADM.edit) admMomCopia(); let c=$("#cNuevoMom
     try{ const r=await admPedir("POST",{accion:"detectar",datos:{url}});
       if(r.red==="tiktok"&&(!r.miniatura||!r.titulo)){ // TikTok no le responde al servidor: lo pide este navegador
         try{ const j=await fetch("https://www.tiktok.com/oembed?url="+encodeURIComponent(url)).then(x=>x.ok?x.json():null);
-          if(j){ delete r.aviso; r.titulo=r.titulo||j.title||""; r.autor=r.autor||j.author_name||""; if(j.author_unique_id) r.usuario="@"+j.author_unique_id;
+          if(j){ delete r.aviso; r.titulo=r.titulo||String(j.title||"").replace(/(^|\s)#[^\s#]+/g," ").replace(/\s+/g," ").trim(); r.autor=r.autor||j.author_name||""; if(j.author_unique_id) r.usuario="@"+j.author_unique_id;
             if(j.thumbnail_url&&!r.miniatura){ try{ const g=await admPedir("POST",{accion:"guardarMini",datos:{url:j.thumbnail_url}}); r.miniatura=g.url; }catch(e){ r.miniatura=j.thumbnail_url; r.aviso="La miniatura de TikTok puede caducar en unos días"; } } } }catch(e){} }
       if(r.titulo) v("titulo").value=r.titulo.slice(0,120);
       const prop=r.usuario||r.autor||""; if(prop){ v("propNombre").value=prop; v("propietario").checked=true; }
