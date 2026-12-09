@@ -946,7 +946,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
     <button class="tab" data-p="vivo"><span class="icM">🔴</span><span class="lgD">🔴 </span>En vivo<span class="n" id="nVivo"></span></button>
     <button class="tab" data-p="momentos"><span class="icM">⭐</span><span class="lgD">⭐ Mejores momentos</span><span class="lgM">Momentos</span></button>
     <button class="tab" data-p="publicaciones" id="tabPub"><span class="icM">🖼</span><span class="lgD">🖼 Publicaciones</span><span class="lgM">Posts</span></button>
-    <button class="tab" data-p="pokedex" id="tabDex"><span class="icM">📖</span><span class="lgD">📖 </span>Pokédex</button>
+    <button class="tab" data-p="pokedex" id="tabDex" style="display:none"><span class="icM">📖</span><span class="lgD">📖 </span>Pokédex</button>
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
   </div>
@@ -1276,7 +1276,7 @@ function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
       if(admSucio()){ e.target.disabled=false; e.target.textContent="💾 Guardar"; c.querySelector("[data-msg]").textContent="No se pudo guardar. Revisa el error e inténtalo otra vez."; return; } fin(true); };
     c.classList.add("on"); }); }
 addEventListener("beforeunload",e=>{ if(admSucio()){ e.preventDefault(); e.returnValue=""; } });
-function irYa(p){ const sec= p==="pokedex"? "equipos" : p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
+function irYa(p){ const sec= p==="pokedex"? "equipos" : p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p||(p==="pokedex"&&t.dataset.p==="equipos"&&t.style.display!=="none"))); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
   if(p==="pokedex"||p==="equipos"){ const sv= p==="pokedex"? "dex" : "eq"; const bt=document.querySelector(`.eqSub [data-sv="${sv}"]`); if(bt&&!bt.classList.contains("on")) bt.click(); else if(sv==="dex") pintarDex(); }
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); scrollTo({top:0});
   if(p==="publicaciones") pubCargar(); menuTitulo(p);
@@ -2333,7 +2333,7 @@ const pkTipos=o=>`<div class="tps">${((o&&o.t)||[]).map(t=>`<span class="tp ${t}
 const haceT=iso=>{ const t=Date.parse(iso); if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"hace un momento":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; };
 async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=encodeURIComponent(c);
   try{ const r=await fetch("/api/equipos",{cache:"no-store",headers:h}); EQ= r.ok? await r.json() : null; }catch(e){ EQ=null; }
-  const tab=$("#tabEq"); if(!tab) return; tab.style.display=EQ?"":"none";
+  const tab=$("#tabEq"); if(!tab) return; tab.style.display=EQ?"":"none"; $("#tabDex").style.display=EQ?"none":""; /* la Pokédex se abre desde Equipos */
   if(typeof eqSubVis==="function") eqSubVis();
   if(EQ){ await pkCargar(); $("#eqAviso").style.display=EQ.publico?"none":""; tab.title=EQ.publico?"":"Privado: solo lo ve el admin"; pintarEquipos(); if(P) pintarParticipantes(); }
   else if(pagActual()==="equipos"&&!$("#tabDex").classList.contains("on")) ir("pokedex"); }
@@ -2822,7 +2822,7 @@ $("#xFic").onclick=()=>$("#cFic").classList.remove("on"); $("#cFic").onclick=e=>
 // sub-pestañas de Equipos
 let DEX_N=120;
 function eqSubVis(){ const hay=!!EQ; $$('.eqSub [data-sv="eq"],.eqSub [data-sv="cmp"],.eqSub [data-sv="est"]').forEach(b=>b.style.display=hay?"":"none"); }
-$$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); { const dx=b.dataset.sv==="dex"||b.dataset.sv==="obj"; $("#tabDex").classList.toggle("on",dx); $("#tabEq").classList.toggle("on",!dx); } try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); if(b.dataset.sv==="obj") pintarObj(); if(b.dataset.sv==="cmp") pintarCmp(); if(b.dataset.sv==="est") pintarEst(); ev("seccion:"+b.dataset.sv); });
+$$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); { const dx=b.dataset.sv==="dex"||b.dataset.sv==="obj"; $("#tabDex").classList.toggle("on",dx); $("#tabEq").classList.toggle("on",!dx||$("#tabDex").style.display==="none"); } try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); if(b.dataset.sv==="obj") pintarObj(); if(b.dataset.sv==="cmp") pintarCmp(); if(b.dataset.sv==="est") pintarEst(); ev("seccion:"+b.dataset.sv); });
 // ===== Objetos de Cobblemon (objetos.json + objetos.png) =====
 let OBJ=null, OBJ_CAT="", OBJ_N=90;
 async function objCargar(){ if(OBJ) return OBJ; try{ OBJ=await fetch("objetos.json",{cache:"no-cache"}).then(r=>r.json()); document.documentElement.style.setProperty("--objImg",`url("${OBJ.img||"objetos.png"}")`); /* la imagen lleva versión: nunca se mezcla una imagen vieja con datos nuevos */ OBJ.items.forEach(o=>o.q=sinTildes(o.n+" "+(o.d||""))); }catch(e){ OBJ={items:[],cats:[],cols:32}; } return OBJ; }
