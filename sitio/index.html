@@ -2250,7 +2250,7 @@ function admPintar(){ const d=ADM.datos; if(!ADM.edit) admMomCopia(); $("#nPend"
       { const ss=el.querySelector(".strSel"); if(ss) ss.replaceWith(selStreamers(it,()=>{})); } }
     el.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const acc=b.dataset.a;
       if(acc==="borrar"&&!(await confirmar(ADM.vista==="pub"?"¿Quitar este clip de la página? No se puede deshacer.":"¿Borrar este elemento? No se puede deshacer.", ADM.vista==="pub"?"Sí, quitar":"Sí, borrar"))) return;
-      const datos={}; el.querySelectorAll("[data-k]").forEach(i=>datos[i.dataset.k]=i.value); if(ADM.vista!=="sug"){ const L2=strsDe(it); datos.streamers=L2; datos.streamer=L2[0]||""; if(it.mini){ datos.mini=it.mini; if(it.formato) datos.formato=it.formato; } } b.disabled=true;
+      const datos={}; el.querySelectorAll("[data-k]").forEach(i=>datos[i.dataset.k]=i.value); if(acc==="hecha") datos.hecha=!it.hecha; if(ADM.vista!=="sug"){ const L2=strsDe(it); datos.streamers=L2; datos.streamer=L2[0]||""; if(it.mini){ datos.mini=it.mini; if(it.formato) datos.formato=it.formato; } } b.disabled=true;
       try{ await admPedir("POST",{accion:acc,id:it.id,datos});
         // Se actualiza al instante aquí mismo, sin recargar todo el panel (eso tardaba varios segundos)
         const lista=ADM.datos[ADM.vista]||[];

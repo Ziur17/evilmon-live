@@ -35,9 +35,11 @@ export async function autorizado(request, env, { contar = true } = {}) {
 }
 // Envíos pendientes: lista de KV + lo que está en D1 y KV todavía no muestra (KV tarda hasta un minuto)
 async function listar(env, prefix) {
+  // D1 manda cuando tiene el envío (está al día); la lista de KV puede traer datos de hace un minuto (p. ej. "hecha" sin marcar)
   const [kv, d1] = await Promise.all([listarKV(env, prefix), buzonLeer(env, prefix)]);
+  const porId = new Map(d1.map(x => [x.id, x]));
   const ya = new Set(kv.map(x => x.id));
-  return [...d1.filter(x => !ya.has(x.id)), ...kv];
+  return [...d1.filter(x => !ya.has(x.id)), ...kv.map(x => porId.has(x.id) ? { ...x, ...porId.get(x.id) } : x)];
 }
 async function listarKV(env, prefix) {
   const out = []; let cursor;
@@ -280,7 +282,7 @@ export async function onRequest({ request, env, waitUntil }) {
     return resp({ ok: true });
   }
   if (!id || !/^(env|pub|pubp|sug|eqp):/.test(id)) return resp({ ok: false, error: "id inválido" }, 400);
-  const actual = (await env.BUZON.getWithMetadata(id, "json")).value || await buzonUno(env, id);
+  const actual = (await buzonUno(env, id)) || (await env.BUZON.getWithMetadata(id, "json")).value;
   if (!actual && accion !== "borrar") return resp({ ok: false, error: "Ya no existe" }, 404);
   const edit = {};
   for (const k of Object.keys(LIM)) if (datos[k] !== undefined) edit[k] = String(datos[k]).trim().slice(0, LIM[k]);
@@ -311,7 +313,7 @@ export async function onRequest({ request, env, waitUntil }) {
     return resp({ ok: true, avisado, img, tieneTok: !!(fila && fila.tok) });
   }
   if (accion === "hecha" && id.startsWith("sug:")) {
-    const n = { ...actual, hecha: !actual.hecha }; delete n.id; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); await buzonGuardar(env, id, n); return resp({ ok: true });
+    const n = { ...actual, hecha: typeof datos.hecha === "boolean" ? datos.hecha : !actual.hecha }; delete n.id; await env.BUZON.put(id, JSON.stringify(n), { metadata: n }); await buzonGuardar(env, id, n); return resp({ ok: true });
   }
   if (accion === "aprobar" && id.startsWith("env:")) {
     const credito = actual.propio ? (actual.usuario || actual.nombre || "") : "";
