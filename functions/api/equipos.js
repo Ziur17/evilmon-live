@@ -9,7 +9,7 @@ const limpiarPk = o => {
   const id = Math.trunc(Number(o && o.id)); if (!(id >= 1 && id <= 20000)) return null;
   const n = { id, nv: Math.min(100, Math.max(1, Math.trunc(Number(o.nv)) || 1)) };
   const apodo = String(o.apodo || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 24); if (apodo) n.apodo = apodo;
-  if (o.shiny) n.shiny = true; if (o.ko) n.ko = true;
+  if (o.shiny) n.shiny = true; if (o.alfa) n.alfa = true; if (o.ko) n.ko = true;
   return n;
 };
 

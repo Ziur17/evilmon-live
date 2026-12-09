@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     c.pk = (Array.isArray(d.pk) ? d.pk : []).map(o => {
       const id = Math.trunc(Number(o && o.id)); if (!(id >= 1 && id <= 20000)) return null;
       const n = { id, nv: Math.min(100, Math.max(1, Math.trunc(Number(o.nv)) || 1)) };
-      const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.ko) n.ko = true;
+      const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.alfa) n.alfa = true; if (o.ko) n.ko = true;
       const og = Math.trunc(Number(o.o)); if (og >= 1 && og <= 20000 && og !== id) n.o = og; // era otro Pokémon del equipo publicado (evolucionó o lo cambiaron)
       return n;
     }).filter(Boolean).slice(0, 30);

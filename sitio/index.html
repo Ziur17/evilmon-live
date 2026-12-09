@@ -860,7 +860,7 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
 .pkG .nvG{z-index:2;position:absolute;top:10px;left:12px;font-family:Burbank,Impact,sans-serif;font-size:22px;color:#fff;text-shadow:var(--sombra)}
 .pkG .dx{position:absolute;top:12px;right:12px;font-size:12px;color:var(--gris);font-weight:800}
 .rr{--rc:#b57bff}.rrM{--rc:#ff5fd2}.rrL{--rc:#b57bff}.rrU{--rc:#3fd0ff}.rrP{--rc:#7dff8a}.rrF{--rc:#e0a865}
-.rr:not(.shy){border:1px solid var(--rc)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent),0 0 14px color-mix(in srgb,var(--rc) 28%,transparent)!important;background-image:linear-gradient(160deg,color-mix(in srgb,var(--rc) 16%,transparent),transparent 60%)!important}
+.rr:not(.shy):not(.alf){border:1px solid var(--rc)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent),0 0 14px color-mix(in srgb,var(--rc) 28%,transparent)!important;background-image:linear-gradient(160deg,color-mix(in srgb,var(--rc) 16%,transparent),transparent 60%)!important}
 .rrG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:var(--rc);background:color-mix(in srgb,var(--rc) 15%,transparent);border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-radius:999px;padding:2px 9px}
 .pkG .shG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:#ffe36b;background:rgba(255,200,58,.15);border:1px solid rgba(255,200,58,.5);border-radius:999px;padding:2px 9px}
 .pkG .koG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:#fff;background:rgba(255,45,61,.35);border-radius:999px;padding:2px 9px}
@@ -1151,6 +1151,13 @@ html:has(.capa.on),html:has(.visor.on){overflow:hidden}
   #cPk .pkFil .fR{font-size:12.5px;padding:6px 12px}#cPk .pkFil .tp.fT{font-size:12px;padding:6px 8px}
   .pkFil .fX{white-space:nowrap}
 }
+
+/* Alfa: marco rojo (si también es shiny manda el dorado) + etiqueta ALFA */
+.alf:not(.shy){border:1px solid #ff4a4a!important;box-shadow:inset 0 0 0 1px rgba(255,74,74,.55),0 0 16px rgba(255,60,60,.3)!important;background-image:linear-gradient(160deg,rgba(255,74,74,.16),rgba(255,74,74,.03) 60%)!important}
+.alf img{filter:drop-shadow(0 0 6px rgba(255,60,60,.55))}
+.pkS.shy .alT{top:22px}.pkS .alT{z-index:2;position:absolute;top:5px;right:5px;font-size:8.5px;font-weight:900;letter-spacing:.06em;color:#fff;background:#e23434;border-radius:5px;padding:1px 5px}
+.pkG .alG{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:900;color:#ff8a8a;background:rgba(255,60,60,.15);border:1px solid rgba(255,74,74,.55);border-radius:999px;padding:2px 9px}
+button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{background:#e23434!important;border-color:#ff7a7a!important;color:#fff!important}
 </style>
 </head>
 <body class="inicio">
@@ -2693,9 +2700,9 @@ async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=en
 const RARO={M:["Mítico","🌟","#ff5fd2"],L:["Legendario","👑","#b57bff"],U:["Ultraente","🌀","#3fd0ff"],P:["Paradoja","⏳","#7dff8a"],F:["Fósil","🦴","#e0a865"]};
 const rrDe=x=>{ const r=(PKID[x&&x.id]||{}).r; return r&&RARO[r]? r : ""; }, rr=x=>{ const r=rrDe(x); return r? " rr rr"+r : ""; };
 const rrTag=x=>{ const r=rrDe(x); return r? `<span class="rrG">${RARO[r][1]} ${RARO[r][0].toUpperCase()}</span>` : ""; };
-function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElement("div"); d.className="pkS"+(x.shiny?" shy":"")+rr(x);
-  d.title=(x.apodo?x.apodo+" ("+o.n+")":o.n)+" · Nv. "+x.nv+(x.shiny?" · Shiny":"")+(rrDe(x)?" · "+RARO[rrDe(x)][0]:"");
-  d.innerHTML=`<span class="nv">Nv.${x.nv}</span>${x.shiny?'<span class="sh">✨</span>':""}<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}><div class="pn"></div><div class="pe"></div>${pkTipos(o)}`;
+function pkSlot(x){ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, d=document.createElement("div"); d.className="pkS"+(x.shiny?" shy":"")+(x.alfa?" alf":"")+rr(x);
+  d.title=(x.apodo?x.apodo+" ("+o.n+")":o.n)+" · Nv. "+x.nv+(x.shiny?" · Shiny":"")+(x.alfa?" · Alfa":"")+(rrDe(x)?" · "+RARO[rrDe(x)][0]:"");
+  d.innerHTML=`<span class="nv">Nv.${x.nv}</span>${x.shiny?'<span class="sh">✨</span>':""}${x.alfa?'<span class="alT">ALFA</span>':""}<img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}><div class="pn"></div><div class="pe"></div>${pkTipos(o)}`;
   d.querySelector(".pn").textContent=x.apodo||o.n; d.querySelector(".pe").textContent=x.apodo?o.n:""; if(!x.apodo) d.querySelector(".pe").remove(); return d; }
 function pintarEquipos(){ const g=$("#eqGrid"); if(!g||!EQ||!P) return; if(pagActual()!=="equipos"){ EQ_PEND=true; return; } EQ_PEND=false; g.innerHTML=""; const q=sinTildes($("#eqBusca").value.trim()), E=EQ.equipos||{};
   const con=s=>((E[s]||{}).pk||[]).length;
@@ -2726,10 +2733,10 @@ function eqVer(slug){ EQVER=slug; const E=(EQ&&EQ.equipos)||{}, e=E[slug]||{pk:[
   const G=$("#evG"); G.innerHTML="";
   for(let i=0;i<6;i++){ const x=e.pk[i], c=document.createElement("div");
     if(!x){ c.className="pkG vac"; c.textContent="?"; G.appendChild(c); continue; }
-    const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG"+(x.shiny?" shy":"")+rr(x);
-    c.innerHTML=`<span class="nvG">Nv. ${x.nv}</span><span class="dx">#${o.d}</span><img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}><b></b>${x.apodo?'<div class="esp"></div>':""}${pkTipos(o)}${x.shiny?'<span class="shG">✨ SHINY</span> ':""}${rrTag(x)}${x.ko?'<span class="koG">💀 DEBILITADO</span>':""}`;
+    const o=PKID[x.id]||{n:"#"+x.id,t:[],d:""}; c.className="pkG"+(x.shiny?" shy":"")+(x.alfa?" alf":"")+rr(x);
+    c.innerHTML=`<span class="nvG">Nv. ${x.nv}</span><span class="dx">#${o.d}</span><img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}><b></b>${x.apodo?'<div class="esp"></div>':""}${pkTipos(o)}${x.shiny?'<span class="shG">✨ SHINY</span> ':""}${x.alfa?'<span class="alG">🔴 ALFA</span> ':""}${rrTag(x)}${x.ko?'<span class="koG">💀 DEBILITADO</span>':""}`;
     c.querySelector("b").textContent=x.apodo||o.n; if(x.apodo) c.querySelector(".esp").textContent=o.n; c.title="Ver ficha de "+o.n; c.onclick=()=>ficha(x.id); G.appendChild(c); }
-  const pcv=e.pc||[]; if(pcv.length){ const pb=document.createElement("div"); pb.className="pcPub"; pb.style.gridColumn="1/-1"; pb.innerHTML=`<h4>💻 En la PC (${pcv.length})</h4><div class="pcPubG">${pcv.map(x=>`<div data-id="${x.id}" class="${x.shiny?"shy":""}${rr(x)}" title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}>${esc(x.apodo||(PKID[x.id]||{}).n||"")}<span>Nv. ${x.nv}${x.shiny?" ✨":""}</span></div>`).join("")}</div>`; G.appendChild(pb); pb.querySelectorAll("[data-id]").forEach(z=>z.onclick=()=>ficha(+z.dataset.id)); }
+  const pcv=e.pc||[]; if(pcv.length){ const pb=document.createElement("div"); pb.className="pcPub"; pb.style.gridColumn="1/-1"; pb.innerHTML=`<h4>💻 En la PC (${pcv.length})</h4><div class="pcPubG">${pcv.map(x=>`<div data-id="${x.id}" class="${x.shiny?"shy":""}${x.alfa?" alf":""}${rr(x)}" title="${esc((PKID[x.id]||{}).n||"")}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}>${esc(x.apodo||(PKID[x.id]||{}).n||"")}<span>Nv. ${x.nv}${x.shiny?" ✨":""}${x.alfa?" 🔴":""}</span></div>`).join("")}</div>`; G.appendChild(pb); pb.querySelectorAll("[data-id]").forEach(z=>z.onclick=()=>ficha(+z.dataset.id)); }
   // Pie fijo: fila de botones (siempre igual) y debajo la línea de "Actualizado por un fan" (con su espacio reservado)
   const pieR=$("#evPie"); pieR.innerHTML='<div class="evBtns"></div><div class="evFanL"></div>'; const pie=pieR.querySelector(".evBtns"), fanL=pieR.querySelector(".evFanL"); pie.appendChild(redK(slug,"Ver su canal"));
   if(e.fan&&e.pk.length){ const f=document.createElement("span"); f.className="evFan"; f.innerHTML=`<i></i>Actualizado por un fan${e.fan.u?` · ${ICO_RED[e.fan.red]||""}<b></b>`:""}`; if(e.fan.u) f.querySelector("b").textContent=e.fan.u; if(e.fan.red) f.title="Usuario de "+e.fan.red; fanL.appendChild(f); }
@@ -2770,13 +2777,13 @@ function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML=""; EQNEQ=Math.max(0,M
   const agregar=(pc)=>{ if(EQENV.length>=30) return; const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent= pc? "➕ Agregar a la PC" : `➕ Agregar al equipo (${EQNEQ}/6)`;
     a.onclick=()=>pkElegir(pc?"Agregar a la PC":"Agregar al equipo").then(id=>{ if(!id) return; if(pc) EQENV.push({id,nv:""}); else { EQENV.splice(EQNEQ,0,{id,nv:""}); EQNEQ++; } const pos= pc? EQENV.length-1 : EQNEQ-1; eqEnvPintar();
       setTimeout(()=>{ const f=$("#eqEnvL").querySelector(`[data-i="${pos}"] input[type="number"]`); if(f) f.focus(); },30); }); L.appendChild(a); };
-  const fila=(x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"), enEq=i<EQNEQ; f.className="eqEnvF"+(x.shiny?" shy":"")+rr(x)+(EQSW!==null&&enEq?" sw":""); f.dataset.i=i;
+  const fila=(x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"), enEq=i<EQNEQ; f.className="eqEnvF"+(x.shiny?" shy":"")+(x.alfa?" alf":"")+rr(x)+(EQSW!==null&&enEq?" sw":""); f.dataset.i=i;
     const bMv= EQSW!==null&&enEq? `<button type="button" class="mv" data-sw title="Este va a la PC">⇄ Cambiar</button>` : enEq? `<button type="button" class="mv" data-mv title="Mandar a la PC">💻 A la PC</button>` : `<button type="button" class="mv ${EQSW===i?"on":""}" data-mv title="Pasar al equipo">⬆ Al equipo</button>`;
-    f.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar"><b title="Cambiar"></b><input type="number" min="1" max="100" placeholder="Nv." title="Nivel"><input class="ap" maxlength="24" placeholder="Apodo"><button type="button" class="${x.shiny?"on":""}" data-sh title="Shiny">✨</button>${evosDe(x.id).length?`<button type="button" data-evo title="Evolucionar">🧬</button>`:""}${bMv}<button type="button" data-del title="Quitar">🗑</button>`;
+    f.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar"><b title="Cambiar"></b><input type="number" min="1" max="100" placeholder="Nv." title="Nivel"><input class="ap" maxlength="24" placeholder="Apodo"><button type="button" class="${x.shiny?"on":""}" data-sh title="Shiny">✨</button><button type="button" class="alB${x.alfa?" on":""}" data-al title="Alfa (más grande, ojos rojos)">ALFA</button>${evosDe(x.id).length?`<button type="button" data-evo title="Evolucionar">🧬</button>`:""}${bMv}<button type="button" data-del title="Quitar">🗑</button>`;
     f.querySelector("b").textContent=o.n; if(x.o&&x.o!==x.id){ const sm=document.createElement("small"); sm.className="evoDe"; sm.textContent="antes "+((PKID[x.o]||{}).n||"#"+x.o); f.querySelector("b").appendChild(sm); } const [nv,ap]=f.querySelectorAll("input"); nv.value=x.nv||""; ap.value=x.apodo||"";
     nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100) x.nv=v; }; ap.oninput=()=>{ x.apodo=ap.value.trim(); };
     const cambiar=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; eqEnvPintar(); } }); f.querySelector("img").onclick=cambiar; f.querySelector("b").onclick=cambiar;
-    f.querySelector("[data-sh]").onclick=()=>{ x.shiny=!x.shiny; eqEnvPintar(); };
+    f.querySelector("[data-sh]").onclick=()=>{ x.shiny=!x.shiny; eqEnvPintar(); }; f.querySelector("[data-al]").onclick=()=>{ x.alfa=!x.alfa; eqEnvPintar(); };
     const ev=f.querySelector("[data-evo]"); if(ev) ev.onclick=()=>evolucionar(x,o,eqEnvPintar);
     f.querySelector("[data-del]").onclick=()=>{ EQENV.splice(i,1); if(enEq) EQNEQ--; EQSW=null; eqEnvPintar(); };
     const mv=f.querySelector("[data-mv]"); if(mv) mv.onclick=()=>{ if(enEq){ mover(i,EQENV.length-1); EQNEQ--; EQSW=null; }
@@ -2814,12 +2821,12 @@ function admPintarHistorial(L){ const H=((ADM.datos||{}).eqlog)||[]; const box=d
 function eqMarcar(s,antes,despues,it){ const evo={}; (it.pk||[]).forEach(x=>{ if(x.o&&x.o!==x.id) evo[x.id]=x.o; });
   const viejos=[...(antes.pk||[]).map(x=>({...x,pc:false})),...(antes.pc||[]).map(x=>({...x,pc:true}))], usados=new Set(), M=new WeakMap(), nom=id=>(PKID[id]||{}).n||"#"+id;
   const nuevos=[...(despues.pk||[]).map(x=>[x,false]),...(despues.pc||[]).map(x=>[x,true])];
-  const igual=(y,x,pc)=>y.id===x.id&&(+y.nv||0)===(+x.nv||0)&&(y.apodo||"")===(x.apodo||"")&&!!y.shiny===!!x.shiny&&y.pc===pc;
+  const igual=(y,x,pc)=>y.id===x.id&&(+y.nv||0)===(+x.nv||0)&&(y.apodo||"")===(x.apodo||"")&&!!y.shiny===!!x.shiny&&!!y.alfa===!!x.alfa&&y.pc===pc;
   const resto=[];
   nuevos.forEach(([x,pc])=>{ const k=viejos.findIndex((y,i)=>!usados.has(i)&&igual(y,x,pc)); if(k>=0) usados.add(k); else resto.push([x,pc]); });
   resto.forEach(([x,pc])=>{ let k=viejos.findIndex((y,i)=>!usados.has(i)&&y.id===x.id); if(k<0&&evo[x.id]) k=viejos.findIndex((y,i)=>!usados.has(i)&&y.id===evo[x.id]);
     if(k<0){ M.set(x,{c:"dN",t:"Nuevo"}); return; } usados.add(k); const y=viejos[k], c=[];
-    if(y.id!==x.id) c.push("era "+nom(y.id)); if((+y.nv||0)!==(+x.nv||0)) c.push("Nv. "+(y.nv||"?")+" → "+(x.nv||"?")); if((y.apodo||"")!==(x.apodo||"")) c.push("apodo: "+(x.apodo||"sin apodo")); if(!!y.shiny!==!!x.shiny) c.push(x.shiny?"ahora shiny":"ya no shiny"); if(y.pc!==pc) c.push(pc?"pasó a la PC":"pasó al equipo");
+    if(y.id!==x.id) c.push("era "+nom(y.id)); if((+y.nv||0)!==(+x.nv||0)) c.push("Nv. "+(y.nv||"?")+" → "+(x.nv||"?")); if((y.apodo||"")!==(x.apodo||"")) c.push("apodo: "+(x.apodo||"sin apodo")); if(!!y.shiny!==!!x.shiny) c.push(x.shiny?"ahora shiny":"ya no shiny"); if(!!y.alfa!==!!x.alfa) c.push(x.alfa?"ahora alfa":"ya no alfa"); if(y.pc!==pc) c.push(pc?"pasó a la PC":"pasó al equipo");
     M.set(x,{c:"dC",t:"Cambiado: "+c.join(" · ")}); });
   (ADM.eqMarca||(ADM.eqMarca={}))[s]={m:M,quit:viejos.filter((y,i)=>!usados.has(i))}; }
 const eqMarcaDe=(s,x)=>{ const z=ADM.eqMarca&&ADM.eqMarca[s]; return z&&z.m.get(x); };
@@ -2831,7 +2838,7 @@ function eqDiff(it){ const s=slugDe(it.streamer), act=(ADM.eq&&ADM.eq[s])||((EQ&
     if(x.o) v=viejos.findIndex((y,k)=>!usados.has(k)&&y.id===x.o); if(v<0) v=viejos.findIndex((y,k)=>!usados.has(k)&&y.id===x.id);
     let cls="", tit=nom(x.id)+(enPc?" (PC)":"");
     if(v<0){ cls="dN"; tit+=" · NUEVO"; }
-    else { usados.add(v); const y=viejos[v], c=[]; if(y.id!==x.id) c.push("era "+nom(y.id)); if((+y.nv||0)!==(+x.nv||0)) c.push("Nv. "+(y.nv||"?")+" → "+(x.nv||"?")); if((y.apodo||"")!==(x.apodo||"")) c.push("apodo: "+(x.apodo||"sin apodo")); if(!!y.shiny!==!!x.shiny) c.push(x.shiny?"ahora shiny":"ya no shiny"); if(y.pc!==enPc) c.push(enPc?"pasó a la PC":"pasó al equipo");
+    else { usados.add(v); const y=viejos[v], c=[]; if(y.id!==x.id) c.push("era "+nom(y.id)); if((+y.nv||0)!==(+x.nv||0)) c.push("Nv. "+(y.nv||"?")+" → "+(x.nv||"?")); if((y.apodo||"")!==(x.apodo||"")) c.push("apodo: "+(x.apodo||"sin apodo")); if(!!y.shiny!==!!x.shiny) c.push(x.shiny?"ahora shiny":"ya no shiny"); if(!!y.alfa!==!!x.alfa) c.push(x.alfa?"ahora alfa":"ya no alfa"); if(y.pc!==enPc) c.push(enPc?"pasó a la PC":"pasó al equipo");
       if(c.length){ cls="dC"; tit+=" · "+c.join(" · "); } }
     return `<span class="${cls}" title="${esc(tit)}"${enPc?' style="opacity:.7"':""}><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}>Nv.${x.nv}${enPc?" 💻":""}</span>`; }).join("");
   const quitados=viejos.filter((y,k)=>!usados.has(k)).map(y=>`<span class="dR" title="${esc(nom(y.id))} · LO QUITÓ"><img loading="lazy" alt="" src="${pkImg(y.id,y.shiny)}">Nv.${y.nv}</span>`).join("");
@@ -2923,10 +2930,10 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     { const z=ADM.eqMarca&&ADM.eqMarca[s]; if(z){ const nN=[...pk,...pc].filter(x=>(z.m.get(x)||{}).c==="dN").length, nC=[...pk,...pc].filter(x=>(z.m.get(x)||{}).c==="dC").length; const d=document.createElement("div"); d.className="eqMarcas";
       d.innerHTML=`<span class="lN">■ ${nN} nuevo${nN===1?"":"s"}</span><span class="lC">■ ${nC} cambiado${nC===1?"":"s"}</span><span class="lR">■ ${z.quit.length} quitado${z.quit.length===1?"":"s"}${z.quit.length?":":""}</span>${z.quit.map(y=>`<img alt="" title="${esc((PKID[y.id]||{}).n||"")} · Nv.${y.nv}" src="${pkImg(y.id,y.shiny)}">`).join("")}`; pn.querySelector(".eqPCab").after(d); } }
     const g=pn.querySelector(".eqSlE");
-    pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"+(x.shiny?" shy":"")+rr(x); { const mk=eqMarcaDe(s,x); if(mk){ c.classList.add(mk.c); c.title=mk.t; } } c.draggable=false; c.dataset.i=i;
+    pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id,t:[]}, c=document.createElement("div"); c.className="pkE"+(x.shiny?" shy":"")+(x.alfa?" alf":"")+rr(x); { const mk=eqMarcaDe(s,x); if(mk){ c.classList.add(mk.c); c.title=mk.t; } } c.draggable=false; c.dataset.i=i;
       c.innerHTML=`<div class="top"><span class="asa" title="Arrastra para mover">⠿</span><img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar Pokémon"><div class="q"><b title="Cambiar Pokémon"></b>${pkTipos(o)}</div><div class="evoBx">${evosDe(x.id).length?`<button class="evoB" data-evo title="Evolucionar${evosDe(x.id).length>1?" (elige cuál)":" a "+esc((PKID[evosDe(x.id)[0].id]||{}).n||"")}">🧬</button>`:""}${preDe(x.id)?`<button class="evoB des" data-des title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}</div></div>
         <div class="fl"><input type="number" min="1" max="100" data-k="nv" title="Nivel" placeholder="Nv."><input data-k="apodo" maxlength="24" placeholder="Apodo (opcional)"></div>
-        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
+        <div class="tg"><button data-t="shiny" class="${x.shiny?"on":""}">✨ Shiny</button><button data-t="alfa" class="alB${x.alfa?" on":""}" title="Alfa (más grande, ojos rojos)">ALFA</button><button data-t="pc" title="Mandar a la PC">💻</button><button data-t="del" title="Quitar">🗑</button></div>`;
       c.querySelector("b").textContent=o.n; c.querySelector('[data-k="nv"]').value=x.nv; c.querySelector('[data-k="apodo"]').value=x.apodo||"";
       c.querySelectorAll("input").forEach(inp=>inp.oninput=()=>{ const k=inp.dataset.k; if(k==="nv"){ const v=Math.trunc(+inp.value); if(v>=1&&v<=100) x.nv=v; } else { const v=inp.value.trim(); if(v) x.apodo=v; else delete x.apodo; } marcar(s); });
       c.querySelector('[data-k="nv"]').onblur=e2=>{ e2.target.value=x.nv; };
@@ -2948,15 +2955,15 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
     // ---- PC: Pokémon guardados fuera del equipo ----
     const pcb=document.createElement("div"); pcb.className="pcBox"; pcb.innerHTML=`<div class="pcCab"><b>💻 PC (${pc.length})</b><button class="btn sm" data-addpc>➕ Agregar a la PC</button></div><div class="pcG"></div>`; pn.insertBefore(pcb,pn.querySelector(".nota"));
     const pg2=pcb.querySelector(".pcG");
-    pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk"+(x.shiny?" shy":"")+rr(x); { const mk=eqMarcaDe(s,x); if(mk){ d.classList.add(mk.c); d.title=mk.t; } }
-      d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button>${evosDe(x.id).length?`<button data-a="evo" class="evoP" title="Evolucionar">🧬</button>`:""}${preDe(x.id)?`<button data-a="des" title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}<button data-a="del" title="Quitar">🗑</button></div>`;
+    pc.forEach((x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, d=document.createElement("div"); d.className="pcPk"+(x.shiny?" shy":"")+(x.alfa?" alf":"")+rr(x); { const mk=eqMarcaDe(s,x); if(mk){ d.classList.add(mk.c); d.title=mk.t; } }
+      d.innerHTML=`<img alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""} title="Cambiar Pokémon"><div class="q"><b></b><input type="number" min="1" max="100" title="Nivel"></div><div class="bt"><button data-a="up" title="Pasar al equipo">⬆</button><button data-a="sh" class="${x.shiny?"on":""}" title="Shiny">✨</button><button data-a="al" class="alB${x.alfa?" on":""}" title="Alfa">A</button>${evosDe(x.id).length?`<button data-a="evo" class="evoP" title="Evolucionar">🧬</button>`:""}${preDe(x.id)?`<button data-a="des" title="Deshacer evolución: volver a ${esc((PKID[preDe(x.id)]||{}).n||"")}">↩</button>`:""}<button data-a="del" title="Quitar">🗑</button></div>`;
       d.querySelector("b").textContent=x.apodo||o.n; const nv=d.querySelector("input"); nv.value=x.nv; nv.oninput=()=>{ const v=Math.trunc(+nv.value); if(v>=1&&v<=100){ x.nv=v; marcar(s); } }; nv.onkeydown=e2=>{ if(e2.key==="Enter"||e2.key==="Escape"){ e2.preventDefault(); nv.blur(); } }; selTodo(nv);
       d.querySelector("img").onclick=()=>pkElegir("Cambiar "+o.n).then(id=>{ if(id){ x.id=id; marcar(s); pintarPanel(); } });
       d.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.a;
         if(a==="evo"){ evolucionar(x,o,()=>{ marcar(s); pintarPanel(); }); return; }
         if(a==="des"){ desevolucionar(x,()=>{ marcar(s); pintarPanel(); }); return; }
         if(a==="up"){ if(pk.length>=6){ await confirmar("El equipo ya tiene 6. Manda uno a la PC primero (botón 💻).","Ok"); return; } pk.push(...pc.splice(i,1)); }
-        else if(a==="sh"){ if(x.shiny) delete x.shiny; else x.shiny=true; } else pc.splice(i,1);
+        else if(a==="sh"){ if(x.shiny) delete x.shiny; else x.shiny=true; } else if(a==="al"){ if(x.alfa) delete x.alfa; else x.alfa=true; } else pc.splice(i,1);
         marcar(s); pintarPanel(); });
       pg2.appendChild(d); });
     if(!pc.length) pg2.innerHTML='<div style="color:var(--gris);font-size:13px">Vacía. Aquí van los Pokémon que tiene fuera de su equipo de 6.</div>';
@@ -2970,7 +2977,7 @@ function admPintarEq(L){ if(!EQ){ L.innerHTML='<div class="vacioM">Cargando equi
   pintarLst(); pintarPanel(); pintarTv(); }
 // Junta lo enviado por la comunidad con lo que ya tiene. modo: agregar | usar | reemplazar
 function fusionarEquipo(act,nuevos,modo,nEq){ const eq=JSON.parse(JSON.stringify(act||{})), pk=eq.pk||[], pc=eq.pc||[]; const NE= nEq>=0&&nEq<6? nEq : 6;
-  const datos=(dst,src)=>{ dst.nv=src.nv||dst.nv; if(src.apodo) dst.apodo=src.apodo; if(src.shiny) dst.shiny=true; delete dst.ko; return dst; };
+  const datos=(dst,src)=>{ dst.nv=src.nv||dst.nv; if(src.apodo) dst.apodo=src.apodo; if(src.shiny) dst.shiny=true; if(src.alfa) dst.alfa=true; delete dst.ko; return dst; };
   // n.o = el Pokémon que era antes en el equipo publicado (si el fan lo evolucionó o lo cambió): se actualiza ese mismo, no se suma otro
   const base=n=>{ const o=n.o; delete n.o; return o||n.id; };
   if(modo==="reemplazar"){ nuevos.forEach(n=>delete n.o); return {...eq,pk:nuevos.slice(0,NE),pc:nuevos.slice(NE)}; }
@@ -3247,7 +3254,7 @@ function pintarCmp(){ if(!EQ||!P) return; const E=EQ.equipos||{}, con=porNum().f
   const ta=(E[A.value]||{}).pk||[], tb=(E[B.value]||{}).pk||[];
   const col=(eq,otro,slug)=>`<div class="cmpCol"><h3 class="cmpCab"><span data-cav="${slug}"></span>${esc(nombre(slug))}</h3>${eq.map(x=>{ const o=PKID[x.id]||{n:"?"}, t=tiposPk(x);
       const gana=otro.filter(y=>golpea(t,tiposPk(y))).map(y=>(PKID[y.id]||{}).n), pierde=otro.filter(y=>golpea(tiposPk(y),t)).map(y=>(PKID[y.id]||{}).n);
-      return `<div class="cmpPk${x.shiny?" shy":""}${rr(x)}" data-id="${x.id}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}><div><b>${esc(x.apodo||o.n)}</b> <span class="nvC">Nv.${x.nv}</span>${pkTipos(o)}${gana.length?`<small class="g">✔ Le gana a: ${esc(gana.join(", "))}</small>`:""}${pierde.length?`<small class="p">✖ Débil ante: ${esc(pierde.join(", "))}</small>`:""}</div></div>`; }).join("")}</div>`;
+      return `<div class="cmpPk${x.shiny?" shy":""}${x.alfa?" alf":""}${rr(x)}" data-id="${x.id}"><img loading="lazy" alt="" src="${pkImg(x.id,x.shiny)}"${x.shiny?' class="imSh"':""}><div><b>${esc(x.apodo||o.n)}</b> <span class="nvC">Nv.${x.nv}</span>${pkTipos(o)}${gana.length?`<small class="g">✔ Le gana a: ${esc(gana.join(", "))}</small>`:""}${pierde.length?`<small class="p">✖ Débil ante: ${esc(pierde.join(", "))}</small>`:""}</div></div>`; }).join("")}</div>`;
   const pa=ta.reduce((s,x)=>s+tb.filter(y=>golpea(tiposPk(x),tiposPk(y))).length,0), pb=tb.reduce((s,x)=>s+ta.filter(y=>golpea(tiposPk(x),tiposPk(y))).length,0), tot=pa+pb||1;
   const quien= pa===pb? "Empate en ventajas de tipo" : `Ventaja de tipos: ${esc(nombre(pa>pb?A.value:B.value))}`;
   R.innerHTML=`<div class="cmpRes">${quien} <span style="color:var(--gris);font-weight:600">(${pa} vs ${pb})</span></div><div class="cmpBar"><i class="a" style="width:${pa/tot*100}%"></i><i class="b" style="width:${pb/tot*100}%"></i></div><div class="cmpG">${col(ta,tb,A.value)}${col(tb,ta,B.value)}</div>`;
@@ -3316,10 +3323,11 @@ async function eqImagen(slug){ const e=(EQ.equipos||{})[slug]; if(!e) return; co
   for(let i=e.pk.length;i<6;i++){ const cx=gx+(i%3)*(cw2+30), cy=y+Math.floor(i/3)*(chh+30); g.strokeStyle="rgba(255,255,255,.12)"; g.setLineDash([12,10]); g.lineWidth=2; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.stroke(); g.setLineDash([]); F("?",90,"rgba(255,255,255,.15)",cx+cw2/2,cy+chh/2+32); }
   e.pk.forEach((x,i)=>{ const o=PKID[x.id]||{n:"?",t:[]}, cx=gx+(i%3)*(cw2+30), cy=y+Math.floor(i/3)*(chh+30);
     if(x.shiny){ const gr=g.createLinearGradient(cx,cy,cx+cw2,cy+chh); gr.addColorStop(0,"rgba(255,212,59,.26)"); gr.addColorStop(1,"rgba(255,212,59,.06)"); g.save(); g.shadowColor="rgba(255,200,58,.55)"; g.shadowBlur=30; g.fillStyle=gr; g.strokeStyle="#ffd43b"; g.lineWidth=5; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.fill(); g.stroke(); g.restore(); }
+    else if(x.alfa){ g.save(); g.shadowColor="rgba(255,60,60,.6)"; g.shadowBlur=28; g.fillStyle="rgba(255,74,74,.16)"; g.strokeStyle="#ff4a4a"; g.lineWidth=5; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.fill(); g.stroke(); g.restore(); }
     else if(rrDe(x)){ const rc=RARO[rrDe(x)][2]; g.save(); g.shadowColor=rc; g.shadowBlur=22; g.fillStyle=rc+"22"; g.strokeStyle=rc; g.lineWidth=4; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.fill(); g.stroke(); g.restore(); }
     else { g.fillStyle="rgba(255,255,255,.07)"; g.strokeStyle="rgba(255,255,255,.14)"; g.lineWidth=2; g.beginPath(); g.roundRect(cx,cy,cw2,chh,26); g.fill(); g.stroke(); }
     if(spr[i]){ g.imageSmoothingEnabled=false; if(x.shiny){ g.save(); g.shadowColor="#ffd43b"; g.shadowBlur=26; g.drawImage(spr[i],cx+(cw2-180)/2,cy+30,180,180); g.restore(); } g.drawImage(spr[i],cx+(cw2-180)/2,cy+30,180,180); g.filter="none"; g.imageSmoothingEnabled=true; }
-    F("NV. "+x.nv,30,"#ffffff",cx+20,cy+44,"left"); if(x.shiny) F("✨ SHINY",26,"#ffd43b",cx+cw2-20,cy+44,"right"); if(rrDe(x)) F(RARO[rrDe(x)][0].toUpperCase(),22,RARO[rrDe(x)][2],cx+cw2-20,cy+(x.shiny?74:44),"right");
+    F("NV. "+x.nv,30,"#ffffff",cx+20,cy+44,"left"); let yE=44; if(x.shiny){ F("✨ SHINY",26,"#ffd43b",cx+cw2-20,cy+yE,"right"); yE+=30; } if(x.alfa){ F("🔴 ALFA",24,"#ff5a5a",cx+cw2-20,cy+yE,"right"); yE+=30; } if(rrDe(x)) F(RARO[rrDe(x)][0].toUpperCase(),22,RARO[rrDe(x)][2],cx+cw2-20,cy+yE,"right");
     F((x.apodo||o.n).toUpperCase(),36,"#ffffff",cx+cw2/2,cy+236,"center",cw2-24); if(x.apodo) F(o.n,22,"#c2b8da",cx+cw2/2,cy+266,"center",cw2-24);
  });
   F("evilmonlive.com",52,"#ffc83a",W/2,H-70); g.font="22px Inter, sans-serif"; g.fillStyle="#c2b8da"; g.textAlign="center"; g.fillText("Página fan · no oficial",W/2,H-34);
