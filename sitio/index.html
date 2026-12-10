@@ -2889,7 +2889,7 @@ let EQNEQ=0, EQSW=null;
 function eqEnvPintar(){ const L=$("#eqEnvL"); L.innerHTML=""; EQNEQ=Math.max(0,Math.min(6,EQNEQ,EQENV.length));
   const mover=(i,a)=>{ const [x]=EQENV.splice(i,1); EQENV.splice(a,0,x); };
   const sec=(t,sub)=>{ const d=document.createElement("div"); d.className="eqEnvSec"; d.innerHTML=`<span>${t}</span><small>${sub}</small>`; L.appendChild(d); };
-  const agregar=(pc)=>{ if(EQENV.length>=30) return; const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent= pc? "➕ Agregar a la PC" : `➕ Agregar al equipo (${EQNEQ}/6)`;
+  const agregar=(pc)=>{ if(EQENV.length>=1006) return; // 6 del equipo + PC (Cobblemon: 30 cajas de 30 = 900) const a=document.createElement("button"); a.type="button"; a.className="eqEnvAdd"; a.textContent= pc? "➕ Agregar a la PC" : `➕ Agregar al equipo (${EQNEQ}/6)`;
     a.onclick=()=>pkElegir(pc?"Agregar a la PC":"Agregar al equipo").then(id=>{ if(!id) return; if(pc) EQENV.push({id,nv:""}); else { EQENV.splice(EQNEQ,0,{id,nv:""}); EQNEQ++; } const pos= pc? EQENV.length-1 : EQNEQ-1; eqEnvPintar();
       setTimeout(()=>{ const f=$("#eqEnvL").querySelector(`[data-i="${pos}"] input[type="number"]`); if(f) f.focus(); },30); }); L.appendChild(a); };
   const fila=(x,i)=>{ const o=PKID[x.id]||{n:"#"+x.id}, f=document.createElement("div"), enEq=i<EQNEQ; f.className="eqEnvF"+(x.shiny?" shy":"")+(x.alfa?" alf":"")+rr(x)+(EQSW!==null&&enEq?" sw":""); f.dataset.i=i;

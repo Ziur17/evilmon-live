@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       const apodo = limpiar(o.apodo, 24); if (apodo) n.apodo = apodo; if (o.shiny) n.shiny = true; if (o.alfa) n.alfa = true; if (o.ko) n.ko = true;
       const og = Math.trunc(Number(o.o)); if (og >= 1 && og <= 20000 && og !== id) n.o = og; // era otro Pokémon del equipo publicado (evolucionó o lo cambiaron)
       return n;
-    }).filter(Boolean).slice(0, 30);
+    }).filter(Boolean).slice(0, 1006);
     if (!c.pk.length) return resp({ ok: false, error: "Agrega al menos un Pokémon" }, 400);
     // nEq: cuántos de la lista son el equipo (el resto es la PC). Solo se guarda si el equipo tiene menos de 6 y hay PC.
     { const ne = Math.trunc(Number(d.nEq)); if (ne >= 0 && ne < Math.min(6, c.pk.length)) c.nEq = ne; }
