@@ -2,7 +2,6 @@ import { cargarParticipantes } from "../../lib/participantes.js";
 import { conCache } from "../../lib/cache.js";
 import { cargarRoleadores } from "../../lib/roleadores.js";
 import { detectarVivos } from "../../lib/fans.js";
-import { anunciarMomentos } from "../../lib/autoanuncio.js";
 // Cloudflare Pages Function: /api/vivo
 // Lee la API oficial de Kick (como scripts/actualizar.py) y guarda el resultado 60 s en la caché de Cloudflare,
 // así Kick recibe como mucho ~1 consulta por minuto aunque entren miles de personas.
@@ -80,7 +79,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     try { datos = await json(RESPALDO); datos.fuente = "github"; datos.error = String(e.message || e); }
     catch (e2) { return new Response(JSON.stringify({ error: "sin datos" }), { status: 503, headers: { "Content-Type": "application/json" } }); }
   }
-  waitUntil(anunciarMomentos(env, datos, request.url)); // anuncio automático de "Mejores momentos" de Eufonia
+  // (2026-12-10) Anuncios automáticos de "Mejores momentos" apagados: Jhonatan los pone a mano. El código sigue en lib/autoanuncio.js.
   const resp = new Response(JSON.stringify(datos), {
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${SEG}`, "Access-Control-Allow-Origin": "*" },
   });
