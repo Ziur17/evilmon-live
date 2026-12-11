@@ -9,7 +9,9 @@ SAL = os.path.join(os.path.dirname(__file__), "..", "..", "sitio")
 def lj(p):
     try: return json.load(open(p, encoding="utf-8"))
     except Exception: return {}
+NAV = os.environ.get("NAV", "/home/claude/navjar")  # mod Cobblenav (PokéNav)
 LANG = [lj(f"{B}/assets/cobblemon/lang/{x}.json") for x in ("es_ec", "es_es", "es_mx", "en_us")]
+LNAV = [lj(f"{NAV}/assets/cobblenav/lang/{x}.json") for x in ("es_es", "en_us")]
 def tr(k):
     for l in LANG:
         if l.get(k): return l[k]
@@ -37,7 +39,7 @@ VAN.update({  # ingredientes normales que faltaban en español
  "minecraft:rotten_flesh": "Carne podrida", "minecraft:mushroom_stew": "Estofado de hongos", "minecraft:beetroot_soup": "Sopa de remolacha", "minecraft:rabbit_stew": "Estofado de conejo",
  "minecraft:suspicious_stew": "Estofado sospechoso", "minecraft:pink_tulip": "Tulipán rosa", "minecraft:honey_block": "Bloque de miel", "minecraft:sugar_cane": "Caña de azúcar",
  "minecraft:copper_block": "Bloque de cobre", "minecraft:lapis_lazuli": "Lapislázuli", "minecraft:leather": "Cuero", "minecraft:book": "Libro", "minecraft:paper": "Papel",
- "minecraft:redstone_lamp": "Lámpara de redstone",
+ "minecraft:redstone_lamp": "Lámpara de redstone", "minecraft:compass": "Brújula", "minecraft:prismarine_crystals": "Cristales de prismarina", "minecraft:red_dye": "Tinte rojo",
  "minecraft:allium": "Allium", "minecraft:azure_bluet": "Rubiácea azul", "minecraft:blue_orchid": "Orquídea azul", "minecraft:cooked_rabbit": "Conejo cocinado", "minecraft:cornflower": "Aciano", "minecraft:dandelion": "Diente de león", "minecraft:lily_of_the_valley": "Lirio de los valles", "minecraft:melon": "Sandía", "minecraft:orange_tulip": "Tulipán naranja", "minecraft:oxeye_daisy": "Margarita", "minecraft:poppy": "Amapola", "minecraft:pumpkin_seeds": "Semillas de calabaza", "minecraft:red_tulip": "Tulipán rojo", "minecraft:snowball": "Bola de nieve", "minecraft:torchflower": "Flor de antorcha", "minecraft:white_tulip": "Tulipán blanco", "minecraft:wither_rose": "Rosa del Wither", "minecraft:observer": "Observador", "minecraft:comparator": "Comparador de redstone", "minecraft:hopper": "Tolva",
 })
 TAGNOM = {"c:mushrooms": "Hongo (cualquiera)", "c:drinks/milk": "Leche (cubo o botella)", "c:foods/milk": "Leche", "minecraft:enchantable/fishing": "Caña de pescar",
@@ -50,7 +52,7 @@ TAGREP = {"c:mushrooms": "minecraft:brown_mushroom", "c:drinks/milk": "minecraft
           "c:dusts/redstone": "minecraft:redstone", "c:glass_blocks": "minecraft:glass", "c:glass_panes": "minecraft:glass_pane", "c:gems/diamond": "minecraft:diamond",
           "c:gems/emerald": "minecraft:emerald", "c:chests/wooden": "minecraft:chest", "c:storage_blocks/iron": "minecraft:iron_block", "c:rods/wooden": "minecraft:stick",
           "minecraft:planks": "minecraft:oak_planks", "minecraft:logs": "minecraft:oak_log", "c:sugar": "minecraft:sugar", "c:eggs": "minecraft:egg"}
-TAGNOM.update({"c:gems/amethyst": "Fragmento de amatista", "c:foods/bread": "Pan", "c:fertilizers": "Polvo de hueso", "minecraft:wool": "Lana (cualquiera)", "c:foods/raw_meat": "Carne cruda (cualquiera)",
+TAGNOM.update({"cobblenav:pokenav": "PokéNav (de cualquier color)", "c:gems/amethyst": "Fragmento de amatista", "c:foods/bread": "Pan", "c:fertilizers": "Polvo de hueso", "minecraft:wool": "Lana (cualquiera)", "c:foods/raw_meat": "Carne cruda (cualquiera)",
   "c:dyes/blue": "Tinte azul", "c:dyes/green": "Tinte verde", "c:dyes/orange": "Tinte naranja", "c:dyes/pink": "Tinte rosa", "c:dyes/purple": "Tinte morado", "c:dyes/red": "Tinte rojo",
   "c:dyes/yellow": "Tinte amarillo", "c:dyes/black": "Tinte negro", "c:dyes/white": "Tinte blanco", "c:nuggets/iron": "Pepita de hierro", "c:storage_blocks/iron": "Bloque de hierro"})
 TAGREP.update({"c:gems/amethyst": "minecraft:amethyst_shard", "c:foods/bread": "minecraft:bread", "c:fertilizers": "minecraft:bone_meal", "minecraft:wool": "minecraft:white_wool", "c:foods/raw_meat": "minecraft:beef",
@@ -60,7 +62,7 @@ def tagv(name):
     if name in TAGS: return TAGS[name]
     TAGS[name] = []
     ns, p = name.split(":", 1)
-    d = lj(f"{B}/data/{ns}/tags/item/{p}.json"); out = []
+    d = lj(f"{B if ns != 'cobblenav' else NAV}/data/{ns}/tags/item/{p}.json"); out = []
     for v in d.get("values", []):
         if isinstance(v, dict): v = v.get("id", "")
         if v.startswith("#"): out += tagv(v[1:])
@@ -70,6 +72,10 @@ usados = set(); faltan = set(); TAGSUSADOS = set()
 def nombre(iid):
     ns, k = iid.split(":", 1)
     if ns == "cobblemon": return tr(f"item.cobblemon.{k}") or tr(f"block.cobblemon.{k}") or k.replace("_", " ").title()
+    if ns == "cobblenav":
+        for l in LNAV:
+            if l.get(f"item.cobblenav.{k}"): return l[f"item.cobblenav.{k}"]
+        return "PokéNav" if k.startswith("pokenav") else k.replace("_", " ").title()
     n = VAN.get(iid)
     if not n: faltan.add(iid); n = k.replace("_", " ").capitalize()
     return n
@@ -83,7 +89,8 @@ def tok(x):
         if t in TAGNOM: rep = TAGREP.get(t);
         else:
             vals = tagv(t); rep = vals[0] if vals else TAGREP.get(t)
-        if t.startswith("cobblemon:"):
+        if t == "cobblenav:pokenav": n = "PokéNav (de cualquier color)"; rep = "cobblenav:pokenav_item_base"
+        elif t.startswith("cobblemon:"):
             n = tr("tag.item.cobblemon." + t.split(":", 1)[1].replace("/", ".")) or TAGNOM.get(t) or t.split("/")[-1].replace("_", " ")
             n += " (cualquiera)" if "cualquiera" not in n else ""
         else: n = TAGNOM.get(t) or (t.split("/")[-1].replace("_", " ").capitalize() + " (cualquiera)")
@@ -171,7 +178,25 @@ for f in glob.glob(f"{B}/data/cobblemon/recipe/*.json"):
     r = lj(f); rid, cnt = res_id(r)
     if rid: REC.setdefault(rid, []).append((r, cnt))
 TIP = {"minecraft:crafting_shaped": "mesa", "minecraft:crafting_shapeless": "mesa", "minecraft:smithing_transform": "herrería", "minecraft:smelting": "horno"}
+# PokéNav (mod Cobblenav): va primero en Crafteos
+NAVR = [("pokenav_item", "PokéNav", "Te dice qué Pokémon pueden aparecer donde estás (según bioma, hora y clima) y te ayuda a buscar y rastrear al que quieras."),
+        ("pokenav_item_red", "Cambiarle el color al PokéNav", "PokéNav + cualquier tinte = PokéNav de ese color (hay 16 colores)."),
+        ("pokenav_item_gholdengo", "PokéNav Gholdengo", "Versión especial dorada, con Monedas antiguas y una Gema fantasma."),
+        ("pokenav_from_old", "PokéNav viejo → PokéNav", "El PokéNav viejo sale en cofres de las Ciudades antiguas (12,5 %) y se convierte en uno normal."),
+        ("pokefinder_item_red", "PokéFinder", "Radar que muestra los Pokémon que están cerca de ti. Hay de 7 colores: cambia el bonguri de la receta."),
+        ("fishingnav_item", "PescaNav", "Muestra qué Pokémon puedes pescar en ese lugar. Mantén SHIFT y clic derecho mientras pescas para abrirlo.")]
 craf = []
+for f, nom, dsc in NAVR:
+    r = lj(f"{NAV}/data/cobblenav/recipe/{f}.json")
+    if not r: continue
+    rid, cnt = res_id(r); usados.add(rid)
+    it = {"id": rid, "n": nom, "d": dsc, "grp": "📱 PokéNav (mod Cobblenav)", "t": TIP.get(r["type"], "mesa"), "x": cnt}
+    if r["type"] == "minecraft:crafting_shaped": it["g"] = grid(r)
+    else: it["l"] = [tok(x) for x in r.get("ingredients", [])]
+    if f == "pokenav_item_red":
+        for x in it["l"]:
+            if x["n"] == "Tinte rojo": x["n"] = "Tinte de cualquier color"
+    craf.append(it)
 for grupo, ks in CRAF:
     for k in ks:
         rid = "cobblemon:" + k
@@ -191,7 +216,10 @@ for grupo, ks in CRAF:
             craf.append(it)
 # ---------------- íconos ----------------
 def tex_cob(iid):
-    k = iid.split(":")[1]; m = lj(f"{B}/assets/cobblemon/models/item/{k}.json"); texs = {}; n = 0
+    k = iid.split(":")[1]
+    if iid.startswith("cobblenav:"):
+        p = f"{NAV}/assets/cobblenav/textures/item/{k}.png"; return p if os.path.exists(p) else None
+    m = lj(f"{B}/assets/cobblemon/models/item/{k}.json"); texs = {}; n = 0
     while m and n < 6:
         for a, b in (m.get("textures") or {}).items(): texs.setdefault(a, b)
         p = m.get("parent", "")
@@ -222,7 +250,7 @@ def tex_mc(iid):
         if os.path.exists(c): return c
 S = 32; ico = {}; imgs = []
 for iid in sorted(usados):
-    p = tex_cob(iid) if iid.startswith("cobblemon:") else tex_mc(iid)
+    p = tex_cob(iid) if iid.startswith(("cobblemon:", "cobblenav:")) else tex_mc(iid)
     if not p: print("sin ícono:", iid); continue
     im = Image.open(p).convert("RGBA"); w, h = im.size
     if h > w: im = im.crop((0, 0, w, w))
