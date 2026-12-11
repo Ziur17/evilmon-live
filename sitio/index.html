@@ -1235,6 +1235,24 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .fmTabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.fmTabs button{border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);color:#fff;border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;cursor:pointer}.fmTabs button.on{background:linear-gradient(90deg,var(--rojo),#ff8a00);border-color:transparent}.fmTabs small{opacity:.75}
 .fmL{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:5px;max-height:300px;overflow:auto;padding-right:4px}.fmL button{display:flex;align-items:center;gap:6px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:5px 8px;color:#fff;cursor:pointer;min-width:0;font-size:13px}.fmL button:hover{border-color:var(--oro)}.fmL i{font-style:normal;font-weight:800;color:var(--oro);font-size:12px;min-width:38px}.fmL .tp{font-size:9.5px;padding:2px 5px}.fmL b{line-height:1.15}
 @media (max-width:600px){.movG{grid-template-columns:1fr 1fr}.fmL{grid-template-columns:1fr}}
+/* Cobblemon: cocina, cebos y crafteos */
+.cIc{flex:0 0 auto;background-image:var(--cobImg,none);background-repeat:no-repeat;image-rendering:pixelated;display:inline-block}
+.cEmo{background:rgba(255,255,255,.07)!important;border-radius:10px;display:inline-grid!important;place-items:center;line-height:1;image-rendering:auto}
+.objK.cDest{border-color:rgba(255,200,58,.45);background:rgba(255,200,58,.08)}.cTag{background:var(--oro);color:#1a1030}
+.cSaz{color:#e8e2f5;background:rgba(255,200,58,.08);border:1px solid rgba(255,200,58,.25);border-radius:8px;padding:6px 9px}
+#cobblemon .cebIn,#cobblemon .cebG,#cobblemon .craL,#cobblemon #objC{text-align:left}
+.cebIn{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0 0 14px}
+.cebC{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,rgba(255,45,61,.14),rgba(0,0,0,.3));border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}
+.cebC p{margin:4px 0 8px;font-size:13.5px;color:#e8e2f5;line-height:1.45}.cebC b{font-size:16px}
+.cebG{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.cebK{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px;min-width:0}
+.cebK>div{min-width:0;display:flex;flex-direction:column;gap:3px}.cebK b{font-size:14.5px}
+.cebE{font-size:12.8px;color:#e8e2f5;line-height:1.35}.cebE i{font-style:normal;color:var(--gris);font-size:11.5px}
+.craL{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.craK{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px}
+.craH{display:flex;gap:10px;align-items:center;margin-bottom:8px}.craH b{font-size:15px;display:block}.craH small{display:block;color:var(--gris);font-size:12.5px;line-height:1.35}
+.craK .rec{margin:0}
+@media (max-width:760px){.craL{grid-template-columns:1fr}}
 /* ==== FASE FINAL (inicio) — para quitarla, borrar los bloques "FASE FINAL" y functions/api/final.js ==== */
 #final .bloque{max-width:1500px;text-align:left;padding:26px clamp(14px,2vw,34px) 34px}
 .ffHero{border-radius:20px;padding:clamp(20px,3vw,34px);background:linear-gradient(90deg,rgba(12,6,24,.94) 30%,rgba(12,6,24,.4)),url(trailer.jpg) center 60%/cover;border:1px solid rgba(255,200,58,.25);position:relative;overflow:hidden}
@@ -1381,8 +1399,8 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
     <button class="tab" data-p="vivo"><span class="icM">🔴</span><span class="lgD">🔴 </span>En vivo<span class="n" id="nVivo"></span></button>
     <button class="tab" data-p="momentos"><span class="icM">⭐</span><span class="lgD">⭐ Mejores momentos</span><span class="lgM">Momentos</span></button>
     <button class="tab" data-p="publicaciones" id="tabPub"><span class="icM">🖼</span><span class="lgD">🖼 Publicaciones</span><span class="lgM">Posts</span></button>
-    <button class="tab" data-p="pokedex" id="tabDex" style="display:none"><span class="icM">📖</span><span class="lgD">📖 </span>Pokédex</button>
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
+    <button class="tab" data-p="cobblemon" id="tabDex"><span class="icM">📖</span><span class="lgD">📖 </span>Cobblemon</button>
     <button class="tab" data-p="final" id="tabFinal" style="display:none"><span class="icM">🏆</span><span class="lgD">🏆 </span>Fase final<span class="n" id="ffCand"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
   </div>
@@ -1469,7 +1487,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 
   <section class="pag" id="equipos">
     <div class="bloque">
-      <div class="eqSub"><button class="on" data-sv="eq">⚔️ Equipos</button><button data-sv="cmp">🆚 Comparar</button><button data-sv="est">📊 Estadísticas</button><button data-sv="dex">📖 Pokédex</button><button data-sv="tip">🔥 Tipos</button><button data-sv="mov">🥊 Movimientos</button><button data-sv="obj">🎒 Objetos</button></div>
+      <div class="eqSub"><button class="on" data-sv="eq">⚔️ Equipos</button><button data-sv="cmp">🆚 Comparar</button><button data-sv="est">📊 Estadísticas</button></div>
       <div class="sv on" id="sv_eq">
       <h2>Equipos</h2>
       <div class="eqTop"><div class="eqAviso" id="eqAviso" style="display:none">🔒 Privado: solo tú lo ves</div></div>
@@ -1488,7 +1506,14 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
         <h2>Estadisticas</h2>
         <div id="estRes"></div>
       </div>
-      <div class="sv" id="sv_dex">
+    </div>
+  </section>
+
+<!-- ==== COBBLEMON (Pokédex, Tipos, Movimientos, Objetos, Cocina, Cebos, Crafteos) ==== -->
+  <section class="pag" id="cobblemon">
+    <div class="bloque">
+      <div class="eqSub" id="cobSub"><button class="on" data-sv="dex">📖 Pokédex</button><button data-sv="tip">🔥 Tipos</button><button data-sv="mov">🥊 Movimientos</button><button data-sv="obj">🎒 Objetos</button><button data-sv="coc">🍲 Cocina</button><button data-sv="ceb">🎣 Cebos</button><button data-sv="cra">🛠️ Crafteos</button></div>
+      <div class="sv on" id="sv_dex">
         <h2>Pokédex</h2>
         <div class="barra"><input id="dexQ" placeholder="🔍 Nombre o número (ej. garchomp, 445)" autocomplete="off"><select id="dexB"><option value="">📍 Cualquier bioma</option></select></div>
         <div class="pkFil" id="dexF"></div><div class="dexG" id="dexG"></div><div style="text-align:center;margin-top:12px"><button class="btn" id="dexMas" style="display:none">Ver más</button></div>
@@ -1512,6 +1537,28 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
         <p class="nota" style="text-align:center;margin:-4px 0 12px">Elige uno o dos tipos para ver sus debilidades y resistencias.</p>
         <div class="tipSel" id="tipSel"></div>
         <div id="tipRes"></div>
+      </div>
+      <div class="sv" id="sv_coc">
+        <h2>Cocina</h2>
+        <p class="nota" style="text-align:center;margin:-4px 0 12px">Todo se cocina en la <b>Cacerola para hogueras</b> (encima de una fogata encendida). Toca una receta para verla en grande.</p>
+        <div class="barra"><input id="cocQ" placeholder="🔍 Buscar comida, dulce o medicina (ej. poké señuelo, mochi, poción)" autocomplete="off"></div>
+        <div class="objCats" id="cocCats"></div>
+        <div class="objG" id="cocG"></div>
+        <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
+      </div>
+      <div class="sv" id="sv_ceb">
+        <h2>Cebos</h2>
+        <div id="cebInfo"></div>
+        <div class="barra"><input id="cebQ" placeholder="🔍 Buscar baya o efecto (ej. shiny, fuego, velocidad)" autocomplete="off"></div>
+        <div class="objCats" id="cebCats"></div>
+        <div class="cebG" id="cebG"></div>
+        <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
+      </div>
+      <div class="sv" id="sv_cra">
+        <h2>Crafteos</h2>
+        <p class="nota" style="text-align:center;margin:-4px 0 12px">Los bloques y máquinas más importantes. Las recetas de Poké Balls, piedras, medicinas y demás están en 🎒 Objetos.</p>
+        <div class="craG" id="craG"></div>
+        <p class="nota" style="text-align:center;margin-top:14px">Datos de Cobblemon 1.8.4 base. El servidor de EvilMon puede tener cambios.</p>
       </div>
     </div>
   </section>
@@ -1738,14 +1785,15 @@ function admSalirOk(){ if(!admSucio()) return Promise.resolve(true);
       if(admSucio()){ e.target.disabled=false; e.target.textContent="💾 Guardar"; c.querySelector("[data-msg]").textContent="No se pudo guardar. Revisa el error e inténtalo otra vez."; return; } fin(true); };
     c.classList.add("on"); }); }
 addEventListener("beforeunload",e=>{ if(admSucio()){ e.preventDefault(); e.returnValue=""; } });
-function irYa(p){ const sec= p==="pokedex"? "equipos" : p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p||(p==="pokedex"&&t.dataset.p==="equipos"&&t.style.display!=="none"))); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
-  if(p==="pokedex"||p==="equipos"){ const sv= p==="pokedex"? "dex" : "eq"; const bt=document.querySelector(`.eqSub [data-sv="${sv}"]`); if(bt&&!bt.classList.contains("on")) bt.click(); else if(sv==="dex") pintarDex(); }
+function irYa(p){ if(p==="pokedex") p="cobblemon"; const sec=p; $$(".tab").forEach(t=>t.classList.toggle("on",t.dataset.p===p)); $$("section.pag").forEach(s=>s.classList.toggle("on",s.id===sec));
+  if(p==="equipos"){ const bt=document.querySelector('#equipos .eqSub [data-sv="eq"]'); if(bt&&!bt.classList.contains("on")) bt.click(); }
+  if(p==="cobblemon"){ const bt=document.querySelector("#cobSub button.on")||document.querySelector("#cobSub button"); if(bt) svPintar(bt.dataset.sv); }
   document.body.classList.toggle("lista",p!=="inicio"); document.body.classList.toggle("inicio",p==="inicio"); scrollTo({top:0});
   if(p==="publicaciones") pubCargar(); menuTitulo(p);
   if(p==="participantes"&&PART_PEND&&P) pintarParticipantes(); if(p==="equipos"&&EQ_PEND&&EQ) pintarEquipos(); }
 
 // ===== Menú ☰ del teléfono: las mismas secciones que las pestañas de arriba =====
-const NOM_SEC={inicio:"Inicio",participantes:"Participantes",vivo:"En vivo",momentos:"Mejores momentos",publicaciones:"Publicaciones",pokedex:"Pokédex",equipos:"Equipos",admin:"Admin"};
+const NOM_SEC={inicio:"Inicio",participantes:"Participantes",vivo:"En vivo",momentos:"Mejores momentos",publicaciones:"Publicaciones",pokedex:"Cobblemon",cobblemon:"Cobblemon",equipos:"Equipos",admin:"Admin"};
 function menuTitulo(p){ const n=$("#navTit"); if(n) n.textContent= p==="inicio"? "EvilMon Live" : (innerWidth<=560&&p==="momentos"? "Momentos" : (NOM_SEC[p]||"")); }
 if(matchMedia("(hover:none) and (pointer:coarse)").matches) document.body.classList.add("tactil");
 $("#bMenu").onclick=()=>{ let m=$("#menuM"); if(!m){ m=document.createElement("div"); m.id="menuM"; m.className="menuM"; document.body.appendChild(m); m.onclick=e=>{ if(e.target===m) m.classList.remove("on"); }; }
@@ -2917,7 +2965,7 @@ function cargarTuits(){ const box=$("#tuits"); box.innerHTML=`<a class="twitter-
   box.style.visibility="hidden";
   setTimeout(()=>{ const f=box.querySelector("iframe"); if(!f || f.offsetHeight<80) box.innerHTML=""; box.style.visibility=""; },9000); }
 (async()=>{ P=await fetch("participantes.json").then(r=>r.json()); try{ const r=await fetch("/api/participantes",{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j.participantes&&j.participantes.length) P.participantes=j.participantes; if(Array.isArray(j.roleadores)) P.roleadores=j.roleadores; } }catch(e){} try{ const b=await fetch("/api/momentos",{cache:"no-store"}); if(!b.ok) throw 0; MOM=await b.json(); }catch(e){ try{ MOM=await fetch("momentos.json",{cache:"no-store"}).then(r=>r.json()); }catch(e2){} }
-  const h=location.hash.slice(1); if(["participantes","vivo","momentos","publicaciones","admin","equipos","pokedex","final"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
+  const h=location.hash.slice(1); if(["participantes","vivo","momentos","publicaciones","admin","equipos","pokedex","cobblemon","final"].includes(h)){ history.replaceState({pag:"inicio"},"",location.pathname); ir(h); } else history.replaceState({pag:"inicio"},"",location.pathname+location.search); admCargar(true);
   pintarTodo(); await cargarDatos(); cargarTuits(); setInterval(()=>{ if(!document.hidden||(AVISOS&&Date.now()-ULT_DATOS>180000)) cargarDatos(); },60000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&Date.now()-ULT_DATOS>55000) cargarDatos(); }); setInterval(pintarHora,30000); })();
 
@@ -2943,10 +2991,10 @@ const pkTipos=o=>`<div class="tps">${((o&&o.t)||[]).map(t=>`<span class="tp ${t}
 const haceT=iso=>{ const t=Date.parse(iso); if(!t) return ""; const m=Math.round((Date.now()-t)/60000); return m<1?"hace un momento":m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} d`; };
 async function eqCargar(){ const h={}; const c=admClave(); if(c) h["X-Clave"]=encodeURIComponent(c);
   try{ const r=await fetch("/api/equipos",{cache:"no-store",headers:h}); EQ= r.ok? await r.json() : null; }catch(e){ EQ=null; }
-  const tab=$("#tabEq"); if(!tab) return; tab.style.display=EQ?"":"none"; $("#tabDex").style.display=EQ?"none":""; /* la Pokédex se abre desde Equipos */
+  const tab=$("#tabEq"); if(!tab) return; tab.style.display=EQ?"":"none";
   if(typeof eqSubVis==="function") eqSubVis();
   if(EQ){ await pkCargar(); $("#eqAviso").style.display=EQ.publico?"none":""; tab.title=EQ.publico?"":"Privado: solo lo ve el admin"; pintarEquipos(); if(P) pintarParticipantes(); }
-  else if(pagActual()==="equipos"&&!$("#tabDex").classList.contains("on")) ir("pokedex"); }
+  else if(pagActual()==="equipos") ir("cobblemon"); }
 // Pokémon raros (datos de Cobblemon): marco del color de su categoría. Shiny manda en el marco (dorado) pero la etiqueta igual sale.
 const RARO={M:["Mítico","🌟","#ff5fd2"],L:["Legendario","👑","#b57bff"],U:["Ultraente","🌀","#3fd0ff"],P:["Paradoja","⏳","#7dff8a"],F:["Fósil","🦴","#e0a865"]};
 const rrDe=x=>{ const r=(PKID[x&&x.id]||{}).r; return r&&RARO[r]? r : ""; }, rr=x=>{ const r=rrDe(x); return r? " rr rr"+r : ""; };
@@ -3452,7 +3500,8 @@ $("#xFic").onclick=()=>$("#cFic").classList.remove("on"); $("#cFic").onclick=e=>
 // sub-pestañas de Equipos
 let DEX_N=120;
 function eqSubVis(){ const hay=!!EQ; $$('.eqSub [data-sv="eq"],.eqSub [data-sv="cmp"],.eqSub [data-sv="est"]').forEach(b=>b.style.display=hay?"":"none"); }
-$$(".eqSub button").forEach(b=>b.onclick=()=>{ $$(".eqSub button").forEach(x=>x.classList.toggle("on",x===b)); { const dx=b.dataset.sv==="dex"||b.dataset.sv==="obj"||b.dataset.sv==="mov"; $("#tabDex").classList.toggle("on",dx); $("#tabEq").classList.toggle("on",!dx||$("#tabDex").style.display==="none"); } try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} $$(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); if(b.dataset.sv==="dex") pintarDex(); if(b.dataset.sv==="tip") pintarTipos(); if(b.dataset.sv==="obj") pintarObj(); if(b.dataset.sv==="mov") pintarMov(); if(b.dataset.sv==="cmp") pintarCmp(); if(b.dataset.sv==="est") pintarEst(); ev("seccion:"+b.dataset.sv); });
+$$(".eqSub button").forEach(b=>b.onclick=()=>{ const sec=b.closest("section"); b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); try{ const bar=b.parentNode; bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.clientWidth/2,behavior:"smooth"}); }catch(_){} sec.querySelectorAll(".sv").forEach(s=>s.classList.toggle("on",s.id==="sv_"+b.dataset.sv)); svPintar(b.dataset.sv); ev("seccion:"+b.dataset.sv); });
+function svPintar(v){ ({dex:pintarDex,tip:pintarTipos,obj:pintarObj,mov:pintarMov,cmp:pintarCmp,est:pintarEst,coc:()=>cobPintar("coc"),ceb:()=>cobPintar("ceb"),cra:()=>cobPintar("cra")})[v]?.(); }
 // ===== Objetos de Cobblemon (objetos.json + objetos.png) =====
 // ===== Movimientos (movimientos.json: datos del movimiento + quién lo aprende y cómo) =====
 let MOV=null, MOV_N=80, MOV_PK=null;
@@ -3509,6 +3558,47 @@ async function pintarObj(){ await objCargar(); const C=$("#objCats");
   L.slice(0,OBJ_N).forEach(o=>{ const b=document.createElement("button"); b.className="objK"; b.innerHTML=`${oIc(o.i,40)}<div><b></b><small></small></div>`; b.querySelector("b").textContent=o.n; if(o.ti) b.querySelector("b").insertAdjacentHTML("beforeend",`<span class="oTi ${o.ti}">${o.ti}</span>`); b.querySelector("small").textContent=o.d||""; b.onclick=()=>verObj(o); G.appendChild(b); });
   if(L.length>OBJ_N){ const m=document.createElement("button"); m.className="btn"; m.style.gridColumn="1/-1"; m.textContent=`Ver más (${L.length-OBJ_N})`; m.onclick=()=>{ OBJ_N+=90; pintarObj(); }; G.appendChild(m); } }
 $("#objQ").oninput=()=>{ OBJ_N=90; pintarObj(); };
+
+// ===== Cobblemon: Cocina, Cebos y Crafteos (cobblemon.json + cobblemon.png, generados con scripts/cobblemon_extra/build.py) =====
+let COB=null, COB_CAT="", CEB_CAT="";
+async function cobCargar(){ if(COB) return COB; try{ COB=await fetch("cobblemon.json",{cache:"no-cache"}).then(r=>r.json()); document.documentElement.style.setProperty("--cobImg",`url("${COB.img||"cobblemon.png"}")`);
+    { const m=new Map(); COB.cocina.forEach(o=>{ const y=m.get(o.id); if(y) (y.alt||(y.alt=[])).push(o); else m.set(o.id,o); }); COB.cocina=[...m.values()].sort((a,b)=>{ const ia=COC_DEST.indexOf(a.id), ib=COC_DEST.indexOf(b.id); return (ia<0?9:ia)-(ib<0?9:ib); }); }
+    COB.cocina.forEach(o=>o.q=sinTildes(o.n+" "+(o.d||""))); COB.cebos.forEach(o=>o.q=sinTildes(o.n+" "+o.f.map(f=>f.t).join(" "))); }catch(e){ COB={cocina:[],cebos:[],craf:[],cols:24,cats:{}}; } return COB; }
+const cIc=(i,t=32,emo)=> emo? `<span class="cIc cEmo" style="width:${t}px;height:${t}px;font-size:${Math.round(t*.72)}px">${emo}</span>` : i==null? `<span class="cIc" style="width:${t}px;height:${t}px;background:rgba(255,255,255,.06);border-radius:6px"></span>` : `<span class="cIc" style="width:${t}px;height:${t}px;background-size:${COB.cols*t}px auto;background-position:-${(i%COB.cols)*t}px -${Math.floor(i/COB.cols)*t}px"></span>`;
+const COC_DEST=["cobblemon:poke_snack","cobblemon:poke_bait","cobblemon:poke_cake"];
+function cobRec(o,tipo){ const celda=x=> !x? "<span></span>" : x.i!=null? `<span title="${esc(x.n)}">${cIc(x.i,32)}</span>` : `<span title="${esc(x.n)}">${esc(x.n)}</span>`;
+  const cuenta={}; const add=x=>{ if(x) cuenta[x.n]=(cuenta[x.n]||0)+1; }; let izq="";
+  if(o.g){ const g=[0,1,2].map(i=>[0,1,2].map(j=>(o.g[i]||[])[j]||null)); g.flat().forEach(add); izq=`<div class="recG">${g.flat().map(celda).join("")}</div>`; }
+  else { (o.l||[]).forEach(add); izq=`<div class="recL">${(o.l||[]).map(x=>`<span>${x.i!=null?cIc(x.i,24):""}${esc(x.n)}</span>`).join('<b style="opacity:.6">+</b>')}</div>`; }
+  const tit= tipo==="coc"? (o.g?"🍲 Cacerola para hogueras (con forma)":"🍲 Cacerola para hogueras (sin forma: el orden no importa)") : ({mesa:"🛠️ Mesa de crafteo","herrería":"⚒️ Mesa de herrería","horno":"🔥 Horno"}[o.t]||o.t);
+  const sazon= o.s==="cebo"? `<div class="recIng cSaz">🫐 Puedes poner <b>bayas o frutas</b> en los espacios de condimento: cada una le da un efecto de cebo. Míralos en 🎣 Cebos.</div>` : o.s==="sabor"? `<div class="recIng cSaz">🎨 Admite condimentos (bayas, flores, frutas…) que le cambian el color y el sabor.</div>` : "";
+  return `<div class="rec"><div class="recT">${tit}</div>${izq}<span class="recFl">➜</span><span class="recR">${cIc(o.i,48,o.e)}${o.x>1?`<i>×${o.x}</i>`:""}</span>${o.g?`<div class="recIng">${Object.entries(cuenta).map(([n,c])=>`${c}× ${esc(n)}`).join(" · ")}</div>`:""}${sazon}</div>`; }
+function cobVer(o){ const C=$("#objC"); $("#objTit").textContent="Cocina";
+  C.innerHTML=`<div class="objH">${cIc(o.i,72)}<div><h3></h3><p></p></div></div><div class="objS"><h4>${o.alt?"Recetas ("+(o.alt.length+1)+" formas)":"Receta"}</h4>${[o,...(o.alt||[])].map(r=>cobRec(r,"coc")).join("")}</div>`;
+  C.querySelector("h3").textContent=o.n; C.querySelector("p").textContent=o.d||(COB.cats[o.c]||""); $("#cObj").classList.add("on"); C.scrollTop=0; ev("cocina:"+o.id); }
+async function cobPintar(v){ await cobCargar();
+  if(v==="coc"){ const C=$("#cocCats"); if(!C.childElementCount){ const cnt={}; COB.cocina.forEach(o=>cnt[o.c]=(cnt[o.c]||0)+1);
+      C.innerHTML=`<button data-c="" class="on">Todas<small>${COB.cocina.length}</small></button>`+Object.entries(COB.cats).filter(([k])=>cnt[k]).map(([k,n])=>`<button data-c="${k}">${esc(n)}<small>${cnt[k]}</small></button>`).join("");
+      C.querySelectorAll("button").forEach(b=>b.onclick=()=>{ COB_CAT=b.dataset.c; C.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cobPintar("coc"); }); }
+    const q=sinTildes($("#cocQ").value.trim()), L=COB.cocina.filter(o=>(!COB_CAT||o.c===COB_CAT)&&(!q||o.q.includes(q))), G=$("#cocG");
+    G.innerHTML= L.length? "" : '<div class="vacioM" style="grid-column:1/-1">No hay ninguna receta con ese nombre</div>';
+    L.forEach(o=>{ const b=document.createElement("button"); b.className="objK"+(COC_DEST.includes(o.id)?" cDest":""); b.innerHTML=`${cIc(o.i,40)}<div><b></b><small></small></div>`;
+      b.querySelector("b").textContent=o.n; if(COC_DEST.includes(o.id)) b.querySelector("b").insertAdjacentHTML("beforeend",'<span class="oTi cTag">⭐ Clave</span>');
+      b.querySelector("small").textContent=o.d||(o.s==="cebo"?"Se sazona con bayas para atraer Pokémon":COB.cats[o.c]||""); b.onclick=()=>cobVer(o); G.appendChild(b); }); }
+  if(v==="ceb"){ const I=$("#cebInfo"); if(!I.childElementCount){ const sn=COB.cocina.find(o=>o.id==="cobblemon:poke_snack"), bt=COB.cocina.find(o=>o.id==="cobblemon:poke_bait");
+      I.innerHTML=`<div class="cebIn"><div class="cebC">${cIc(sn&&sn.i,48)}<div><b>${esc(sn?sn.n:"Poké Señuelo")}</b><p>Se coloca en el suelo y <b>atrae Pokémon salvajes</b> cerca. Al cocinarlo en la cacerola, las bayas que pongas como condimento deciden qué Pokémon salen y cómo (tipo, naturaleza, shiny…).</p><button class="btn sm" data-r="cobblemon:poke_snack">Ver receta</button></div></div>
+        <div class="cebC">${cIc(bt&&bt.i,48)}<div><b>${esc(bt?bt.n:"Poké Cebo")}</b><p>Se usa en la <b>Poké Caña</b> para pescar. Igual que el ${esc(sn?sn.n:"Poké Snack")}, se sazona con bayas para dar los mismos efectos a lo que pesques.</p><button class="btn sm" data-r="cobblemon:poke_bait">Ver receta</button></div></div></div>`;
+      I.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ const o=COB.cocina.find(x=>x.id===b.dataset.r); if(o) cobVer(o); });
+      const C=$("#cebCats"), kinds=[["","Todos"],["typing","🎯 Tipo"],["nature","🧬 Naturaleza"],["iv","💎 IV"],["ev","📈 EV"],["egg_group","🥚 Grupo huevo"],["shiny_reroll","✨ Shiny"],["rarity_bucket","⭐ Raros"],["bite_time","🎣 Pesca"],["otros","➕ Otros"]];
+      const BAS=["typing","nature","iv","ev","egg_group","shiny_reroll","rarity_bucket","bite_time"];
+      C.innerHTML=kinds.map(([k,n])=>`<button data-c="${k}" class="${k===""?"on":""}">${n}</button>`).join("");
+      C.querySelectorAll("button").forEach(b=>b.onclick=()=>{ CEB_CAT=b.dataset.c; C.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); cobPintar("ceb"); });
+      COB.cebos.forEach(o=>o.ks=o.f.map(f=>BAS.includes(f.k)?f.k:"otros")); }
+    const q=sinTildes($("#cebQ").value.trim()), L=COB.cebos.filter(o=>(!CEB_CAT||o.ks.includes(CEB_CAT))&&(!q||o.q.includes(q)));
+    $("#cebG").innerHTML= L.length? L.map(o=>`<div class="cebK">${cIc(o.i,36)}<div><b>${esc(o.n)}</b>${o.f.map(f=>`<span class="cebE">${f.e} ${esc(f.t)}${f.p?` <i>${esc(f.p)} de las veces</i>`:""}</span>`).join("")}</div></div>`).join("") : '<div class="vacioM" style="grid-column:1/-1">Nada con ese nombre o efecto</div>'; }
+  if(v==="cra"){ const G=$("#craG"); if(G.childElementCount) return; const grupos=[...new Set(COB.craf.map(o=>o.grp))];
+    G.innerHTML=grupos.map(g=>`<div class="objS"><h4>${esc(g)}</h4><div class="craL">${COB.craf.filter(o=>o.grp===g).map(o=>`<div class="craK"><div class="craH">${cIc(o.i,40,o.e)}<div><b>${esc(o.n)}</b>${o.d?`<small>${esc(o.d)}</small>`:""}</div></div>${cobRec(o,"cra")}</div>`).join("")}</div></div>`).join(""); } }
+$("#cocQ").oninput=()=>cobPintar("coc"); $("#cebQ").oninput=()=>cobPintar("ceb");
 function recHTML(r){ const celda=x=> !x? "<span></span>" : x.i!=null? `<span title="${esc(x.n)}">${oIc(x.i,32)}</span>` : `<span title="${esc(x.n)}">${esc(x.n)}</span>`;
   const cuenta={}; const add=x=>{ if(x) cuenta[x.n]=(cuenta[x.n]||0)+1; };
   let izq="";
