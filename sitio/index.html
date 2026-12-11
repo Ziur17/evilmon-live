@@ -1236,6 +1236,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .fmL{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:5px;max-height:300px;overflow:auto;padding-right:4px}.fmL button{display:flex;align-items:center;gap:6px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:5px 8px;color:#fff;cursor:pointer;min-width:0;font-size:13px}.fmL button:hover{border-color:var(--oro)}.fmL i{font-style:normal;font-weight:800;color:var(--oro);font-size:12px;min-width:38px}.fmL .tp{font-size:9.5px;padding:2px 5px}.fmL b{line-height:1.15}
 @media (max-width:600px){.movG{grid-template-columns:1fr 1fr}.fmL{grid-template-columns:1fr}}
 /* Cobblemon: cocina, cebos y crafteos */
+.tabIco{width:1.15em;height:1.15em;vertical-align:-.22em;object-fit:contain}
 .cIc{flex:0 0 auto;background-image:var(--cobImg,none);background-repeat:no-repeat;image-rendering:pixelated;display:inline-block}
 .cEmo{background:rgba(255,255,255,.07)!important;border-radius:10px;display:inline-grid!important;place-items:center;line-height:1;image-rendering:auto}
 .objK.cDest{border-color:rgba(255,200,58,.45);background:rgba(255,200,58,.08)}.cTag{background:var(--oro);color:#1a1030}
@@ -1400,7 +1401,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
     <button class="tab" data-p="momentos"><span class="icM">⭐</span><span class="lgD">⭐ Mejores momentos</span><span class="lgM">Momentos</span></button>
     <button class="tab" data-p="publicaciones" id="tabPub"><span class="icM">🖼</span><span class="lgD">🖼 Publicaciones</span><span class="lgM">Posts</span></button>
     <button class="tab" data-p="equipos" id="tabEq" style="display:none"><span class="icM">⚔️</span><span class="lgD">⚔️ </span>Equipos<span class="n" id="nEqP"></span></button>
-    <button class="tab" data-p="cobblemon" id="tabDex"><span class="icM">📖</span><span class="lgD">📖 </span>Cobblemon</button>
+    <button class="tab" data-p="cobblemon" id="tabDex"><span class="icM"><img class="tabIco" src="cob_ico.webp" alt=""></span><span class="lgD"><img class="tabIco" src="cob_ico.webp" alt=""> </span>Cobblemon</button>
     <button class="tab" data-p="final" id="tabFinal" style="display:none"><span class="icM">🏆</span><span class="lgD">🏆 </span>Fase final<span class="n" id="ffCand"></span></button>
     <button class="tab" data-p="admin" id="tabAdmin" style="display:none"><span class="icM">🔒</span><span class="lgD">🔒 </span>Admin<span class="n" id="nAdm"></span></button>
   </div>
@@ -1800,7 +1801,7 @@ $("#bMenu").onclick=()=>{ let m=$("#menuM"); if(!m){ m=document.createElement("d
   const act=pagActual(); m.innerHTML=`<div class="pan"><div class="mc"><img src="cob_ico.webp" alt=""><b>EvilMon Live</b></div></div>`; const pan=m.querySelector(".pan");
   $$(".tab").forEach(t=>{ if(t.style.display==="none") return; const b=document.createElement("button"); b.type="button"; b.className="op"+(t.dataset.p===act?" on":"");
     const ic=(t.querySelector(".icM")||{}).textContent||"", txt=NOM_SEC[t.dataset.p]||t.textContent.trim(), n=(t.querySelector(".n")||{}).textContent||"";
-    b.innerHTML=`<span class="ic"></span><span class="tx"></span>${n?'<span class="n"></span>':""}`; b.querySelector(".ic").textContent=ic; b.querySelector(".tx").textContent=txt; if(n) b.querySelector(".n").textContent=n;
+    b.innerHTML=`<span class="ic"></span><span class="tx"></span>${n?'<span class="n"></span>':""}`; { const im=t.querySelector(".icM img"); if(im) b.querySelector(".ic").innerHTML=`<img class="tabIco" src="${im.getAttribute("src")}" alt="">`; else b.querySelector(".ic").textContent=ic; } b.querySelector(".tx").textContent=txt; if(n) b.querySelector(".n").textContent=n;
     b.onclick=()=>{ m.classList.remove("on"); t.click(); }; pan.appendChild(b); });
   pan.insertAdjacentHTML("beforeend",'<hr><button type="button" class="op" id="mHor"><span class="ic">📅</span>Horario</button><button type="button" class="op" id="mSobre"><span class="ic">ℹ️</span>Sobre la página</button>');
   pan.querySelector("#mHor").onclick=()=>{ m.classList.remove("on"); $("#cHorario").classList.add("on"); }; pan.querySelector("#mSobre").onclick=()=>{ m.classList.remove("on"); abrirSobre(); };
