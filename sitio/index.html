@@ -588,6 +588,21 @@ h2::after{content:"";display:block;width:220px;height:26px;margin:12px auto 0;ba
   .tira .cab b{font-size:max(16px,calc(var(--u)*2.8))}
   .tira{width:min(96vw,calc(var(--u)*112))} .stat{padding:calc(var(--u)*.6) calc(var(--u)*2.4)} .srv{margin-top:calc(var(--u)*.6)} .stats{margin-top:calc(var(--u)*1)} .ctaMom{margin-top:calc(var(--u)*1.2)} .tira{margin-top:calc(var(--u)*1.2)}
 }
+/* ===== Botón Fase final (portada) ===== */
+.ctaFin{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:14px auto 0;padding:8px 24px 8px 8px;border-radius:999px;cursor:pointer;color:#1a0f00;text-decoration:none;background:linear-gradient(90deg,#ffd84a,#ffb020 55%,#ff8a00);border:2px solid #fff3b0;box-shadow:0 0 0 4px rgba(255,200,58,.18),0 8px 28px rgba(255,170,0,.55);animation:ctaFinPulso 2.2s ease-in-out infinite;transition:transform .2s;max-width:96vw}
+.ctaFin::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:ctaFinBrillo 3s ease-in-out infinite}
+.ctaFin:hover{transform:translateY(-3px) scale(1.03)}
+.ctaFin .ico{font-size:24px;width:44px;height:44px;min-width:44px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.18)}
+.ctaFin .tx{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+.ctaFin b{font-family:Burbank,Impact,sans-serif;text-transform:uppercase;font-size:clamp(20px,1.9vw,34px);letter-spacing:.5px}
+.ctaFin small{font-size:clamp(12px,.9vw,16px);font-weight:800;opacity:.85}
+.ctaFin .fl{font-size:24px;font-weight:900;transition:transform .2s}.ctaFin:hover .fl{transform:translateX(5px)}
+.ctaFin.oculta{filter:grayscale(.6);opacity:.8}
+@keyframes ctaFinPulso{0%,100%{box-shadow:0 0 0 4px rgba(255,200,58,.18),0 8px 28px rgba(255,170,0,.5)}50%{box-shadow:0 0 0 8px rgba(255,200,58,.08),0 8px 38px rgba(255,170,0,.8)}}
+@keyframes ctaFinBrillo{0%,60%{left:-60%}100%{left:130%}}
+@media (min-width:1051px){.ctaFin{margin-top:calc(var(--u)*1.4);padding:calc(var(--u)*.8) calc(var(--u)*2.6) calc(var(--u)*.8) calc(var(--u)*.8)}.ctaFin .ico{width:calc(var(--u)*5);height:calc(var(--u)*5);min-width:40px;min-height:40px;font-size:calc(var(--u)*2.7)}.ctaFin b{font-size:clamp(20px,calc(var(--u)*3.4),46px)}.ctaFin small{font-size:clamp(11px,calc(var(--u)*1.5),20px)}}
+@media (max-width:560px){.ctaFin{margin-top:10px;padding:6px 16px 6px 6px;gap:9px}.ctaFin .ico{width:36px;height:36px;min-width:36px;font-size:19px}.ctaFin b{font-size:19px}.ctaFin small{font-size:11.5px}.ctaFin .fl{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.ctaFin,.ctaFin::after{animation:none}}
 /* ===== Portada más limpia ===== */
 .srvPill{border:1px solid;padding:5px 14px 5px 11px;gap:8px;background:rgba(10,5,22,.55)}
 .srvPill b{font-family:inherit;font-weight:800;font-size:14px;letter-spacing:.2px}
@@ -1291,6 +1306,24 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .ffQ.x{background:rgba(255,45,61,.07);border-color:rgba(255,45,61,.25);opacity:.75}
 .ffBrs .o{color:#8f86ad}
 .ffGt{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--gris);margin:16px 0 7px;display:flex;gap:8px;align-items:center}.ffGt:first-of-type{margin-top:4px}.ffGt i{font-style:normal;color:#fff;background:rgba(255,255,255,.08);border-radius:7px;padding:1px 7px}
+/* perfil de un streamer dentro de la Fase final (directo + equipo) */
+button.ffQ{font:inherit;cursor:pointer;width:100%;text-align:left}
+button.ffQ:hover{filter:brightness(1.25)}
+@media (max-width:760px){.ffQg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ffQ{font-size:12.5px;padding:5px 6px;gap:6px}.ffQ .ffAv{width:26px;height:26px}}
+.ffPer .modal{max-width:min(1100px,96vw);width:100%;max-height:94vh;overflow:auto;padding:0}
+.ffPcab{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap;position:sticky;top:0;background:#160c28;z-index:2}
+.ffPcab .ffAv{width:44px;height:44px}
+.ffPcab .nm{flex:1;min-width:150px}.ffPcab .nm b{display:block;font-family:Burbank,Impact,sans-serif;text-transform:uppercase;font-size:clamp(20px,2vw,30px);line-height:1}.ffPcab .nm small{color:var(--gris);font-weight:700;font-size:12.5px}
+.ffPtv{aspect-ratio:16/9;background:#000 center/cover no-repeat;position:relative}
+.ffPtv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ffPtv .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(10,5,22,.72);font-weight:800;padding:16px;gap:10px;align-content:center}
+.ffPeq{padding:4px 0 12px}.ffPeqG{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:8px 14px 0;gap:6px}
+@media (min-width:1000px){.ffPb{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);align-items:start}.ffPb .ffPeq{padding-top:0}.ffPb .ffPeq h4{margin-top:12px}}.ffPeq h4{margin:12px 16px 0;font-family:Burbank,Impact,sans-serif;text-transform:uppercase;font-size:20px;letter-spacing:.4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ffPeq h4 small{font-family:"Segoe UI",system-ui,sans-serif;text-transform:none;font-size:12px;color:var(--gris);font-weight:600}
+@media (min-width:1600px){.ffPer .modal{max-width:min(1500px,92vw)}}
+.ffDeq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:6px}
+.ffDeq .pkS{cursor:pointer;min-width:0}
+.ffDeq .vacio{grid-column:1/-1;color:var(--gris);font-size:12px;text-align:center;padding:4px}
+@media (max-width:760px){.ffDeq{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* torneo */
 .ffLive{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(255,45,61,.25),rgba(22,12,40,.9));border:1.5px solid var(--rojo);border-radius:16px;padding:10px 14px;margin-bottom:14px;box-shadow:0 0 22px rgba(255,45,61,.3);cursor:pointer}
 .ffLive .lb{font-size:11px;font-weight:900;color:#ff8a94;letter-spacing:.6px;width:100%}
@@ -1416,6 +1449,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
         <div class="stat" data-ir="participantes"><b id="sPart">–</b><span>Participantes</span></div>
         <div class="stat" data-ir="vivo"><b id="sVis">–</b><span>Espectadores</span></div>
       </div>
+      <a class="ctaFin" id="ctaFin" data-ir="final" style="display:none"><span class="ico">🏆</span><span class="tx"><b>Fase final</b><small id="ctaFinSub">Battle Royale y torneo final</small></span><span class="fl">→</span></a>
       <div class="ctaDos"><a class="ctaMom" data-ir="momentos"><span class="ico">⭐</span><span><b><span class="vr">Ver </span>momentos</b></span><span class="fl">→</span></a><a class="ctaMom ctaPub" data-ir="publicaciones"><span class="ico">🖼</span><span><b><span class="vr">Ver </span>publicaciones</b></span><span class="fl">→</span></a><a class="ctaMom ctaEq" data-ir="equipos"><span class="ico">⚔️</span><span><b><span class="vr">Ver </span>equipos</b></span><span class="fl">→</span></a></div>
       <div class="tira" id="tira" style="display:none"><div class="cab"><b>En vivo ahora</b><a data-ir="vivo">Ver todos →</a></div><div class="tiraG" id="tiraG"></div></div>
       <div class="bajar">⌄</div>
@@ -3919,7 +3953,9 @@ async function cargar(){ try{ const h={}, c=admClave(); FF.clave=c; if(c) h["X-C
       boton(); if(enFinal()){ if(!document.querySelector("#ffBox #ffCab")) pintar(); else if(nuevo&&!FF.sucio) pintar(); else refrescar(); } }
     else { FF.d=null; FF.ed=null; boton(); if(enFinal()) ir("inicio"); }
   }catch(e){} }
-function boton(){ const t=$("#tabFinal"); if(!t) return; const ver=!!(FF.d&&(FF.d.visible||FF.admin)); t.style.display=ver?"":"none"; const c=$("#ffCand"); if(c) c.textContent=(FF.admin&&FF.d&&!FF.d.visible)?"🔒":""; }
+function boton(){ const t=$("#tabFinal"); if(!t) return; const ver=!!(FF.d&&(FF.d.visible||FF.admin)); t.style.display=ver?"":"none"; const c=$("#ffCand"); if(c) c.textContent=(FF.admin&&FF.d&&!FF.d.visible)?"🔒":"";
+  const b=$("#ctaFin"); if(b){ b.style.display=ver?"":"none"; const oc=!!(FF.admin&&FF.d&&!FF.d.visible); b.classList.toggle("oculta",oc);
+    const d=FF.d||{}, sub=$("#ctaFinSub"); if(sub) sub.textContent= oc? "🔒 Oculta · solo tú la ves" : d.campeon? "👑 ¡Ya tenemos campeón!" : d.fase==="tor"? "🏆 Torneo final en curso" : "💥 Battle Royale en curso"; } }
 
 // ---------- vista pública
 function pintar(){ const box=$("#ffBox"); if(!box) return; if(!S()){ box.innerHTML=""; return; }
@@ -3937,14 +3973,17 @@ function refrescar(){ const d=S(); if(!d||!$("#ffCab")) return;
   cab.querySelectorAll(".ffSub button").forEach(b=>b.onclick=()=>{ FF.sub=b.dataset.s; refrescar(); });
   cab.querySelectorAll(".ffF").forEach(b=>b.onclick=()=>{ const f=b.dataset.f; FF.sub= f==="fin"?"tor":f; refrescar(); });
   const ce=cab.querySelector("[data-celebra]"); if(ce) ce.onclick=()=>celebrar(d.campeon);
+  cab.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>perfil(b.dataset.per));
   if(d.campeon) fuegos(cab.querySelector(".ffCamp canvas"),()=>enFinal()&&!document.hidden);
   vista(d); }
 function vista(d){ const v=$("#ffVista"); if(!v) return; const br=$("#ffBr"), sl=br? br.scrollLeft : null;
   v.innerHTML= FF.sub==="br"? vBr(d) : vTor(d);
-  if(FF.sub==="tor"){ dibujar(d,sl); v.querySelectorAll(".ffLive").forEach(x=>x.onclick=()=>duelo(+x.dataset.k,+x.dataset.i)); } }
+  if(FF.sub==="tor"){ dibujar(d,sl); v.querySelectorAll(".ffLive").forEach(x=>x.onclick=()=>duelo(+x.dataset.k,+x.dataset.i)); }
+  const lista=[...v.querySelectorAll("[data-per]")].map(b=>b.dataset.per);
+  v.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>perfil(b.dataset.per,lista)); }
 function vBr(d){ const p=abc(brDe(d,"p")), x=abc(brDe(d,"x")), f=abc(brDe(d,"f")), jug=p.length+x.length, enJuego=d.fase==="br";
   if(!jug&&!f.length) return card("💥 Battle Royale","",'<div class="ffVacio">Pronto verás aquí a los participantes del Battle Royale.</div>');
-  const q=(s,cl)=>`<a class="ffQ ${cl}" href="${kick(s)}" target="_blank" rel="noopener">${av(s)}<span>${esc(nom(s))}</span>${vivo(s)&&cl!=="out"?'<b style="color:var(--rojo);margin-left:auto" title="En vivo">●</b>':""}</a>`;
+  const q=(s,cl)=>`<button type="button" class="ffQ ${cl}" data-per="${esc(s)}" title="Ver directo y equipo de ${esc(nom(s))}">${av(s)}<span>${esc(nom(s))}</span>${vivo(s)?'<b style="color:var(--rojo);margin-left:auto" title="En vivo">●</b>':""}</button>`;
   const grupo=(t,L,cl)=>L.length? `<div class="ffGt">${t} <i>${L.length}</i></div><div class="ffQg">${L.map(s=>q(s,cl)).join("")}</div>` : "";
   const tp= enJuego? "🟢 Siguen en pie" : "🏆 Pasaron al torneo";
   return card("💥 Battle Royale", enJuego? `${jug} participan` : `${p.length} de ${jug} pasaron`,
@@ -3956,8 +3995,8 @@ function vTor(d){ const R=d.tor.r; let h="";
   h+=`<div class="ffChips" id="ffChips">${R.map((r,k)=>`<button data-k="${k}">${RND[r.length]||r.length}</button>`).join("")}<button data-k="${R.length}">👑 Campeón</button></div>
     <div class="ffBr" id="ffBr"><div class="ffBrIn"></div></div>
     <div class="ffLeg"><span><i style="background:#53fc18"></i>Avanzó</span><span><i style="background:#ff2d3d"></i>En vivo</span><span><i style="background:#555"></i>Eliminado</span></div>
-    <div class="ffHint" id="ffHint">Toca un combate para ver a los dos</div>`;
-  return card("🏆 Torneo",`${d.tor.tam} jugadores`,h); }
+    <div class="ffHint" id="ffHint">Toca un combate para ver los dos directos y sus equipos</div>`;
+  return card("🏆 Torneo final",`${d.tor.tam} jugadores · toca un combate para ver los directos y equipos`,h); }
 function fila(m,s,sc){ if(!s) return `<div class="ffR tb">${av("")}<span>Por definir</span></div>`;
   const c= m.g? (m.g===s?"w":"x") : ""; const nota= (sc!==""&&sc!=null)? `<em>${esc(sc)}</em>` : (m.g===s? "<em>✓</em>" : "");
   return `<div class="ffR ${c}">${av(s)}<span>${esc(nom(s))}</span>${nota}</div>`; }
@@ -3977,7 +4016,7 @@ function dibujar(d,sl){ const br=$("#ffBr"); if(!br) return; const R0=d.tor.r, c
   html+=`<div class="ffCol ffCampCol" data-camp style="left:${xC+(W-sz)/2}px;top:${Math.max(0,yF-sz/2)}px;width:${sz}px;height:${sz}px">${ch&&fotoDe(ch)?`<img src="${esc(fotoDe(ch))}" alt="">`:"🏆"}<b>${ch?esc(nom(ch)):"¿?"}</b><small>${ch?"Campeón":"Por decidir"}</small></div>`;
   const inn=br.firstElementChild; inn.style.width=ancho+"px"; inn.style.height=alto+"px";
   inn.innerHTML=`<svg width="${ancho}" height="${alto}">${svg}</svg>${html}`;
-  const cabe=ancho<=cont+2&&!movil, chips=$("#ffChips"); chips.style.display=cabe?"none":""; $("#ffHint").textContent=(cabe?"":"Desliza ← → para cambiar de ronda · ")+"Toca un combate para ver a los dos";
+  const cabe=ancho<=cont+2&&!movil, chips=$("#ffChips"); chips.style.display=cabe?"none":""; $("#ffHint").textContent=(cabe?"":"Desliza ← → para cambiar de ronda · ")+"Toca un combate para ver los dos directos y sus equipos";
   const marcar=()=>{ const k=k0+Math.min(nc-1,Math.round(br.scrollLeft/(W+BC))); chips.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.k===k)); };
   const irK=k=>{ k=Math.max(0,Math.min(R0.length,k)); if(movil){ FF.k0=Math.min(k,R0.length-1); dibujar(d,k>=R0.length? 99999 : 0); } else br.scrollTo({left:k*(W+BC),behavior:"smooth"}); };
   chips.querySelectorAll("button").forEach(b=>b.onclick=()=>irK(+b.dataset.k));
@@ -3989,6 +4028,32 @@ function dibujar(d,sl){ const br=$("#ffBr"); if(!br) return; const R0=d.tor.r, c
   inn.querySelectorAll(".ffM").forEach(x=>x.onclick=()=>duelo(+x.dataset.k,+x.dataset.i));
   const cc=inn.querySelector("[data-camp]"); if(cc&&d.campeon) cc.onclick=()=>celebrar(d.campeon); }
 
+// ---------- equipos (si la sección de equipos es pública; si está privada, solo el admin los ve)
+async function eqListo(){ if(typeof EQ==="undefined") return null; if(!EQ&&!FF.eqProbado){ FF.eqProbado=true; try{ await eqCargar(); }catch(e){} } if(EQ) await pkCargar(); return EQ||null; }
+const eqDe=s=>(EQ&&EQ.equipos&&EQ.equipos[s])||null;
+// ---------- perfil: directo de Kick + equipo, sin salir de la página
+async function perfil(s,lista){ if(!s) return; FF.per=s; FF.perL=(lista&&lista.length)? lista : [s];
+  let c=$("#ffPer"); if(!c){ c=document.createElement("div"); c.className="capa ffPer"; c.id="ffPer"; document.body.appendChild(c);
+    c.onclick=e=>{ if(e.target===c||e.target.closest("[data-x]")) c.classList.remove("on"); };
+    new MutationObserver(()=>{ if(!c.classList.contains("on")) c.innerHTML=""; }).observe(c,{attributes:true,attributeFilter:["class"]});
+    document.addEventListener("keydown",e=>{ if(!c.classList.contains("on")) return; if(e.key==="Escape") c.classList.remove("on"); else if(e.key==="ArrowRight") mover(1); else if(e.key==="ArrowLeft") mover(-1); }); }
+  const v=vivo(s), ca=cartaDe(s)||fotoDe(s), tit=((canalDe(s)||{}).titulo)||"", varios=FF.perL.length>1, p=(P&&P.participantes||[]).find(x=>x.slug===s)||{};
+  c.innerHTML=`<div class="modal"><div class="ffPcab">${av(s)}<div class="nm"><b>${p.num?`<span style="color:var(--gris)">#${p.num}</span> `:""}${esc(nom(s))}</b><small>${v?'<span style="color:#ff4d5e">● EN VIVO</span> '+esc(tit):"⚫ No está en directo ahora"}</small></div>
+    ${varios?'<button class="btn sm" data-m="-1" title="Anterior">◀</button><button class="btn sm" data-m="1" title="Siguiente">▶</button>':""}<a class="btn sm prim" href="${kick(s)}" target="_blank" rel="noopener">Ir a su canal ↗</a><button class="btn sm" data-x>✕</button></div>
+    <div class="ffPb"><div class="ffPtv" ${v?"":`style="background-image:url('${esc(ca)}')"`}>${v?`<iframe src="https://player.kick.com/${encodeURIComponent(s)}?autoplay=true&muted=false" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Directo de ${esc(nom(s))}"></iframe>`:`<div class="off"><span style="font-size:18px">⚫ ${esc(nom(s))} no está en directo ahora</span><a class="btn sm" href="${kick(s)}" target="_blank" rel="noopener">Ver su canal en Kick ↗</a></div>`}</div>
+    <div class="ffPeq" id="ffPeq" style="display:none"></div></div></div>`;
+  c.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>mover(+b.dataset.m));
+  c.classList.add("on"); if(typeof ev==="function") ev("final:perfil:"+s);
+  const E=await eqListo(); const box=c.querySelector("#ffPeq"); if(!box||FF.per!==s||!E) return;   // equipos privados: no se muestra nada
+  const e=eqDe(s); box.style.display="";
+  const hay=!!(e&&e.pk&&e.pk.length), act= hay&&e.act&&typeof haceT==="function"? haceT(e.act) : "";
+  box.innerHTML=`<h4>⚔ Su equipo${act?` <small>Actualizado ${esc(act)}</small>`:""}</h4><div class="ffDeq ffPeqG"></div>${hay?'<button class="btn sm" data-eqv style="margin:10px 14px 0">🔍 Ver equipo completo y su PC</button>':""}`;
+  miniEq(box.querySelector(".ffPeqG"),s);
+  const bv=box.querySelector("[data-eqv]"); if(bv) bv.onclick=()=>{ c.classList.remove("on"); eqVer(s); }; }
+function mover(d){ const L=FF.perL||[], i=L.indexOf(FF.per); if(i<0||L.length<2) return; perfil(L[(i+d+L.length)%L.length],L); }
+function miniEq(box,s){ if(!box) return; const e=eqDe(s); if(!e||!e.pk||!e.pk.length){ box.innerHTML='<div class="vacio">Sin equipo registrado</div>'; return; }
+  box.innerHTML=""; e.pk.slice(0,6).forEach(x=>{ const el=pkSlot(x); el.onclick=()=>ficha(x.id); box.appendChild(el); }); }
+
 // ---------- duelo: los dos reproductores en grande
 function duelo(k,i){ const d=S(), r=d.tor.r[k], m=r&&r[i]; if(!m||(!m.a&&!m.b)) return;
   let c=$("#ffDuelo"); if(!c){ c=document.createElement("div"); c.className="capa ffDuelo"; c.id="ffDuelo"; document.body.appendChild(c);
@@ -3998,19 +4063,21 @@ function duelo(k,i){ const d=S(), r=d.tor.r[k], m=r&&r[i]; if(!m||(!m.a&&!m.b)) 
   const lado=s=>{ if(!s) return `<div class="ffDl"><div class="ffTv"><div class="off">Por definir</div></div></div>`;
     const v=vivo(s), ca=cartaDe(s), sc= s===m.a? m.ma : m.mb;
     return `<div class="ffDl"><div class="ffTv ${v&&FF.son===s?"son":""}" ${v?"":`style="background-image:url('${esc(ca)}')"`}>${v?`<iframe src="https://player.kick.com/${encodeURIComponent(s)}?autoplay=true&muted=${FF.son===s?"false":"true"}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Directo de ${esc(nom(s))}"></iframe>`:`<div class="off">⚫ ${esc(nom(s))} no está en directo ahora</div>`}</div>
-      <div class="nm">${av(s)}<b>${esc(nom(s))}${sc?` · ${esc(sc)}`:""}${m.g===s?" ✓":""}</b>${v&&FF.son!==s?`<button class="btn sm" data-son="${esc(s)}">🔊 Escuchar este</button>`:""}<a class="btn sm prim" href="${kick(s)}" target="_blank" rel="noopener">Ir a su canal ↗</a></div></div>`; };
+      <div class="nm">${av(s)}<b>${esc(nom(s))}${sc?` · ${esc(sc)}`:""}${m.g===s?" ✓":""}</b>${v&&FF.son!==s?`<button class="btn sm" data-son="${esc(s)}">🔊 Escuchar este</button>`:""}<a class="btn sm prim" href="${kick(s)}" target="_blank" rel="noopener">Ir a su canal ↗</a></div><div class="ffDeq" data-eq="${esc(s)}" style="display:none"></div></div>`; };
   c.innerHTML=`<div class="modal"><div class="ffDcab">${m.live?'<span class="ffTag v">● EN VIVO</span>':""}<span>${RND[r.length]||""}${r.length>1?" · combate "+(i+1):""}</span><span class="ffDvs">${esc(nom(m.a)||"?")} VS ${esc(nom(m.b)||"?")}</span>${m.vod?`<a class="btn sm" href="${esc(m.vod)}" target="_blank" rel="noopener">📼 Ver VOD / clip ↗</a>`:""}<button class="btn sm x" data-x>✕</button></div><div class="ffDg">${lado(m.a)}${lado(m.b)}</div></div>`;
   c.querySelectorAll("[data-son]").forEach(b=>b.onclick=()=>{ FF.son=b.dataset.son; duelo(k,i); });
-  c.classList.add("on"); }
+  c.classList.add("on");
+  eqListo().then(E=>{ if(!E) return; c.querySelectorAll("[data-eq]").forEach(b=>{ b.style.display=""; miniEq(b,b.dataset.eq); }); }); }
 
 // ---------- campeón: carta girando, brillos y fuegos artificiales
 function campeonHTML(s){ const ca=cartaDe(s)||fotoDe(s);
   return `<div class="ffCamp"><div class="ffRayos"></div><canvas></canvas><div class="in"><div class="k">👑 CAMPEÓN DE EVILMON 👑</div><div class="ffGiro"><div class="c" style="background-image:url('${esc(ca)}')"></div></div><div class="nm">${esc(nom(s))}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn prim" href="${kick(s)}" target="_blank" rel="noopener">Ir a su canal ↗</a><button class="btn" data-celebra>🎆 Celebrar otra vez</button></div></div></div>`; }
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn prim" data-per="${esc(s)}">📺 Directo y equipo</button><button class="btn" data-celebra>🎆 Celebrar otra vez</button></div></div></div>`; }
 function celebrar(s){ if(!s) return; let c=$("#ffCelebra"); if(!c){ c=document.createElement("div"); c.id="ffCelebra"; c.className="capa"; document.body.appendChild(c); c.onclick=e=>{ if(e.target===c||e.target.closest("[data-x]")) c.classList.remove("on"); }; }
   const ca=cartaDe(s)||fotoDe(s);
   c.innerHTML=`<canvas></canvas><div class="in"><div class="ffCamp" style="background:none;border:0;box-shadow:none;margin:0;padding:0;overflow:visible"><div class="ffRayos"></div><div class="in"><div class="k">👑 CAMPEÓN DE EVILMON 👑</div><div class="ffGiro"><div class="c" style="background-image:url('${esc(ca)}')"></div></div><div class="nm">${esc(nom(s))}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn prim" href="${kick(s)}" target="_blank" rel="noopener">Ir a su canal ↗</a><button class="btn" data-x>Cerrar</button></div></div></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn prim" data-per="${esc(s)}">📺 Directo y equipo</button><button class="btn" data-x>Cerrar</button></div></div></div></div>`;
+  c.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{ c.classList.remove("on"); perfil(b.dataset.per); });
   c.classList.add("on"); fuegos(c.querySelector("canvas"),()=>c.classList.contains("on")&&!document.hidden,true); }
 function fuegos(cv,sigue,fuerte){ if(!cv) return; const x=cv.getContext("2d"); if(!x) return; const dpr=Math.min(2,devicePixelRatio||1); let W=0,H=0;
   const tam=()=>{ W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; x.setTransform(dpr,0,0,dpr,0,0); };
