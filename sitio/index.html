@@ -1277,15 +1277,7 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .ffVacio{color:var(--gris);text-align:center;padding:30px 10px}
 .ffAv{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#2a1d45;border:2px solid #000}
 .ffAv.q{display:inline-grid;place-items:center;font-weight:900;color:#6d6390;font-size:12px}
-/* alto mando */
-.ffAmW{overflow-x:auto}
-.ffAm{border-collapse:collapse;min-width:100%}
-.ffAm th{font-size:11px;color:var(--gris);font-weight:800;text-transform:uppercase;padding:4px 6px;text-align:center;white-space:nowrap}
-.ffAm td{padding:6px;border-top:1px solid rgba(255,255,255,.05);text-align:center}
-.ffAm td.n{text-align:left;white-space:nowrap}.ffAm td.n>span{display:flex;align-items:center;gap:9px;font-weight:700}
-.ffC{width:32px;height:32px;margin:auto;border-radius:9px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-weight:900;border:1px solid rgba(255,255,255,.08)}
-.ffC.w{background:rgba(83,252,24,.15);color:var(--kick);border-color:rgba(83,252,24,.4)}
-.ffC.l{background:rgba(255,45,61,.15);color:#ff7d86;border-color:rgba(255,45,61,.4)}
+/* etiquetas */
 .ffTag{font-size:12px;font-weight:800;padding:3px 8px;border-radius:7px;white-space:nowrap}
 .ffTag.c{color:#1a1030;background:var(--oro)}.ffTag.v{color:#fff;background:var(--rojo)}
 /* battle royale */
@@ -1296,6 +1288,9 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .ffQ{display:flex;align-items:center;gap:8px;background:rgba(83,252,24,.07);border:1px solid rgba(83,252,24,.22);border-radius:11px;padding:6px 8px;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;color:inherit;text-decoration:none}
 .ffQ>span:not(.ffAv){overflow:hidden;text-overflow:ellipsis}.ffQ .ffAv{width:32px;height:32px}
 .ffQ.out{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.07);opacity:.5;filter:grayscale(1)}
+.ffQ.x{background:rgba(255,45,61,.07);border-color:rgba(255,45,61,.25);opacity:.75}
+.ffBrs .o{color:#8f86ad}
+.ffGt{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--gris);margin:16px 0 7px;display:flex;gap:8px;align-items:center}.ffGt:first-of-type{margin-top:4px}.ffGt i{font-style:normal;color:#fff;background:rgba(255,255,255,.08);border-radius:7px;padding:1px 7px}
 /* torneo */
 .ffLive{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,rgba(255,45,61,.25),rgba(22,12,40,.9));border:1.5px solid var(--rojo);border-radius:16px;padding:10px 14px;margin-bottom:14px;box-shadow:0 0 22px rgba(255,45,61,.3);cursor:pointer}
 .ffLive .lb{font-size:11px;font-weight:900;color:#ff8a94;letter-spacing:.6px;width:100%}
@@ -1379,10 +1374,14 @@ button.alB{font-weight:900;font-size:11px;letter-spacing:.04em}button.alB.on{bac
 .ffEdM .w{background:rgba(83,252,24,.18)!important;border-color:rgba(83,252,24,.6)!important}
 .ffEdM .lv{background:rgba(255,45,61,.25)!important;border-color:var(--rojo)!important}
 .ffEdR{font-weight:800;color:var(--oro);margin:14px 0 4px;font-size:14px}
-.ffEdAm td{padding:3px}.ffEdAm .ffC{cursor:pointer;width:30px;height:30px}
-.ffEdBr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px;max-height:420px;overflow:auto;margin-top:8px}
-.ffEdBr label{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 6px;border-radius:7px;background:rgba(255,255,255,.04);cursor:pointer}
-.ffEdBr label.on{background:rgba(83,252,24,.12)}
+.ffEdBr{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:4px;max-height:min(60vh,560px);overflow:auto;margin-top:8px}
+.ffBrRow{display:flex;align-items:center;gap:7px;font-size:13px;padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.04)}
+.ffBrRow>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffBrRow.p{background:rgba(83,252,24,.1)}.ffBrRow.x{background:rgba(255,45,61,.1)}.ffBrRow.f{background:rgba(255,255,255,.02);opacity:.7}
+.ffSeg{display:flex;gap:2px;flex:0 0 auto}.ffSeg button{font:inherit;font-size:11.5px;font-weight:800;padding:4px 7px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.25);color:var(--gris);cursor:pointer}
+.ffSeg button.on[data-e="p"]{background:var(--kick);color:#000;border-color:var(--kick)}.ffSeg button.on[data-e="x"]{background:var(--rojo);color:#fff;border-color:var(--rojo)}.ffSeg button.on[data-e="f"]{background:#5a5276;color:#fff;border-color:#5a5276}.ffSeg button.on[data-e=""]{background:rgba(255,255,255,.15);color:#fff}
+.ffBrF{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.ffBrF button{font:inherit;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:var(--gris);cursor:pointer}.ffBrF button.on{background:#fff;color:#000}
+@media (max-width:760px){.ffEdBr{grid-template-columns:1fr}.ffBrRow{flex-wrap:wrap}.ffSeg{width:100%}.ffSeg button{flex:1;padding:7px 4px}}
 @media (max-width:760px){.ffFila>label:first-child{width:100%}}
 /* con la pestaña extra, en PC las pestañas se deslizan en vez de salirse de la pantalla */
 @media (min-width:1081px){.tabs{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}}
@@ -3881,23 +3880,27 @@ document.addEventListener("click",e=>{ const t=e.target; if(!t||!t.closest) retu
 /* ==== FASE FINAL (inicio) — para quitarla, borrar los bloques "FASE FINAL" y functions/api/final.js ==== */
 (()=>{
 const RND={1:"Final",2:"Semifinal",4:"Cuartos",8:"Octavos",16:"16vos",32:"32vos"};
-const FASES=[["am","Alto Mando","🏛️"],["br","Battle Royale","💥"],["tor","Torneo","🏆"],["fin","Campeón","👑"]];
+const FASES=[["br","Battle Royale","💥"],["tor","Torneo final","🏆"],["fin","Campeón","👑"]];
+const EST={p:"Participa",x:"No pasó",f:"Eliminado"};   // estados del Battle Royale (vacío = no está)
+const SUB_VIEJO="Alto Mando, Battle Royale de todos contra todos y torneo hasta coronar al campeón de EvilMon.";
 const BH=64, BG=12, BC=30;     // alto de cada combate, espacio entre combates, ancho de las líneas
 const vacio=tam=>{ const r=[]; for(let n=tam/2;n>=1;n/=2) r.push(Array.from({length:n},()=>({a:"",b:"",g:"",ma:"",mb:"",live:false,vod:""}))); return r; };
-const BASE=()=>({visible:false,fase:"am",titulo:"La fase final",sub:"Alto Mando, Battle Royale de todos contra todos y torneo hasta coronar al campeón de EvilMon.",fecha:"",
-  am:{miembros:["Alto Mando 1","Alto Mando 2","Alto Mando 3","Alto Mando 4","Campeón"],prog:{},orden:[]},br:{entraron:0,clas:[]},tor:{tam:32,auto:true,r:[]},campeon:""});
+const BASE=()=>({visible:false,fase:"br",titulo:"La fase final",sub:"Battle Royale de todos contra todos y torneo final con los que queden, hasta coronar al campeón de EvilMon.",fecha:"",
+  br:{est:{}},tor:{tam:32,auto:true,r:[]},campeon:""});
 const clon=o=>JSON.parse(JSON.stringify(o));
 function norm(j){ const b=BASE(), d={...b,...(j||{})}; delete d.admin; delete d.ok;
-  d.am={...b.am,...(d.am||{})}; d.br={...b.br,...(d.br||{})}; d.tor={...b.tor,...(d.tor||{})};
-  if(!Array.isArray(d.am.miembros)||!d.am.miembros.length) d.am.miembros=b.am.miembros;
-  if(!d.am.prog||typeof d.am.prog!=="object") d.am.prog={};
-  if(!Array.isArray(d.am.orden)) d.am.orden=Object.keys(d.am.prog);
-  if(!Array.isArray(d.br.clas)) d.br.clas=[];
+  delete d.am; if(!FASES.some(f=>f[0]===d.fase)) d.fase="br"; if(d.sub===SUB_VIEJO) d.sub=b.sub;
+  d.br={...(d.br||{})}; d.tor={...b.tor,...(d.tor||{})};
+  if(!d.br.est||typeof d.br.est!=="object"||Array.isArray(d.br.est)){ d.br.est={}; if(Array.isArray(d.br.clas)) d.br.clas.filter(Boolean).forEach(s=>d.br.est[s]="p"); }
+  for(const k in d.br.est) if(!EST[d.br.est[k]]) delete d.br.est[k];
+  delete d.br.clas; delete d.br.entraron;
   if(![4,8,16,32,64].includes(+d.tor.tam)) d.tor.tam=32; d.tor.tam=+d.tor.tam;
   if(!Array.isArray(d.tor.r)||d.tor.r.length!==Math.log2(d.tor.tam)) d.tor.r=vacio(d.tor.tam);
   return d; }
 const FF={d:null,ed:null,admin:false,sucio:false,sub:null,edT:"gen",ronda:0,son:"",clave:null,firma:""};
 const S=()=>(FF.admin&&FF.ed)? FF.ed : FF.d;
+const brDe=(d,e)=>Object.keys(d.br.est).filter(s=>d.br.est[s]===e);   // en el orden en que se marcaron
+const abc=L=>L.slice().sort((a,b)=>nom(a).localeCompare(nom(b),"es",{sensitivity:"base"}));
 const enFinal=()=>pagActual()==="final";
 const fotoDe=s=>((typeof canalDe==="function"&&canalDe(s))||{}).foto||"";
 const cartaDe=s=>{ const p=P&&P.participantes&&P.participantes.find(x=>x.slug===s); return (p&&p.carta)||""; };
@@ -3923,13 +3926,13 @@ function pintar(){ const box=$("#ffBox"); if(!box) return; if(!S()){ box.innerHT
   box.innerHTML='<div id="ffCab"></div><div id="ffVista"></div>'+(FF.admin?'<div class="ffEd" id="ffEd"></div>':"");
   refrescar(); if(FF.admin) editor(); }
 function refrescar(){ const d=S(); if(!d||!$("#ffCab")) return;
-  if(!FF.sub) FF.sub= d.fase==="am"?"am": d.fase==="br"?"br":"tor";
+  if(!FF.sub) FF.sub= d.fase==="br"?"br":"tor";
   const iF=Math.max(0,FASES.findIndex(f=>f[0]===d.fase));
   let h= d.campeon? campeonHTML(d.campeon) : "";
   h+=`<div class="ffHero">${FF.admin&&!(FF.d&&FF.d.visible)?'<span class="ffOculto">🔒 Oculto · solo admin</span>':""}<div class="ffKick">${esc(d.fecha||"Evento final")}</div><div class="ffTit">${esc(d.titulo||"La fase final")}</div><p>${esc(d.sub||"")}</p></div>`;
   h+='<div class="ffFases">'+FASES.map((f,i)=>{ const st=i<iF?"ok":i===iF?"now":""; const sm=i<iF?"Terminado":i===iF?(f[0]==="fin"?"¡Coronado!":"● En curso"):"Próximamente";
-    return (i?`<div class="ffLn ${i<=iF?"ok":""}"></div>`:"")+`<div class="ffF ${st}" data-f="${f[0]}"><b>${i===3?"👑":i+1}</b>${f[1]}<small>${sm}</small></div>`; }).join("")+"</div>";
-  h+='<div class="ffSub">'+[["am","🏛️ Alto Mando"],["br","💥 Battle Royale"],["tor","🏆 Torneo"]].map(([k,t])=>`<button data-s="${k}" class="${FF.sub===k?"on":""}">${t}</button>`).join("")+"</div>";
+    return (i?`<div class="ffLn ${i<=iF?"ok":""}"></div>`:"")+`<div class="ffF ${st}" data-f="${f[0]}"><b>${f[0]==="fin"?"👑":i+1}</b>${f[1]}<small>${sm}</small></div>`; }).join("")+"</div>";
+  h+='<div class="ffSub">'+[["br","💥 Battle Royale"],["tor","🏆 Torneo final"]].map(([k,t])=>`<button data-s="${k}" class="${FF.sub===k?"on":""}">${t}</button>`).join("")+"</div>";
   const cab=$("#ffCab"); cab.innerHTML=h;
   cab.querySelectorAll(".ffSub button").forEach(b=>b.onclick=()=>{ FF.sub=b.dataset.s; refrescar(); });
   cab.querySelectorAll(".ffF").forEach(b=>b.onclick=()=>{ const f=b.dataset.f; FF.sub= f==="fin"?"tor":f; refrescar(); });
@@ -3937,20 +3940,16 @@ function refrescar(){ const d=S(); if(!d||!$("#ffCab")) return;
   if(d.campeon) fuegos(cab.querySelector(".ffCamp canvas"),()=>enFinal()&&!document.hidden);
   vista(d); }
 function vista(d){ const v=$("#ffVista"); if(!v) return; const br=$("#ffBr"), sl=br? br.scrollLeft : null;
-  v.innerHTML= FF.sub==="am"? vAm(d) : FF.sub==="br"? vBr(d) : vTor(d);
+  v.innerHTML= FF.sub==="br"? vBr(d) : vTor(d);
   if(FF.sub==="tor"){ dibujar(d,sl); v.querySelectorAll(".ffLive").forEach(x=>x.onclick=()=>duelo(+x.dataset.k,+x.dataset.i)); } }
-function vAm(d){ const M=d.am.miembros, pts=s=>(d.am.prog[s]||[]).filter(x=>x==="w").length;
-  const filas=d.am.orden.filter(s=>d.am.prog[s]).map((s,i)=>[s,i]).sort((a,b)=>pts(b[0])-pts(a[0])||a[1]-b[1]).map(x=>x[0]);
-  if(!filas.length) return card("🏛️ Alto Mando","",'<div class="ffVacio">Todavía no hay resultados del Alto Mando.</div>');
-  let t=`<div class="ffAmW"><table class="ffAm"><tr><th></th>${M.map(m=>`<th>${esc(m)}</th>`).join("")}<th></th></tr>`;
-  for(const s of filas){ const p=d.am.prog[s]||[], todo=M.every((_,i)=>p[i]==="w"), perdio=p.includes("l");
-    const tag= todo? '<span class="ffTag c">👑 Venció al Campeón</span>' : (!perdio&&vivo(s)? '<span class="ffTag v">● En vivo intentándolo</span>' : "");
-    t+=`<tr><td class="n"><span>${av(s)}${esc(nom(s))}</span></td>${M.map((_,i)=>`<td><span class="ffC ${p[i]||""}">${p[i]==="w"?"✓":p[i]==="l"?"✕":""}</span></td>`).join("")}<td style="text-align:left">${tag}</td></tr>`; }
-  return card("🏛️ Alto Mando","quién llegó más lejos",t+"</table></div>"); }
-function vBr(d){ const auto=P? P.participantes.filter(p=>!p.fuera).length : 0, ent=+d.br.entraron||auto, cl=d.br.clas.filter(Boolean);
-  if(!cl.length) return card("💥 Battle Royale","",`<div class="ffBrs"><div><b>${ent}</b>entran</div></div><div class="ffVacio">Aún no hay clasificados.</div>`);
-  return card("💥 Battle Royale",`${cl.length} de ${ent} pasaron`,`<div class="ffBrs"><div><b>${ent}</b>entraron</div><div><b class="r">${Math.max(0,ent-cl.length)}</b>eliminados</div><div><b class="g">${cl.length}</b>clasificados</div></div>
-    <div class="ffQg">${cl.map(s=>`<a class="ffQ" href="${kick(s)}" target="_blank" rel="noopener">${av(s)}<span>${esc(nom(s))}</span>${vivo(s)?'<b style="color:var(--rojo);margin-left:auto" title="En vivo">●</b>':""}</a>`).join("")}</div>`); }
+function vBr(d){ const p=abc(brDe(d,"p")), x=abc(brDe(d,"x")), f=abc(brDe(d,"f")), jug=p.length+x.length, enJuego=d.fase==="br";
+  if(!jug&&!f.length) return card("💥 Battle Royale","",'<div class="ffVacio">Pronto verás aquí a los participantes del Battle Royale.</div>');
+  const q=(s,cl)=>`<a class="ffQ ${cl}" href="${kick(s)}" target="_blank" rel="noopener">${av(s)}<span>${esc(nom(s))}</span>${vivo(s)&&cl!=="out"?'<b style="color:var(--rojo);margin-left:auto" title="En vivo">●</b>':""}</a>`;
+  const grupo=(t,L,cl)=>L.length? `<div class="ffGt">${t} <i>${L.length}</i></div><div class="ffQg">${L.map(s=>q(s,cl)).join("")}</div>` : "";
+  const tp= enJuego? "🟢 Siguen en pie" : "🏆 Pasaron al torneo";
+  return card("💥 Battle Royale", enJuego? `${jug} participan` : `${p.length} de ${jug} pasaron`,
+    `<div class="ffBrs"><div><b>${jug}</b>participan</div><div><b class="g">${p.length}</b>${enJuego?"siguen en pie":"pasaron"}</div><div><b class="r">${x.length}</b>no pasaron</div>${f.length?`<div><b class="o">${f.length}</b>eliminados</div>`:""}</div>`
+    +grupo(tp,p,"")+grupo("❌ No pasaron",x,"x")+grupo("🚫 Eliminados · fuera de la serie",f,"out")); }
 function vTor(d){ const R=d.tor.r; let h="";
   R.forEach((r,k)=>r.forEach((m,i)=>{ if(!m.live) return;
     h+=`<div class="ffLive" data-k="${k}" data-i="${i}"><span class="lb">● EN VIVO · ${RND[r.length]||""}${r.length>1?" · combate "+(i+1):""}</span><div class="vs">${av(m.a)}<b>${esc(nom(m.a)||"?")}</b><i>VS</i><b>${esc(nom(m.b)||"?")}</b>${av(m.b)}</div><button class="btn prim">📺 Ver en grande</button></div>`; }));
@@ -4033,56 +4032,52 @@ function selP(val,attrs){ const L=(P&&P.participantes||[]).map(p=>p.slug); if(va
 function sucio(){ FF.sucio=true; const m=$("#ffMsg"); if(m){ m.textContent="● Cambios sin guardar"; m.className="msg sucio"; } refrescar(); }
 function editor(){ const e=$("#ffEd"); if(!e||!FF.ed) return;
   e.innerHTML=`<div class="ffEdBar"><b>🔒 Editar Fase final</b><span class="msg ${FF.sucio?"sucio":""}" id="ffMsg">${FF.sucio?"● Cambios sin guardar":"Todo guardado"}</span><span style="flex:1"></span><button class="btn sm" id="ffDesc">↩ Descartar</button><button class="btn sm prim" id="ffGuar">💾 Guardar</button></div>
-    <div class="ffEdT">${[["gen","⚙ General"],["am","🏛️ Alto Mando"],["br","💥 Battle Royale"],["tor","🏆 Torneo"],["camp","👑 Campeón"]].map(([k,t])=>`<button data-t="${k}" class="${FF.edT===k?"on":""}">${t}</button>`).join("")}</div><div id="ffEdC"></div>`;
-  e.querySelectorAll(".ffEdT [data-t]").forEach(b=>b.onclick=()=>{ FF.edT=b.dataset.t; if(["am","br","tor"].includes(FF.edT)) FF.sub=FF.edT; editor(); refrescar(); });
+    <div class="ffEdT">${[["gen","⚙ General"],["br","💥 Battle Royale"],["tor","🏆 Torneo final"],["camp","👑 Campeón"]].map(([k,t])=>`<button data-t="${k}" class="${FF.edT===k?"on":""}">${t}</button>`).join("")}</div><div id="ffEdC"></div>`;
+  e.querySelectorAll(".ffEdT [data-t]").forEach(b=>b.onclick=()=>{ FF.edT=b.dataset.t; if(["br","tor"].includes(FF.edT)) FF.sub=FF.edT; editor(); refrescar(); });
   $("#ffDesc").onclick=async()=>{ if(!FF.sucio) return; if(!(await confirmar("¿Descartar los cambios sin guardar de la Fase final?","↩ Descartar"))) return; FF.ed=clon(FF.d); FF.sucio=false; editor(); refrescar(); };
   $("#ffGuar").onclick=guardar;
-  ({gen:edGen,am:edAm,br:edBr,tor:edTor,camp:edCamp})[FF.edT]($("#ffEdC"),FF.ed); }
+  ({gen:edGen,br:edBr,tor:edTor,camp:edCamp})[FF.edT]($("#ffEdC"),FF.ed); }
 function edGen(c,d){ c.innerHTML=`<div class="ffFila"><label>Visible al público</label><label><input type="checkbox" id="ffVis" ${d.visible?"checked":""}> <span class="mut">${d.visible?"Al guardar, todos la verán":"Oculta: solo tú la ves"}</span></label></div>
   <div class="ffFila"><label>Fase actual</label><select id="ffFase">${FASES.map(f=>`<option value="${f[0]}" ${d.fase===f[0]?"selected":""}>${f[2]} ${f[1]}</option>`).join("")}</select></div>
   <div class="ffFila"><label>Título</label><input type="text" id="ffTitI" value="${esc(d.titulo)}" maxlength="60" style="width:320px"></div>
   <div class="ffFila"><label>Texto</label><textarea id="ffSubI" rows="2" maxlength="300" style="width:min(580px,100%)">${esc(d.sub)}</textarea></div>
   <div class="ffFila"><label>Fecha / etiqueta</label><input type="text" id="ffFecI" value="${esc(d.fecha)}" maxlength="60" placeholder="Ej: 20 y 21 de diciembre" style="width:320px"></div>`;
   $("#ffVis").onchange=async e=>{ if(e.target.checked&&!(await confirmar("¿Hacer visible la Fase final? Todos la verán cuando guardes.","Sí, mostrarla"))){ e.target.checked=false; return; } d.visible=e.target.checked; sucio(); edGen(c,d); };
-  $("#ffFase").onchange=e=>{ d.fase=e.target.value; FF.sub= d.fase==="am"?"am": d.fase==="br"?"br":"tor"; sucio(); };
+  $("#ffFase").onchange=e=>{ d.fase=e.target.value; FF.sub= d.fase==="br"?"br":"tor"; sucio(); };
   $("#ffTitI").oninput=e=>{ d.titulo=e.target.value; sucio(); }; $("#ffSubI").oninput=e=>{ d.sub=e.target.value; sucio(); }; $("#ffFecI").oninput=e=>{ d.fecha=e.target.value; sucio(); }; }
-function edAm(c,d){ const M=d.am.miembros;
-  c.innerHTML=`<div class="ffFila"><label>Miembros</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${M.map((m,i)=>`<span style="display:inline-flex;gap:3px"><input type="text" value="${esc(m)}" data-m="${i}" maxlength="24" style="width:120px"><button class="btn sm bDel" data-qm="${i}" title="Quitar miembro">✕</button></span>`).join("")}<button class="btn sm" id="ffAddM">+ Miembro</button></div></div>
-  <div class="ffFila"><label>Agregar streamer</label>${selP("",'id="ffAmSel"')}<button class="btn sm" id="ffAmAdd">+ Agregar</button><button class="btn sm" id="ffAmTodos">+ Todos los participantes</button></div>
-  <p class="mut" style="margin:6px 0">Toca cada casilla: vacío → ✓ ganó → ✕ perdió. Se ordenan solos por quién llegó más lejos.</p>
-  <div style="overflow-x:auto"><table class="ffAm ffEdAm"><tr><th></th>${M.map(m=>`<th>${esc(m)}</th>`).join("")}<th></th></tr>${d.am.orden.map(s=>`<tr><td class="n"><span>${av(s)}${esc(nom(s))}</span></td>${M.map((_,i)=>{ const v=(d.am.prog[s]||[])[i]||""; return `<td><span class="ffC ${v}" data-s="${esc(s)}" data-i="${i}">${v==="w"?"✓":v==="l"?"✕":""}</span></td>`; }).join("")}<td><button class="btn sm bDel" data-qs="${esc(s)}">Quitar</button></td></tr>`).join("")}</table></div>`;
-  c.querySelectorAll("[data-m]").forEach(x=>x.oninput=()=>{ M[+x.dataset.m]=x.value; sucio(); });
-  c.querySelectorAll("[data-qm]").forEach(x=>x.onclick=()=>{ if(M.length<=1) return; const i=+x.dataset.qm; M.splice(i,1); Object.values(d.am.prog).forEach(p=>p.splice(i,1)); sucio(); edAm(c,d); });
-  $("#ffAddM").onclick=()=>{ if(M.length>=10) return; M.push("Miembro "+(M.length+1)); sucio(); edAm(c,d); };
-  const agregar=s=>{ if(!s||d.am.prog[s]) return; d.am.prog[s]=[]; d.am.orden.push(s); };
-  $("#ffAmAdd").onclick=()=>{ agregar($("#ffAmSel").value); sucio(); edAm(c,d); };
-  $("#ffAmTodos").onclick=()=>{ (P&&P.participantes||[]).filter(p=>!p.fuera).forEach(p=>agregar(p.slug)); sucio(); edAm(c,d); };
-  c.querySelectorAll(".ffC[data-s]").forEach(x=>x.onclick=()=>{ const p=d.am.prog[x.dataset.s]=d.am.prog[x.dataset.s]||[], i=+x.dataset.i, sig={"":"w",w:"l",l:""}[p[i]||""];
-    while(p.length<i) p.push(""); p[i]=sig; x.className="ffC "+sig; x.textContent= sig==="w"?"✓":sig==="l"?"✕":""; sucio(); });
-  c.querySelectorAll("[data-qs]").forEach(x=>x.onclick=()=>{ const s=x.dataset.qs; delete d.am.prog[s]; d.am.orden=d.am.orden.filter(y=>y!==s); sucio(); edAm(c,d); }); }
-function edBr(c,d){ const auto=P? P.participantes.filter(p=>!p.fuera).length : 0, L=(P&&P.participantes||[]).map(p=>p.slug).sort((a,b)=>nom(a).localeCompare(nom(b),"es",{sensitivity:"base"}));
-  c.innerHTML=`<div class="ffFila"><label>Entraron</label><input type="number" id="ffEnt" min="0" max="999" value="${d.br.entraron||""}" placeholder="${auto}" style="width:90px"><span class="mut">Vacío = todos los participantes (${auto})</span></div>
-  <div class="ffFila"><label>Clasificados</label><b id="ffNcl" style="font-size:18px">${d.br.clas.length}</b><input type="text" id="ffBq" placeholder="Buscar…" style="width:180px"><button class="btn sm bDel" id="ffBrLimp">Quitar todos</button><span class="mut">En el orden en que los marques (sirve para armar las llaves "en orden")</span></div>
-  <div class="ffEdBr" id="ffBrL">${L.map(s=>{ const on=d.br.clas.includes(s); return `<label class="${on?"on":""}" data-q="${esc(sinTildes(nom(s)+" "+s))}"><input type="checkbox" value="${esc(s)}" ${on?"checked":""}>${av(s)}${esc(nom(s))}</label>`; }).join("")}</div>`;
-  $("#ffEnt").oninput=e=>{ d.br.entraron=Math.max(0,parseInt(e.target.value)||0); sucio(); };
-  c.querySelectorAll("#ffBrL input").forEach(x=>x.onchange=()=>{ const s=x.value; d.br.clas=d.br.clas.filter(y=>y!==s); if(x.checked) d.br.clas.push(s); x.parentElement.classList.toggle("on",x.checked); $("#ffNcl").textContent=d.br.clas.length; sucio(); });
-  $("#ffBq").oninput=e=>{ const q=sinTildes(e.target.value.trim()); c.querySelectorAll("#ffBrL label").forEach(l=>l.style.display= !q||l.dataset.q.includes(q)? "" : "none"); };
-  $("#ffBrLimp").onclick=async()=>{ if(!d.br.clas.length||!(await confirmar("¿Quitar a todos los clasificados?","Sí, quitar"))) return; d.br.clas=[]; sucio(); edBr(c,d); }; }
+function edBr(c,d){ const E=d.br.est, todos=(P&&P.participantes||[]), L=abc([...new Set([...todos.map(p=>p.slug),...Object.keys(E)])]);
+  if(!FF.brF) FF.brF="todos";
+  const n=e=>L.filter(s=>(E[s]||"")===e).length;
+  const filtros=[["todos","Todos",L.length],["p","🟢 Participan",n("p")],["x","❌ No pasaron",n("x")],["f","🚫 Eliminados",n("f")],["","Sin marcar",n("")]];
+  c.innerHTML=`<p class="mut" style="margin:4px 0 8px">Marca a cada streamer: <b>Participa</b> (está en el Battle Royale y sigue en pie), <b>No pasó</b> (perdió en el Battle Royale) o <b>Eliminado</b> (se salió de la serie o no va a participar). Los que queden en <b>Participa</b> son los que pasan al torneo final.</p>
+  <div class="ffFila"><label>Rápido</label><button class="btn sm" id="ffBrTodos">+ Marcar a todos los que falten</button><button class="btn sm bDel" id="ffBrLimp">Desmarcar a todos</button><input type="text" id="ffBq" placeholder="🔍 Buscar…" style="width:180px"></div>
+  <div class="ffBrF">${filtros.map(([k,t,c2])=>`<button data-f="${k}" class="${FF.brF===k?"on":""}">${t} · ${c2}</button>`).join("")}</div>
+  <div class="ffEdBr" id="ffBrL">${L.map(s=>{ const e=E[s]||""; return `<div class="ffBrRow ${e}" data-s="${esc(s)}" data-q="${esc(sinTildes(nom(s)+" "+s))}">${av(s)}<b>${esc(nom(s))}</b><span class="ffSeg">${[["","—"],["p","Participa"],["x","No pasó"],["f","Eliminado"]].map(([k,t])=>`<button data-e="${k}" class="${e===k?"on":""}" title="${k?EST[k]:"Quitar marca"}">${t}</button>`).join("")}</span></div>`; }).join("")}</div>`;
+  const filtrar=()=>{ const q=sinTildes(($("#ffBq").value||"").trim()); c.querySelectorAll("#ffBrL .ffBrRow").forEach(r=>{ const e=E[r.dataset.s]||""; r.style.display= (FF.brF==="todos"||FF.brF===e)&&(!q||r.dataset.q.includes(q))? "" : "none"; }); };
+  const contar=()=>{ c.querySelectorAll(".ffBrF button").forEach(b=>{ const k=b.dataset.f, t=filtros.find(f=>f[0]===k)[1]; b.textContent=`${t} · ${k==="todos"?L.length:n(k)}`; }); };
+  c.querySelectorAll(".ffBrF button").forEach(b=>b.onclick=()=>{ FF.brF=b.dataset.f; c.querySelectorAll(".ffBrF button").forEach(x=>x.classList.toggle("on",x===b)); filtrar(); });
+  c.querySelectorAll("#ffBrL .ffBrRow").forEach(r=>r.querySelectorAll(".ffSeg button").forEach(b=>b.onclick=()=>{ const s=r.dataset.s, e=b.dataset.e;
+    delete E[s]; if(e) E[s]=e;   // se borra y se vuelve a poner: queda al final (orden en que se marcó)
+    r.className="ffBrRow "+e; r.querySelectorAll(".ffSeg button").forEach(x=>x.classList.toggle("on",x===b)); contar(); sucio(); }));
+  $("#ffBq").oninput=filtrar;
+  $("#ffBrTodos").onclick=()=>{ let k=0; todos.forEach(p=>{ if(!E[p.slug]){ E[p.slug]= p.fuera? "f" : "p"; k++; } }); if(!k) return; sucio(); edBr(c,d); };
+  $("#ffBrLimp").onclick=async()=>{ if(!Object.keys(E).length||!(await confirmar("¿Quitar la marca a todos en el Battle Royale?","Sí, desmarcar"))) return; d.br.est={}; sucio(); edBr(c,d); };
+  filtrar(); }
 function edTor(c,d){ const R=d.tor.r; if(FF.ronda>=R.length) FF.ronda=0;
   c.innerHTML=`<div class="ffFila"><label>Tamaño</label><select id="ffTam">${[4,8,16,32,64].map(n=>`<option value="${n}" ${d.tor.tam===n?"selected":""}>${n} jugadores</option>`).join("")}</select>
     <label style="margin-left:8px"><input type="checkbox" id="ffAuto" ${d.tor.auto!==false?"checked":""}> El ganador pasa solo a la siguiente ronda</label></div>
-  <div class="ffFila"><label>Armar llaves</label><button class="btn sm" id="ffArmO">Con los clasificados en orden</button><button class="btn sm" id="ffArmR">🎲 Con los clasificados al azar</button><button class="btn sm bDel" id="ffArmV">Vaciar todo</button></div>
+  <div class="ffFila"><label>Armar llaves</label><button class="btn sm" id="ffArmO">Con los que pasaron, en orden</button><button class="btn sm" id="ffArmR">🎲 Con los que pasaron, al azar</button><button class="btn sm bDel" id="ffArmV">Vaciar todo</button></div>
   <p class="mut" style="margin:6px 0">Puedes cambiar a cualquiera en cualquier ronda (por ejemplo, poner a alguien directo en la final o reemplazar a un descalificado).</p>
   <div class="ffEdT" id="ffRon">${R.map((r,k)=>`<button data-k="${k}" class="${FF.ronda===k?"on":""}">${RND[r.length]} (${r.filter(m=>m.g).length}/${r.length})</button>`).join("")}</div><div id="ffMs"></div>`;
   c.querySelectorAll("#ffRon button").forEach(b=>b.onclick=()=>{ FF.ronda=+b.dataset.k; edTor(c,d); });
   $("#ffTam").onchange=async e=>{ const n=+e.target.value; const hay=R.some(r=>r.some(m=>m.a||m.b));
     if(hay&&!(await confirmar("Cambiar el tamaño vacía todas las llaves. ¿Seguir?","Sí, cambiar"))){ e.target.value=d.tor.tam; return; } d.tor.tam=n; d.tor.r=vacio(n); FF.ronda=0; sucio(); edTor(c,d); };
   $("#ffAuto").onchange=e=>{ d.tor.auto=e.target.checked; sucio(); };
-  const armar=async azar=>{ const L=d.br.clas.filter(Boolean).slice(); if(!L.length){ await confirmar("Primero marca a los clasificados en 💥 Battle Royale.","Ok"); return; }
+  const armar=async azar=>{ const L=brDe(d,"p"); if(!L.length){ await confirmar("Primero marca en 💥 Battle Royale a los que siguen en pie (Participa).","Ok"); return; }
     const hay=R.some(r=>r.some(m=>m.a||m.b)); if(hay&&!(await confirmar("Esto reemplaza las llaves actuales. ¿Seguir?","Sí, armar"))) return;
     if(azar) for(let i=L.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [L[i],L[j]]=[L[j],L[i]]; }
     d.tor.r=vacio(d.tor.tam); d.tor.r[0].forEach((m,i)=>{ m.a=L[2*i]||""; m.b=L[2*i+1]||""; }); FF.ronda=0; sucio(); edTor(c,d);
-    if(L.length!==d.tor.tam) $("#ffMs").insertAdjacentHTML("beforebegin",`<p class="mut" style="color:var(--oro)">Ojo: hay ${L.length} clasificados y el torneo es de ${d.tor.tam}. Revisa los lugares vacíos.</p>`); };
+    if(L.length!==d.tor.tam) $("#ffMs").insertAdjacentHTML("beforebegin",`<p class="mut" style="color:var(--oro)">Ojo: pasaron ${L.length} y el torneo es de ${d.tor.tam}. Revisa los lugares vacíos.</p>`); };
   $("#ffArmO").onclick=()=>armar(false); $("#ffArmR").onclick=()=>armar(true);
   $("#ffArmV").onclick=async()=>{ if(!(await confirmar("¿Vaciar todas las llaves del torneo?","Sí, vaciar"))) return; d.tor.r=vacio(d.tor.tam); sucio(); edTor(c,d); };
   const k=FF.ronda, r=R[k], box=$("#ffMs");

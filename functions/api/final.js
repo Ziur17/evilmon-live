@@ -1,4 +1,4 @@
-// Fase final (Alto Mando, Battle Royale y torneo). Se guarda en KV "final".
+// Fase final (Battle Royale, torneo final y campeón). Se guarda en KV "final".
 // GET  -> público: solo si está visible. Con la clave de admin: todo + admin:true (aunque esté oculto).
 // POST -> guarda todo (solo admin).
 // Archivo independiente: si hay que quitar la Fase final, se borra este archivo y el bloque "FASE FINAL" de index.html.
