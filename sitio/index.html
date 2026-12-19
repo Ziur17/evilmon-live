@@ -1319,7 +1319,18 @@ button.ffQ:hover{filter:brightness(1.25)}
 .ffPtv .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(10,5,22,.72);font-weight:800;padding:16px;gap:10px;align-content:center}
 .ffPeq{padding:4px 0 12px}.ffPeqG{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:8px 14px 0;gap:6px}
 @media (min-width:1000px){.ffPb{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);align-items:start}.ffPb .ffPeq{padding-top:0}.ffPb .ffPeq h4{margin-top:12px}}.ffPeq h4{margin:12px 16px 0;font-family:Burbank,Impact,sans-serif;text-transform:uppercase;font-size:20px;letter-spacing:.4px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ffPeq h4 small{font-family:"Segoe UI",system-ui,sans-serif;text-transform:none;font-size:12px;color:var(--gris);font-weight:600}
-@media (min-width:1600px){.ffPer .modal{max-width:min(1500px,92vw)}}
+/* equipo más grande en la ventana del streamer (PC: 2 columnas x 3 filas, a la altura del directo) */
+@media (min-width:1000px) and (max-width:1499px){.ffPer .modal{max-width:min(1400px,96vw)}.ffPb .ffPeqG .pkS img{width:84px;height:84px}.ffPb .ffPeqG .pkS .pn{font-size:14px}}
+@media (min-width:1500px){.ffPb .ffPeqG{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .ffPb .ffPeqG .pkS{padding:22px 6px 10px;border-radius:14px}.ffPb .ffPeqG .pkS img{width:118px;height:118px;margin:-10px auto -2px}
+  .ffPb .ffPeqG .pkS .pn{font-size:16px}.ffPb .ffPeqG .pkS .pe{font-size:12px}.ffPb .ffPeqG .pkS .nv{font-size:12.5px;padding:2px 7px}.ffPb .ffPeqG .pkS .sh{font-size:16px}
+  .ffPb .ffPeqG .tp{font-size:11px;padding:2px 7px}}
+@media (max-width:999px){.ffPeqG .pkS img{width:84px;height:84px}.ffPeqG .pkS .pn{font-size:14px}}
+/* pantallas grandes: la ventana del streamer y la del combate crecen según el monitor (--mz lo calcula el JS) */
+@media (min-width:1500px){
+  .ffPer .modal{zoom:var(--mz,1);max-width:none;width:calc(min(96vw, 255vh - 250px) / var(--mz,1));max-height:calc(94vh / var(--mz,1))}
+  .ffDuelo .modal{zoom:var(--mz,1);width:calc(min(96vw, 190vh) / var(--mz,1));max-height:calc(94vh / var(--mz,1))}
+  .ffDuelo .ffDeq .pkS img{width:84px;height:84px}.ffDuelo .ffDeq .pkS .pn{font-size:14px}}
 .ffDeq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:6px}
 .ffDeq .pkS{cursor:pointer;min-width:0}
 .ffDeq .vacio{grid-column:1/-1;color:var(--gris);font-size:12px;text-align:center;padding:4px}
